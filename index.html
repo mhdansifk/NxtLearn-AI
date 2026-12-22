@@ -50,30 +50,30 @@
       padding-right: env(safe-area-inset-right, 0px);
       transition: background 0.35s ease, color 0.35s ease;
     }
-    /* Full-Viewport Natural Responsive Website (NO fake phone frame) */
+    /* Full-Viewport Natural Responsive Website — EXACT approved theme proportions */
     .nxt-shell { width: 100%; min-height: 100svh; margin: 0; border: none; border-radius: 0; box-shadow: none; }
     .nxt-app { min-height: 100svh; width: 100%; }
-    .nxt-hdr-inner { width: 100%; max-width: 1120px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .nxt-pad { padding-left: max(18px, calc((100% - 1040px) / 2)); padding-right: max(18px, calc((100% - 1040px) / 2)); }
-    .nxt-wordmark { font-family: ui-rounded, "SF Pro Rounded", "Avenir Next Rounded", "Nunito", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; letter-spacing: -0.025em; line-height: 1; font-size: clamp(16px, 1.5vw, 18px); }
-    .nxt-display { letter-spacing: -0.038em; line-height: 1.06; font-size: clamp(34px, 5.4vw, 62px); }
-    .nxt-heading { letter-spacing: -0.028em; line-height: 1.14; font-size: clamp(23px, 3vw, 34px); }
-    .nxt-lead { font-size: clamp(14.5px, 1.5vw, 17px); line-height: 1.56; overflow-wrap: break-word; }
-    .nxt-quote { font-size: clamp(18px, 2.2vw, 24px); line-height: 1.44; overflow-wrap: break-word; }
-    .nxt-pomo-clock { font-size: clamp(32px, 4vw, 40px); }
-    .nxt-pomo-wrap { width: clamp(172px, 20vw, 204px); height: clamp(172px, 20vw, 204px); }
-    .nxt-rings-wrap { width: clamp(108px, 13vw, 132px); height: clamp(108px, 13vw, 132px); }
-    .nxt-rings-row { gap: clamp(16px, 3vw, 28px); }
-    .nxt-story-stage { height: clamp(220px, 28vw, 270px); max-width: 440px; width: 100%; }
-    .nxt-story-svg { width: clamp(192px, 24vw, 248px); height: auto; }
+    .nxt-hdr-inner { width: 100%; max-width: 960px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .nxt-pad { padding-left: 20px; padding-right: 20px; }
+    .nxt-wordmark { font-family: ui-rounded, "SF Pro Rounded", "Avenir Next Rounded", "Nunito", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; letter-spacing: -0.025em; line-height: 1; font-size: 16.5px; }
+    .nxt-display { letter-spacing: -0.038em; line-height: 1.07; font-size: clamp(32px, 5vw, 52px); }
+    .nxt-heading { letter-spacing: -0.028em; line-height: 1.15; font-size: clamp(22px, 2.8vw, 30px); }
+    .nxt-lead { font-size: clamp(14px, 1.4vw, 16px); line-height: 1.54; overflow-wrap: break-word; }
+    .nxt-quote { font-size: clamp(17.5px, 2vw, 22px); line-height: 1.44; overflow-wrap: break-word; }
+    .nxt-pomo-clock { font-size: clamp(32px, 3.6vw, 38px); }
+    .nxt-pomo-wrap { width: 186px; height: 186px; }
+    .nxt-rings-wrap { width: 120px; height: 120px; }
+    .nxt-rings-row { gap: 20px; }
+    .nxt-story-stage { height: 244px; max-width: 420px; width: 100%; }
+    .nxt-story-svg { width: 226px; height: auto; }
     .orbit-chip {
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       white-space: nowrap;
-      font-size: clamp(10px, 0.9vw, 11.5px);
-      padding: clamp(4px, 0.6vw, 6px) clamp(9px, 1vw, 12px);
+      font-size: 11px;
+      padding: 5px 11px;
     }
-    @container mobile (max-width: 345px) {
+    @media (max-width: 360px) {
       .nxt-seg-btn { padding-left: 10px !important; padding-right: 10px !important; font-size: 11px !important; }
       .nxt-cta-row { flex-wrap: wrap; }
       .nxt-header-login { padding-left: 13px !important; padding-right: 13px !important; font-size: 12.5px !important; }
@@ -81,7 +81,7 @@
     .nxt-btn { transition: transform 0.2s cubic-bezier(0.22,1,0.36,1), background-color 0.2s ease, opacity 0.2s ease; }
     .nxt-btn:active { transform: scale(0.96); }
     .nxt-divide > * + * { border-top: 1px solid var(--nxt-border); }
-    .nxt-divider { height: 1px; background: linear-gradient(90deg, transparent, var(--nxt-border-strong) 18%, var(--nxt-border-strong) 82%, transparent); }
+    .nxt-divider { height: 1px; width: calc(100% - 40px); max-width: 680px; margin: 0 auto; background: linear-gradient(90deg, transparent, var(--nxt-border-strong) 18%, var(--nxt-border-strong) 82%, transparent); }
 
     .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.78s cubic-bezier(0.22,1,0.36,1), transform 0.78s cubic-bezier(0.22,1,0.36,1); }
     .reveal.in-view { opacity: 1; transform: translateY(0); }
@@ -303,7 +303,7 @@
             </div>
           </section>
 
-          <div class="nxt-divider mx-5"></div>
+          <div class="nxt-divider"></div>
 
           <!-- =================================================================
                ACT 2: ALL 9 FEATURES (Unnumbered, box-free, scroll-animated)
@@ -336,7 +336,7 @@
               </div>
             </section>
 
-            <div class="nxt-divider mx-5"></div>
+            <div class="nxt-divider"></div>
 
             <!-- AI Doubt Assistant -->
             <section class="nxt-pad chat-scene reveal py-12" style="background: var(--nxt-bg-alt);">
@@ -384,7 +384,7 @@
               </div>
             </section>
 
-            <div class="nxt-divider mx-5"></div>
+            <div class="nxt-divider"></div>
 
             <!-- Multilingual AI Support -->
             <section class="nxt-pad reveal py-14">
@@ -403,7 +403,7 @@
               </div>
             </section>
 
-            <div class="nxt-divider mx-5"></div>
+            <div class="nxt-divider"></div>
 
             <!-- Topic-wise Question Generator -->
             <section class="nxt-pad deck-scene reveal py-12" style="background: var(--nxt-bg-alt);">
@@ -430,7 +430,7 @@
               </div>
             </section>
 
-            <div class="nxt-divider mx-5"></div>
+            <div class="nxt-divider"></div>
 
             <!-- Practice Test System -->
             <section class="nxt-pad reveal py-12">
@@ -455,7 +455,7 @@
               </div>
             </section>
 
-            <div class="nxt-divider mx-5"></div>
+            <div class="nxt-divider"></div>
 
             <!-- Progress Dashboard (Animated Triple Rings + Bars + Area Curve + By Subject Switch) -->
             <section class="nxt-pad progress-scene reveal py-12" style="background: var(--nxt-bg-alt);">
@@ -539,7 +539,7 @@
               </div>
             </section>
 
-            <div class="nxt-divider mx-5"></div>
+            <div class="nxt-divider"></div>
 
             <!-- Browser Push Notifications -->
             <section class="nxt-pad nudge-scene reveal py-12">
@@ -563,7 +563,7 @@
               </div>
             </section>
 
-            <div class="nxt-divider mx-5"></div>
+            <div class="nxt-divider"></div>
 
             <!-- Pomodoro Timer -->
             <section class="nxt-pad reveal py-14" style="background: var(--nxt-bg-alt);">
@@ -592,7 +592,7 @@
               </div>
             </section>
 
-            <div class="nxt-divider mx-5"></div>
+            <div class="nxt-divider"></div>
 
             <!-- Profile & Settings -->
             <section class="nxt-pad reveal py-12">
@@ -624,7 +624,7 @@
             </section>
           </div>
 
-          <div class="nxt-divider mx-5"></div>
+          <div class="nxt-divider"></div>
 
           <!-- =================================================================
                ACT 3: HAPPY, CONFIDENT STUDENT (RIGHT ABOVE "Built for students")
@@ -707,9 +707,9 @@
               <h2 class="nxt-heading text-[26px] font-bold m-0">Ready for calmer exam prep?</h2>
               <p class="mt-2.5 text-[14px] leading-[1.5] max-w-[300px] mx-auto" style="color: var(--nxt-cta-muted);">Create your free account and build your first personalized study plan in under a minute.</p>
               <div class="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
-                <button type="button" data-open-modal="signup" class="guest-only nxt-btn w-full sm:w-auto h-11 px-7 rounded-full text-[14px] font-semibold cursor-pointer border-0" style="background: #B5FC30; color: #0A0A0A;">Create Free Account</button>
+                <button type="button" data-open-modal="signup" class="guest-only nxt-btn h-11 px-7 rounded-full text-[14px] font-semibold cursor-pointer border-0" style="background: #B5FC30; color: #0A0A0A;">Create Free Account</button>
                 <button type="button" data-open-modal="login" class="guest-only nxt-btn h-10 px-4 rounded-full text-[13.5px] font-medium cursor-pointer border-0 bg-transparent" style="color: var(--nxt-cta-ink);">Already have an account? Login</button>
-                <button type="button" data-route-notice="Student Dashboard (Screen 09)" class="auth-only nxt-btn w-full sm:w-auto h-11 px-7 rounded-full text-[14px] font-semibold cursor-pointer border-0" style="background: #B5FC30; color: #0A0A0A;">Open Dashboard →</button>
+                <button type="button" data-route-notice="Student Dashboard (Screen 09)" class="auth-only nxt-btn h-11 px-7 rounded-full text-[14px] font-semibold cursor-pointer border-0" style="background: #B5FC30; color: #0A0A0A;">Open Dashboard →</button>
               </div>
             </div>
           </section>
