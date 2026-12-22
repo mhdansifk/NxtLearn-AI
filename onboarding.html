@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>NxtLearn AI — Student Onboarding</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .nxt-stage {
+      background: var(--nxt-bg, #FFFFFF); color: var(--nxt-ink, #0A0A0A);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", "Nirmala UI", "Noto Sans Malayalam", system-ui, sans-serif;
+      min-height: 100svh; width: 100%;
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+    .nxt-stage[data-theme="dark"] { background: #000000; color: #FFFFFF; }
+
+    .nxt-app[data-theme="light"] {
+      --nxt-bg: #FFFFFF; --nxt-bg-alt: #F7F7F8; --nxt-surface: #F2F2F4; --nxt-surface-strong: #FFFFFF;
+      --nxt-glass: rgba(255,255,255,0.9); --nxt-tint: #EBEBED; --nxt-ink: #0A0A0A;
+      --nxt-muted: #5A5E5B; --nxt-faint: #868B88; --nxt-border: rgba(0,0,0,0.08);
+      --nxt-border-strong: rgba(0,0,0,0.16); --nxt-accent: #B5FC30; --nxt-accent-ink: #0A0A0A;
+      --nxt-accent-text: #568F00; --nxt-accent-soft: rgba(181,252,48,0.24); --nxt-logo-ai: #609E00;
+      --nxt-urgent: #C93D30; --nxt-urgent-soft: rgba(201,61,48,0.14);
+      --ill-fill: #F3F3F5; --ill-shade: #E4E4E8;
+    }
+    .nxt-app[data-theme="dark"] {
+      --nxt-bg: #000000; --nxt-bg-alt: #0A0A0B; --nxt-surface: #121214; --nxt-surface-strong: #18181B;
+      --nxt-glass: rgba(10,10,12,0.9); --nxt-tint: #202023; --nxt-ink: #FFFFFF;
+      --nxt-muted: #A1A5A8; --nxt-faint: #6E7376; --nxt-border: rgba(255,255,255,0.1);
+      --nxt-border-strong: rgba(255,255,255,0.2); --nxt-accent: #B5FC30; --nxt-accent-ink: #000000;
+      --nxt-accent-text: #B5FC30; --nxt-accent-soft: rgba(181,252,48,0.16); --nxt-logo-ai: #B5FC30;
+      --nxt-urgent: #F27266; --nxt-urgent-soft: rgba(242,114,102,0.16);
+      --ill-fill: #141416; --ill-shade: #232327;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 0; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+
+    /* Full-Viewport Natural Responsive Website (NO fake phone box) */
+    .nxt-shell { width: 100%; min-height: 100svh; margin: 0; border: none; border-radius: 0; box-shadow: none; }
+    .nxt-app { width: 100%; height: 100svh; min-height: 100svh; }
+    .nxt-pad { padding-left: max(20px, calc((100% - 560px) / 2)); padding-right: max(20px, calc((100% - 560px) / 2)); }
+    .nxt-wordmark { font-family: ui-rounded, "SF Pro Rounded", "Avenir Next Rounded", "Nunito", "Inter", sans-serif; letter-spacing: -0.025em; line-height: 1; font-size: clamp(15.5px, 1.8vw, 17px); }
+    .nxt-h { letter-spacing: -0.03em; line-height: 1.12; font-size: clamp(23px, 3vw, 29px); }
+    .nxt-app {
+      background: var(--nxt-bg); color: var(--nxt-ink);
+      display: flex; flex-direction: column; position: relative; overflow: hidden;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+    .nxt-divide > * + * { border-top: 1px solid var(--nxt-border); }
+    .nxt-btn { transition: transform 0.18s cubic-bezier(0.22,1,0.36,1), background-color 0.2s ease, opacity 0.2s ease; cursor: pointer; }
+    .nxt-btn:active { transform: scale(0.95); }
+
+    /* Horizontal Sliding Track */
+    .slides-viewport { flex: 1; overflow: hidden; position: relative; width: 100%; }
+    .slides-track { display: flex; width: 500%; height: 100%; transition: transform 0.54s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
+    .slide { width: 20%; flex-shrink: 0; padding-top: 10px; padding-bottom: 22px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .slide::-webkit-scrollbar { width: 0; height: 0; }
+
+    /* Dynamic 3D Rotating / Spin-Slide Stage (Slide 1) — ZERO outer card, blends into bg */
+    .edu-stage {
+      perspective: 1000px;
+      height: 146px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin-bottom: 6px;
+    }
+    .edu-scene {
+      width: 240px;
+      height: 136px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+    .edu-scene.spin-out {
+      transform: translateX(-34px) rotateY(-82deg) scale(0.86);
+      opacity: 0;
+    }
+    .edu-scene.spin-in-start {
+      transform: translateX(34px) rotateY(82deg) scale(0.86);
+      opacity: 0;
+      transition: none;
+    }
+    @keyframes gentle3DBreathe {
+      0%, 100% { transform: rotateY(-5deg) rotateX(2deg) translateY(0px); }
+      50% { transform: rotateY(5deg) rotateX(-2deg) translateY(-4px); }
+    }
+    .edu-float { animation: gentle3DBreathe 5.4s ease-in-out infinite; }
+
+    /* Minimal 3D-Animated Dropdown Selector (Course, Branch, Semester on Slide 1) */
+    .dd-group { position: relative; perspective: 900px; }
+    .dd-trigger {
+      width: 100%; height: 48px; padding: 0 14px; border-radius: 16px;
+      background: var(--nxt-surface); border: 1px solid var(--nxt-border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      cursor: pointer; text-align: left; color: var(--nxt-ink);
+      transition: border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.25s ease, transform 0.16s ease;
+    }
+    .dd-trigger:active { transform: scale(0.988); }
+    .dd-group.open .dd-trigger {
+      border-color: var(--nxt-ink);
+      background: var(--nxt-surface-strong);
+      box-shadow: 0 10px 26px -14px rgba(0,0,0,0.22);
+    }
+    .dd-arrow {
+      width: 24px; height: 24px; border-radius: 999px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      color: var(--nxt-muted);
+      transition: transform 0.34s cubic-bezier(0.22,1,0.36,1), background-color 0.22s ease, color 0.22s ease;
+    }
+    .dd-group.open .dd-arrow {
+      transform: rotate(180deg);
+      background: #B5FC30; color: #0A0A0A;
+    }
+    .dd-fold {
+      display: grid; grid-template-rows: 0fr;
+      transition: grid-template-rows 0.36s cubic-bezier(0.22,1,0.36,1);
+    }
+    .dd-group.open .dd-fold { grid-template-rows: 1fr; }
+    .dd-fold-inner { overflow: hidden; }
+    .dd-panel {
+      margin-top: 6px; padding: 4px 12px; border-radius: 18px;
+      background: var(--nxt-surface-strong); border: 1px solid var(--nxt-border-strong);
+      box-shadow: 0 18px 40px -20px rgba(0,0,0,0.28);
+      transform-origin: top center;
+      transform: rotateX(-24deg) translateY(-8px) scale(0.97);
+      opacity: 0;
+      transition: transform 0.38s cubic-bezier(0.22,1,0.36,1), opacity 0.26s ease;
+      max-height: 220px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    }
+    .dd-panel::-webkit-scrollbar { width: 0; }
+    .dd-group.open .dd-panel {
+      transform: rotateX(0deg) translateY(0) scale(1);
+      opacity: 1;
+    }
+    .dd-item {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 2px; border: none; background: transparent; cursor: pointer; text-align: left;
+      color: var(--nxt-ink);
+      opacity: 0; transform: translateY(-6px);
+      transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22,1,0.36,1);
+    }
+    .dd-group.open .dd-item { opacity: 1; transform: translateY(0); }
+    .dd-item + .dd-item { border-top: 1px solid var(--nxt-border); }
+    .dd-tick {
+      width: 20px; height: 20px; border-radius: 999px;
+      border: 1.6px solid var(--nxt-border-strong);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+    .dd-item.active .dd-tick {
+      background: #B5FC30; border-color: #B5FC30; color: #0A0A0A; transform: scale(1.06);
+    }
+
+    /* Pills & Chips */
+    .chip { transition: transform 0.18s cubic-bezier(0.22,1,0.36,1), background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; cursor: pointer; }
+    .chip:active { transform: scale(0.94); }
+
+    /* Checklist Row (Slide 2 & Slide 4 Language List) */
+    .list-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 2px; cursor: pointer; background: transparent; border: none; width: 100%; text-align: left;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .list-row:active { transform: scale(0.985); }
+    .check-circle {
+      width: 22px; height: 22px; border-radius: 999px; border: 1.8px solid var(--nxt-border-strong);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      transition: background-color 0.22s ease, border-color 0.22s ease, transform 0.22s cubic-bezier(0.22,1,0.36,1);
+    }
+    .list-row.active .check-circle {
+      background: #B5FC30; border-color: #B5FC30; color: #0A0A0A; transform: scale(1.06);
+    }
+
+    /* Slide 3 Goal Animations: Urgency Radar vs Calm Wave */
+    @keyframes radarPing {
+      0% { transform: scale(0.82); opacity: 0.75; }
+      100% { transform: scale(1.75); opacity: 0; }
+    }
+    .radar-ring { transform-origin: center; animation: radarPing 1.6s cubic-bezier(0, 0, 0.2, 1) infinite; }
+    .radar-ring.fast { animation-duration: 0.95s; }
+    @keyframes calmWaveMove {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-48px); }
+    }
+    .calm-wave-track { animation: calmWaveMove 3.8s linear infinite; }
+
+    /* Slide 4 Kinetic Study Rhythm Bars */
+    @keyframes rhythmBar {
+      0%, 100% { transform: scaleY(0.45); opacity: 0.55; }
+      50% { transform: scaleY(1); opacity: 1; }
+    }
+    .rhythm-bar { transform-origin: bottom; animation: rhythmBar 1.4s ease-in-out infinite; }
+
+    /* Range Slider */
+    input[type="range"].nxt-range { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 999px; background: var(--nxt-tint); outline: none; }
+    input[type="range"].nxt-range::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 24px; height: 24px; border-radius: 999px;
+      background: var(--nxt-ink); border: 4px solid var(--nxt-accent); cursor: pointer;
+    }
+
+    /* Progress Bar Segments */
+    .prog-seg { height: 4px; border-radius: 999px; background: var(--nxt-tint); overflow: hidden; flex: 1; }
+    .prog-seg-fill { height: 100%; width: 0%; background: var(--nxt-accent); border-radius: 999px; transition: width 0.4s ease; }
+    .prog-seg.done .prog-seg-fill { width: 100%; background: var(--nxt-ink); }
+    .prog-seg.current .prog-seg-fill { width: 100%; background: var(--nxt-accent); }
+
+    /* Slide 5 Minimal Checkmark Celebration + Auto-Redirect Bar */
+    .done-ring { stroke-dasharray: 295; stroke-dashoffset: 295; transition: stroke-dashoffset 0.72s cubic-bezier(0.22,1,0.36,1); }
+    .done-tick { stroke-dasharray: 76; stroke-dashoffset: 76; transition: stroke-dashoffset 0.44s cubic-bezier(0.22,1,0.36,1) 0.5s; }
+    .slide-done.active .done-ring { stroke-dashoffset: 0; }
+    .slide-done.active .done-tick { stroke-dashoffset: 0; }
+    @keyframes sparkPop {
+      0% { transform: translate(0,0) scale(0); opacity: 0; }
+      35% { opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(1); opacity: 0; }
+    }
+    .slide-done.active .spark { animation: sparkPop 0.9s cubic-bezier(0.22,1,0.36,1) 0.45s both; }
+    .redirect-fill { width: 0%; height: 100%; background: #B5FC30; border-radius: 999px; }
+    .slide-done.active .redirect-fill { width: 100%; transition: width 2.4s linear 0.65s; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="stage" class="nxt-stage" data-theme="light">
+    <div id="shell" class="nxt-shell">
+      <div id="app" class="nxt-app" data-theme="light">
+
+        <!-- Header -->
+        <header class="nxt-pad pt-3.5 pb-2.5 shrink-0">
+          <div class="flex items-center justify-between gap-2">
+            <a href="index.html" class="flex items-center gap-1.5 no-underline" style="color: var(--nxt-ink);">
+              <svg width="22" height="18" viewBox="0 0 64 52" fill="none"><circle cx="14.5" cy="16.5" r="7.2" fill="#B5FC30"/><path d="M5 42.5V36C5 32.134 8.134 29 12 29H17.5C20.538 29 23 26.538 23 23.5V22C23 18.134 26.134 15 30 15H35.5C38.538 15 41 12.538 41 9.5V8.5C41 4.91 43.91 2 47.5 2H52.5C56.09 2 59 4.91 59 8.5V42.5C59 46.642 55.642 50 51.5 50H12.5C8.358 50 5 46.642 5 42.5Z" fill="currentColor"/></svg>
+              <span class="nxt-wordmark"><strong class="font-extrabold">Nxt</strong><span class="font-normal">Learn</span> <span class="font-normal" style="color: var(--nxt-logo-ai);">AI</span></span></a>
+            <div class="flex items-center gap-2">
+              <span id="step-label" class="text-[11.5px] font-semibold tabular-nums" style="color: var(--nxt-muted);">Step 1 of 4</span>
+              <button type="button" id="inapp-theme" class="nxt-btn w-8 h-8 rounded-full flex items-center justify-center border" style="background: var(--nxt-surface); color: var(--nxt-ink); border-color: var(--nxt-border);" aria-label="Toggle theme">
+                <svg id="i-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                <svg id="i-sun" class="hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="mt-3.5 flex items-center gap-1.5">
+            <div class="prog-seg current"><div class="prog-seg-fill"></div></div>
+            <div class="prog-seg"><div class="prog-seg-fill"></div></div>
+            <div class="prog-seg"><div class="prog-seg-fill"></div></div>
+            <div class="prog-seg"><div class="prog-seg-fill"></div></div>
+          </div>
+        </header>
+
+        <!-- SLIDING TRACK -->
+        <div class="slides-viewport">
+          <div id="slides-track" class="slides-track">
+
+            <!-- ===========================================================
+                 SLIDE 1: EDUCATION DETAILS — 3D Spin-Flip Single-Color Stage
+                 =========================================================== -->
+            <section class="slide nxt-pad">
+              <!-- Seamless monochrome 3D morphing stage (spins sideways on EVERY choice!) -->
+              <div class="edu-stage">
+                <div id="edu-scene" class="edu-scene">
+                  <div id="edu-svg-wrap" class="edu-float flex flex-col items-center justify-center"></div>
+                </div>
+              </div>
+
+              <h1 class="nxt-h font-bold m-0 text-center">Tell us about your studies</h1>
+              <p class="text-[13px] text-center mt-1 mb-4" style="color: var(--nxt-muted);">Tap an option to see your syllabus setup update.</p>
+
+              <!-- Level Toggle -->
+              <div class="grid grid-cols-2 gap-2.5 mb-5">
+                <button type="button" data-level="college" class="level-btn chip rounded-2xl py-3 px-3 border flex items-center justify-center gap-2 text-[13.5px] font-semibold" style="background: var(--nxt-ink); color: var(--nxt-bg); border-color: var(--nxt-ink);">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.66 2.69 3 6 3s6-1.34 6-3v-5"/></svg>
+                  College
+                </button>
+                <button type="button" data-level="school" class="level-btn chip rounded-2xl py-3 px-3 border flex items-center justify-center gap-2 text-[13.5px] font-semibold" style="background: var(--nxt-surface); color: var(--nxt-ink); border-color: var(--nxt-border);">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                  School
+                </button>
+              </div>
+
+              <!-- College Fields -->
+              <div id="college-fields" class="space-y-3.5">
+                <div>
+                  <label class="block text-[10.5px] font-semibold uppercase tracking-[0.07em] mb-2" style="color: var(--nxt-faint);">University</label>
+                  <div id="uni-chips" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <!-- Course 3D Dropdown -->
+                <div id="dd-course" class="dd-group">
+                  <div class="flex items-baseline justify-between mb-1.5">
+                    <label class="text-[10.5px] font-semibold uppercase tracking-[0.07em]" style="color: var(--nxt-faint);">Course</label>
+                    <span id="course-uni-hint" class="text-[10px] font-semibold" style="color: var(--nxt-accent-text);">Technical University · Kerala</span>
+                  </div>
+                  <button type="button" id="dd-course-btn" class="dd-trigger" aria-expanded="false">
+                    <div class="min-w-0 flex-1 flex items-baseline gap-2">
+                      <span id="dd-course-val" class="text-[13.5px] font-semibold truncate">B.Tech</span>
+                      <span id="dd-course-meta" class="text-[11px] truncate" style="color: var(--nxt-faint);">4 yrs · 8 Sem</span>
+                    </div>
+                    <span class="dd-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+                  </button>
+                  <div class="dd-fold"><div class="dd-fold-inner"><div id="dd-course-panel" class="dd-panel"></div></div></div>
+                </div>
+
+                <!-- Branch 3D Dropdown -->
+                <div id="dd-branch" class="dd-group">
+                  <div class="flex items-baseline justify-between mb-1.5">
+                    <label id="branch-label" class="text-[10.5px] font-semibold uppercase tracking-[0.07em]" style="color: var(--nxt-faint);">Branch</label>
+                    <span id="branch-hint" class="text-[10px] font-medium" style="color: var(--nxt-faint);">KTU 2024 Scheme</span>
+                  </div>
+                  <button type="button" id="dd-branch-btn" class="dd-trigger" aria-expanded="false">
+                    <div class="min-w-0 flex-1 flex items-center gap-2">
+                      <span class="w-2 h-2 rounded-full shrink-0" style="background: #B5FC30;"></span>
+                      <span id="dd-branch-val" class="text-[13.5px] font-semibold truncate">CSE</span>
+                    </div>
+                    <span class="dd-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+                  </button>
+                  <div class="dd-fold"><div class="dd-fold-inner"><div id="dd-branch-panel" class="dd-panel"></div></div></div>
+                </div>
+
+                <!-- Semester 3D Dropdown -->
+                <div id="dd-sem" class="dd-group">
+                  <div class="flex items-baseline justify-between mb-1.5">
+                    <label class="text-[10.5px] font-semibold uppercase tracking-[0.07em]" style="color: var(--nxt-faint);">Semester</label>
+                    <span id="sem-range-hint" class="text-[10px] font-medium" style="color: var(--nxt-faint);">S1 – S8</span>
+                  </div>
+                  <button type="button" id="dd-sem-btn" class="dd-trigger" aria-expanded="false">
+                    <div class="min-w-0 flex-1 flex items-baseline gap-2">
+                      <span id="dd-sem-val" class="text-[13.5px] font-semibold">S4</span>
+                      <span id="dd-sem-meta" class="text-[11px]" style="color: var(--nxt-faint);">Semester 4</span>
+                    </div>
+                    <span class="dd-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+                  </button>
+                  <div class="dd-fold"><div class="dd-fold-inner"><div id="dd-sem-panel" class="dd-panel"></div></div></div>
+                </div>
+              </div>
+
+              <!-- School Fields -->
+              <div id="school-fields" class="hidden space-y-4">
+                <div>
+                  <label class="block text-[10.5px] font-semibold uppercase tracking-[0.07em] mb-2" style="color: var(--nxt-faint);">Syllabus / Board</label>
+                  <div id="board-chips" class="flex flex-wrap gap-1.5"></div>
+                </div>
+                <div>
+                  <label class="block text-[10.5px] font-semibold uppercase tracking-[0.07em] mb-2" style="color: var(--nxt-faint);">Class</label>
+                  <div id="class-chips" class="flex flex-wrap gap-1.5"></div>
+                </div>
+                <div id="stream-wrap" class="hidden">
+                  <label class="block text-[10.5px] font-semibold uppercase tracking-[0.07em] mb-2" style="color: var(--nxt-faint);">Stream</label>
+                  <div id="stream-chips" class="flex flex-wrap gap-1.5"></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- ===========================================================
+                 SLIDE 2: PICK YOUR SUBJECTS — Clean Vertical Checklist
+                 (Real KTU 2024 Scheme S1–S8 B.Tech CSE subjects!)
+                 =========================================================== -->
+            <section class="slide nxt-pad">
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span id="sub-context-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-semibold truncate" style="background: var(--nxt-accent-soft); color: var(--nxt-accent-text);">KTU · B.Tech · S4</span>
+                <span id="sub-count" class="text-[11.5px] font-semibold tabular-nums shrink-0" style="color: var(--nxt-muted);">4 selected</span>
+              </div>
+
+              <h1 class="nxt-h font-bold m-0">Pick your subjects</h1>
+              <p class="text-[13px] mt-1 mb-4" style="color: var(--nxt-muted);">Official syllabus list for your semester.</p>
+
+              <!-- Vertical Hairline Checklist (NOT round boxes!) -->
+              <div id="subject-list" class="nxt-divide border-t border-b" style="border-color: var(--nxt-border);"></div>
+
+              <!-- Add Custom Subject inline -->
+              <div class="flex items-center gap-2 mt-4">
+                <input id="custom-sub-input" type="text" placeholder="Add another subject..." class="flex-1 h-10 px-3.5 rounded-full text-[13px] border outline-none min-w-0" style="background: var(--nxt-surface); color: var(--nxt-ink); border-color: var(--nxt-border);" />
+                <button type="button" id="add-sub-btn" class="nxt-btn h-10 px-4 rounded-full text-[12.5px] font-semibold border-0 shrink-0" style="background: var(--nxt-ink); color: var(--nxt-bg);">+ Add</button>
+              </div>
+
+              <!-- Hardest Subject clean compact selector -->
+              <div class="mt-5 pt-4 border-t" style="border-color: var(--nxt-border);">
+                <label class="block text-[10.5px] font-semibold uppercase tracking-[0.07em] mb-2" style="color: var(--nxt-faint);">Hardest subject right now?</label>
+                <div id="hard-sub-list" class="flex flex-wrap gap-1.5"></div>
+              </div>
+            </section>
+
+            <!-- ===========================================================
+                 SLIDE 3: WHAT'S YOUR GOAL? — Clean Aligned Layout + Urgency/Calm Motion
+                 =========================================================== -->
+            <section class="slide nxt-pad">
+              <h1 class="nxt-h font-bold m-0">What’s your goal?</h1>
+              <p class="text-[13px] mt-1 mb-4" style="color: var(--nxt-muted);">Choose your mode to pace your study plan.</p>
+
+              <!-- Unified Segmented Switch -->
+              <div class="grid grid-cols-2 p-1 rounded-full mb-4" style="background: var(--nxt-tint);">
+                <button type="button" data-emode="exam" class="emode-btn nxt-btn py-2.5 rounded-full text-[12.5px] font-semibold border-0" style="background: var(--nxt-ink); color: var(--nxt-bg);">Upcoming Exam</button>
+                <button type="button" data-emode="normal" class="emode-btn nxt-btn py-2.5 rounded-full text-[12.5px] font-medium border-0 bg-transparent" style="color: var(--nxt-muted);">Normal Learning</button>
+              </div>
+
+              <!-- Animated Goal Status Strip (Urgency Radar vs Calm Wave) -->
+              <div id="goal-banner" class="rounded-3xl p-4 mb-5 border flex items-center justify-between gap-3 overflow-hidden relative" style="background: var(--nxt-bg-alt); border-color: var(--nxt-border);">
+                <div class="flex items-center gap-3.5 min-w-0 relative z-10">
+                  <!-- Exam Urgency Radar -->
+                  <div id="anim-urgency" class="relative w-12 h-12 flex items-center justify-center shrink-0">
+                    <span id="radar-1" class="radar-ring absolute inset-0 rounded-full border-2" style="border-color: var(--nxt-urgent);"></span>
+                    <span id="radar-2" class="radar-ring absolute inset-0 rounded-full border-2" style="border-color: var(--nxt-urgent); animation-delay: 0.6s;"></span>
+                    <div class="relative w-11 h-11 rounded-full flex items-center justify-center font-extrabold text-[15px] tabular-nums" style="background: var(--nxt-urgent-soft); color: var(--nxt-urgent);">
+                      <span id="cd-num">12</span>
+                    </div>
+                  </div>
+                  <!-- Calm Wave (Normal Mode) -->
+                  <div id="anim-calm" class="hidden w-12 h-12 rounded-2xl flex items-center justify-center overflow-hidden shrink-0" style="background: var(--nxt-accent-soft);">
+                    <svg class="calm-wave-track" width="96" height="24" viewBox="0 0 96 24" fill="none">
+                      <path d="M0 12 Q12 4 24 12 T48 12 T72 12 T96 12" stroke="var(--nxt-accent-text)" stroke-width="2.4" stroke-linecap="round"/>
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <div id="cd-title" class="text-[14.5px] font-bold truncate">12 days remaining</div>
+                    <div id="cd-sub" class="text-[12px]" style="color: var(--nxt-muted);">Smart sprint &amp; revision rhythm</div>
+                  </div>
+                </div>
+                <span id="cd-pill" class="px-2.5 py-1 rounded-full text-[10.5px] font-bold shrink-0 relative z-10" style="background: var(--nxt-urgent-soft); color: var(--nxt-urgent);">Urgent</span>
+              </div>
+
+              <!-- Strictly Aligned Vertical Form Stack -->
+              <div id="exam-fields" class="space-y-5 nxt-divide">
+                <div>
+                  <label class="block text-[10.5px] font-semibold uppercase tracking-[0.07em] mb-2" style="color: var(--nxt-faint);">Upcoming Exam Date</label>
+                  <input id="exam-date" type="date" class="w-full h-11 px-3.5 rounded-2xl text-[13.5px] font-medium border outline-none mb-2.5" style="background: var(--nxt-surface); color: var(--nxt-ink); border-color: var(--nxt-border);" />
+                  <div class="grid grid-cols-3 gap-2">
+                    <button type="button" data-days="2" class="quick-day chip py-2 rounded-xl text-[11.5px] font-medium border" style="background: var(--nxt-surface); color: var(--nxt-ink); border-color: var(--nxt-border);">In 2 days</button>
+                    <button type="button" data-days="7" class="quick-day chip py-2 rounded-xl text-[11.5px] font-medium border" style="background: var(--nxt-surface); color: var(--nxt-ink); border-color: var(--nxt-border);">In 1 week</button>
+                    <button type="button" data-days="30" class="quick-day chip py-2 rounded-xl text-[11.5px] font-medium border" style="background: var(--nxt-surface); color: var(--nxt-ink); border-color: var(--nxt-border);">In 1 month</button>
+                  </div>
+                </div>
+
+                <div class="pt-4">
+                  <label class="block text-[10.5px] font-semibold uppercase tracking-[0.07em] mb-2" style="color: var(--nxt-faint);">Exam Type</label>
+                  <div id="etype-chips" class="grid grid-cols-2 gap-2"></div>
+                </div>
+
+                <div class="pt-4">
+                  <label class="block text-[10.5px] font-semibold uppercase tracking-[0.07em] mb-2" style="color: var(--nxt-faint);">Target Score</label>
+                  <div id="target-chips" class="grid grid-cols-3 gap-2"></div>
+                </div>
+              </div>
+
+              <div id="normal-fields" class="hidden space-y-5">
+                <p class="text-[13.5px] leading-[1.55] m-0" style="color: var(--nxt-muted);">Learn steadily without exam countdowns. We’ll focus on clear concept building, short daily focus blocks, and gentle weekly check-ins.</p>
+                <div class="pt-4 border-t" style="border-color: var(--nxt-border);">
+                  <label class="block text-[10.5px] font-semibold uppercase tracking-[0.07em] mb-2" style="color: var(--nxt-faint);">Weekly Pace</label>
+                  <div id="pace-chips" class="nxt-divide border-t border-b" style="border-color: var(--nxt-border);"></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- ===========================================================
+                 SLIDE 4: TUNE YOUR STUDY VIBE — Aligned + Vertical Language List
+                 =========================================================== -->
+            <section class="slide nxt-pad">
+              <h1 class="nxt-h font-bold m-0">Tune your study vibe</h1>
+              <p class="text-[13px] mt-1 mb-4" style="color: var(--nxt-muted);">Set your daily rhythm, level, and language.</p>
+
+              <!-- Daily Time Slider + Kinetic Rhythm Graphic -->
+              <div class="pb-5 border-b" style="border-color: var(--nxt-border);">
+                <div class="flex items-center justify-between mb-3">
+                  <div>
+                    <div class="text-[10.5px] font-semibold uppercase tracking-[0.07em]" style="color: var(--nxt-faint);">Daily Study Time</div>
+                    <div id="time-readout" class="text-[20px] font-bold tabular-nums mt-0.5" style="color: var(--nxt-accent-text);">2.0 hrs / day</div>
+                  </div>
+                  <!-- Subtle animated study rhythm equalizer reacting to slider -->
+                  <div id="rhythm-bars" class="flex items-end gap-[4px] h-8 px-1" aria-hidden="true">
+                    <span class="rhythm-bar w-[4px] h-4 rounded-full" style="background:var(--nxt-ink); animation-delay:0s;"></span>
+                    <span class="rhythm-bar w-[4px] h-7 rounded-full" style="background:#B5FC30; animation-delay:0.18s;"></span>
+                    <span class="rhythm-bar w-[4px] h-5 rounded-full" style="background:var(--nxt-ink); animation-delay:0.36s;"></span>
+                    <span class="rhythm-bar w-[4px] h-8 rounded-full" style="background:#B5FC30; animation-delay:0.54s;"></span>
+                    <span class="rhythm-bar w-[4px] h-4 rounded-full" style="background:var(--nxt-faint); animation-delay:0.72s;"></span>
+                  </div>
+                </div>
+                <input id="time-slider" type="range" min="0.5" max="6" step="0.5" value="2" class="nxt-range" aria-label="Daily study hours" />
+                <div class="flex justify-between text-[10.5px] mt-1.5" style="color: var(--nxt-faint);">
+                  <span>30 min</span><span>2 hrs</span><span>4 hrs</span><span>6 hrs</span>
+                </div>
+              </div>
+
+              <!-- Preferred Time (clean aligned 2x2) -->
+              <div class="py-4 border-b" style="border-color: var(--nxt-border);">
+                <div class="text-[10.5px] font-semibold uppercase tracking-[0.07em] mb-2.5" style="color: var(--nxt-faint);">Preferred Study Time</div>
+                <div id="slot-chips" class="grid grid-cols-2 gap-2"></div>
+              </div>
+
+              <!-- Knowledge Level (clean aligned 3-up) -->
+              <div class="py-4 border-b" style="border-color: var(--nxt-border);">
+                <div class="text-[10.5px] font-semibold uppercase tracking-[0.07em] mb-2.5" style="color: var(--nxt-faint);">Current Knowledge Level</div>
+                <div id="klevel-chips" class="grid grid-cols-3 gap-2"></div>
+              </div>
+
+              <!-- Preferred Language — CLEAN VERTICAL LIST (NO chips/boxes!) -->
+              <div class="pt-4">
+                <div class="flex items-baseline justify-between mb-1.5">
+                  <span class="text-[10.5px] font-semibold uppercase tracking-[0.07em]" style="color: var(--nxt-faint);">Preferred Language</span>
+                  <span id="lang-greet-mini" class="text-[10.5px] font-medium truncate max-w-[170px]" style="color: var(--nxt-accent-text);">“Ready to learn!”</span>
+                </div>
+                <div id="lang-list" class="nxt-divide border-t border-b" style="border-color: var(--nxt-border);"></div>
+              </div>
+            </section>
+
+            <!-- ===========================================================
+                 SLIDE 5: ALL SET — Minimal Tick Only (Auto-Redirect to Dashboard!)
+                 NO summary details · NO Open Dashboard button · NO Edit link
+                 =========================================================== -->
+            <section id="slide-done" class="slide slide-done nxt-pad flex flex-col items-center justify-center text-center">
+              <div class="relative w-[124px] h-[124px] flex items-center justify-center mb-6">
+                <span class="spark absolute w-2 h-2 rounded-full" style="background:#B5FC30; --tx:-58px; --ty:-38px;"></span>
+                <span class="spark absolute w-1.5 h-1.5 rounded-full" style="background:var(--nxt-ink); --tx:60px; --ty:-34px;"></span>
+                <span class="spark absolute w-2 h-2 rounded-full" style="background:#B5FC30; --tx:52px; --ty:44px;"></span>
+                <span class="spark absolute w-1.5 h-1.5 rounded-full" style="background:var(--nxt-ink); --tx:-50px; --ty:42px;"></span>
+                <span class="spark absolute w-1.5 h-1.5 rounded-full" style="background:#B5FC30; --tx:0px; --ty:-64px;"></span>
+                <svg width="116" height="116" viewBox="0 0 116 116" fill="none">
+                  <circle cx="58" cy="58" r="47" fill="var(--nxt-accent-soft)"/>
+                  <circle class="done-ring" cx="58" cy="58" r="47" stroke="#B5FC30" stroke-width="5.5" stroke-linecap="round" transform="rotate(-90 58 58)"/>
+                  <path class="done-tick" d="M38 59.5L51.5 73L79 44.5" stroke="var(--nxt-ink)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <h1 class="nxt-h font-bold m-0" style="font-size: 28px;">All set.</h1>
+              <p class="text-[13.5px] mt-2 mb-6" style="color: var(--nxt-muted);">Opening your dashboard...</p>
+              <div class="w-40 h-1 rounded-full overflow-hidden" style="background: var(--nxt-tint);">
+                <div class="redirect-fill"></div>
+              </div>
+            </section>
+
+          </div>
+        </div>
+
+        <!-- Bottom Prev / Next Bar -->
+        <footer id="nav-footer" class="nxt-pad py-3.5 border-t flex items-center gap-2.5 shrink-0" style="background: var(--nxt-glass); backdrop-filter: blur(16px); border-color: var(--nxt-border);">
+          <button type="button" id="prev-btn" class="nxt-btn h-11 px-4 rounded-full text-[13.5px] font-semibold border flex items-center gap-1 opacity-35" style="background: transparent; color: var(--nxt-ink); border-color: var(--nxt-border-strong);" disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+            Back
+          </button>
+          <button type="button" id="next-btn" class="nxt-btn flex-1 h-11 px-5 rounded-full text-[14px] font-semibold border-0 flex items-center justify-center gap-1.5" style="background: var(--nxt-ink); color: var(--nxt-bg);">
+            <span id="next-label">Next</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const stage = document.getElementById('stage'), app = document.getElementById('app');
+      const iM = document.getElementById('i-moon'), iS = document.getElementById('i-sun');
+      function setTheme(t) {
+        stage.dataset.theme = t; app.dataset.theme = t; const d = t === 'dark';
+        iM.classList.toggle('hidden', d); iS.classList.toggle('hidden', !d);
+        try { localStorage.setItem('nxtlearn_theme', t); } catch (_) {}
+      }
+      document.getElementById('inapp-theme').addEventListener('click', () => setTheme(app.dataset.theme === 'dark' ? 'light' : 'dark'));
+
+      /* Verified University → Offered Courses Map (no dropdown arrows, rendered as vertical list) */
+      const UNI_COURSES = {
+        'KTU': {
+          hint: 'Technical University · Kerala',
+          courses: [
+            { id: 'B.Tech', meta: '4 yrs · 8 Sem · 2024 Scheme', sems: 8, branchLabel: 'Branch', branchHint: 'KTU 2024 Scheme', branches: ['CSE','ECE','EEE','ME','CE','IT','AI & DS'] },
+            { id: 'M.Tech', meta: '2 yrs · 4 Sem · PG Engg', sems: 4, branchLabel: 'Specialization', branchHint: 'PG Stream', branches: ['CSE & AI','VLSI & Embedded','Power Systems','Structural','Thermal'] },
+            { id: 'B.Arch', meta: '5 yrs · 10 Sem · Architecture', sems: 10, branches: [] },
+            { id: 'B.Des', meta: '4 yrs · 8 Sem · Design', sems: 8, branches: [] },
+            { id: 'MCA', meta: '2 yrs · 4 Sem · Computer App', sems: 4, branches: [] },
+            { id: 'MBA', meta: '2 yrs · 4 Sem · Management', sems: 4, branches: [] },
+            { id: 'BHMCT', meta: '4 yrs · 8 Sem · Hotel Mgmt', sems: 8, branches: [] }
+          ]
+        },
+        'Kerala Univ': {
+          hint: 'FYUGP · UCE Kariavattom',
+          courses: [
+            { id: 'BA', meta: 'FYUGP · 3/4 yrs · Arts & Humanities', sems: 8, branchLabel: 'Major', branchHint: 'FYUGP Major', branches: ['Economics','English','History'] },
+            { id: 'B.Sc', meta: 'FYUGP · 3/4 yrs · Science', sems: 8, branchLabel: 'Major', branchHint: 'FYUGP Major', branches: ['Computer Science','Mathematics','Physics','Chemistry'] },
+            { id: 'B.Com', meta: 'FYUGP · 3/4 yrs · Commerce', sems: 8, branchLabel: 'Specialization', branchHint: 'FYUGP Major', branches: ['Finance & Tax','Co-operation','Computer App'] },
+            { id: 'BBA', meta: 'FYUGP · 3/4 yrs · Management', sems: 8, branches: [] },
+            { id: 'BCA', meta: 'FYUGP · 3/4 yrs · Computer App', sems: 8, branches: [] },
+            { id: 'B.Tech', meta: 'UCE Kariavattom · 4 yrs · 8 Sem', sems: 8, branchLabel: 'Branch', branchHint: 'UCE Kariavattom', branches: ['CSE','ECE','IT'] },
+            { id: 'M.Sc / MA / M.Com', meta: '2 yrs · 4 Sem · Postgraduate', sems: 4, branches: [] }
+          ]
+        },
+        'MG Univ': {
+          hint: 'MGU-UGP · Arts, Science & PG',
+          courses: [
+            { id: 'BA', meta: 'FYUGP · 3/4 yrs · Arts & Humanities', sems: 8, branchLabel: 'Major', branchHint: 'MGU-UGP Major', branches: ['Economics','English','History'] },
+            { id: 'B.Sc', meta: 'FYUGP · 3/4 yrs · Science', sems: 8, branchLabel: 'Major', branchHint: 'MGU-UGP Major', branches: ['Computer Science','Mathematics','Physics','Chemistry'] },
+            { id: 'B.Com', meta: 'FYUGP · 3/4 yrs · Commerce', sems: 8, branchLabel: 'Specialization', branchHint: 'MGU-UGP Major', branches: ['Finance & Tax','Co-operation','Computer App'] },
+            { id: 'BBA', meta: 'FYUGP · 3/4 yrs · Management', sems: 8, branches: [] },
+            { id: 'BCA', meta: 'FYUGP · 3/4 yrs · Computer App', sems: 8, branches: [] },
+            { id: 'MCA', meta: '2 yrs · 4 Sem · Computer App', sems: 4, branches: [] },
+            { id: 'MBA', meta: '2 yrs · 4 Sem · Management', sems: 4, branches: [] },
+            { id: 'M.Sc / MA / M.Com', meta: '2 yrs · 4 Sem · Postgraduate', sems: 4, branches: [] }
+          ]
+        },
+        'Calicut Univ': {
+          hint: 'CUFYUGP · CUIET Campus',
+          courses: [
+            { id: 'BA', meta: 'CUFYUGP · 3/4 yrs · Arts', sems: 8, branchLabel: 'Major', branchHint: 'CUFYUGP Major', branches: ['Economics','English','History'] },
+            { id: 'B.Sc', meta: 'CUFYUGP · 3/4 yrs · Science', sems: 8, branchLabel: 'Major', branchHint: 'CUFYUGP Major', branches: ['Computer Science','Mathematics','Physics','Chemistry'] },
+            { id: 'B.Com', meta: 'CUFYUGP · 3/4 yrs · Commerce', sems: 8, branchLabel: 'Specialization', branchHint: 'CUFYUGP Major', branches: ['Finance & Tax','Co-operation','Computer App'] },
+            { id: 'BBA', meta: 'CUFYUGP · 3/4 yrs · Management', sems: 8, branches: [] },
+            { id: 'BCA', meta: 'CUFYUGP · 3/4 yrs · Computer App', sems: 8, branches: [] },
+            { id: 'B.Tech', meta: 'CUIET · 4 yrs · 8 Sem', sems: 8, branchLabel: 'Branch', branchHint: 'CUIET Thenhipalam', branches: ['CSE','ECE','EEE','ME','IT'] },
+            { id: 'M.Sc / MA / M.Com', meta: '2 yrs · 4 Sem · Postgraduate', sems: 4, branches: [] }
+          ]
+        },
+        'Kannur Univ': {
+          hint: 'Kannur FYUGP · UG & PG',
+          courses: [
+            { id: 'BA', meta: 'FYUGP · 3/4 yrs · Arts', sems: 8, branchLabel: 'Major', branchHint: 'FYUGP Major', branches: ['Economics','English','History'] },
+            { id: 'B.Sc', meta: 'FYUGP · 3/4 yrs · Science', sems: 8, branchLabel: 'Major', branchHint: 'FYUGP Major', branches: ['Computer Science','Mathematics','Physics','Chemistry'] },
+            { id: 'B.Com', meta: 'FYUGP · 3/4 yrs · Commerce', sems: 8, branchLabel: 'Specialization', branchHint: 'FYUGP Major', branches: ['Finance & Tax','Co-operation','Computer App'] },
+            { id: 'BBA', meta: 'FYUGP · 3/4 yrs · Management', sems: 8, branches: [] },
+            { id: 'BCA', meta: 'FYUGP · 3/4 yrs · Computer App', sems: 8, branches: [] },
+            { id: 'M.Sc / MA / M.Com', meta: '2 yrs · 4 Sem · Postgraduate', sems: 4, branches: [] }
+          ]
+        },
+        'Other': {
+          hint: 'Any university / autonomous',
+          courses: [
+            { id: 'B.Tech', meta: '4 yrs · 8 Sem · Engineering', sems: 8, branchLabel: 'Branch', branchHint: 'Engineering Stream', branches: ['CSE','ECE','EEE','ME','CE','IT'] },
+            { id: 'B.Sc', meta: '3/4 yrs · Science', sems: 8, branchLabel: 'Major', branchHint: 'Major Subject', branches: ['Computer Science','Mathematics','Physics'] },
+            { id: 'BCA', meta: '3/4 yrs · Computer App', sems: 8, branches: [] },
+            { id: 'B.Com', meta: '3/4 yrs · Commerce', sems: 8, branches: [] },
+            { id: 'BA', meta: '3/4 yrs · Arts', sems: 8, branches: [] },
+            { id: 'BBA', meta: '3/4 yrs · Management', sems: 8, branches: [] },
+            { id: 'MCA', meta: '2 yrs · 4 Sem · PG', sems: 4, branches: [] }
+          ]
+        }
+      };
+
+      /* KTU 2024 Scheme — Group A/B/C Common S1 & S2 + Official Branch-wise S3–S8 */
+      const KTU_GROUP_COMMON = {
+        A: {
+          S1: [['Mathematics for Info Science 1','Group A · Core'],['Engineering Physics / Chemistry','Basic Science'],['Algorithmic Thinking with Python','Programming · Core'],['Engineering Graphics & CAD','Drawing · Core'],['Intro to Electrical & Electronics','Engg Science'],['Life Skills & Professional Comm','Humanities']],
+          S2: [['Mathematics for Info Science 2','Group A · Core'],['Foundations of Computing','Hardware to Web'],['Programming in C','Programming · Core'],['Engg Entrepreneurship & IPR','Mandatory'],['IT Workshop','Practical Lab'],['Health & Wellness','Activity Credit']]
+        },
+        B: {
+          S1: [['Math for Electrical Science 1','Group B · Core'],['Physics for Electrical Science','Basic Science'],['Algorithmic Thinking with Python','Programming · Core'],['Engineering Graphics & CAD','Drawing · Core'],['Intro to Electrical & Electronics','Engg Science'],['Basic EEE Workshop','Practical Lab']],
+          S2: [['Math for Electrical Science 2','Group B · Core'],['Chemistry for Info & Elec Sci','Basic Science'],['Programming in C','Programming · Core'],['Foundations of Computing','Engg Science'],['Engg Entrepreneurship & IPR','Mandatory'],['Life Skills & Professional Comm','Humanities']]
+        },
+        C: {
+          S1: [['Math for Physical Science 1','Group C · Core'],['Engineering Mechanics','Group C · Core'],['Engineering Physics / Chemistry','Basic Science'],['Algorithmic Thinking with Python','Programming · Core'],['Engineering Workshop','Practical Lab'],['Life Skills & Professional Comm','Humanities']],
+          S2: [['Math for Physical Science 2','Group C · Core'],['Material Science / Mechanics','Branch Bridge'],['Engineering Graphics & CAD','Drawing · Core'],['Programming in C','Programming · Core'],['Engg Entrepreneurship & IPR','Mandatory'],['Health & Wellness','Activity Credit']]
+        }
+      };
+
+      const BTECH_BRANCHES = {
+        CSE: {
+          group: 'A',
+          S3: [['Data Structures','CSE Core · 4 Credits'],['Theory of Computation','CSE Core'],['Object Oriented Programming','PBL · Core'],['Digital Systems & Logic Design','Hardware Core'],['Engineering Economics','Humanities'],['Data Structures Lab','Practical Lab']],
+          S4: [['Design & Analysis of Algorithms','CSE Core · 4 Credits'],['Database Management Systems','CSE Core'],['Operating Systems','CSE Core'],['Computer Org & Architecture','PBL · Core'],['Ethics & Sustainable Dev','Humanities'],['DBMS & Systems Lab','Practical Lab']],
+          S5: [['Machine Learning / AI','CSE Core'],['Computer Networks','CSE Core'],['Software Engineering','CSE Core'],['Microcontrollers & Embedded','PBL · Core'],['Program Elective I','Elective'],['Networks & ML Lab','Practical Lab']],
+          S6: [['Compiler Design','CSE Core'],['Cyber Security','PBL · Core'],['Program Elective II','Elective'],['Program Elective III','Elective'],['Mini Project','Project']],
+          S7: [['Program Elective IV','Elective'],['Program Elective V','Elective'],['Open / Industry Elective','Elective'],['Project Management','Management'],['Seminar & Project Phase I','Project']],
+          S8: [['Program Elective VI','Elective'],['Open Elective II','Elective'],['Organizational Behavior','Business Comm'],['Project Work Phase II','Major Project'],['Comprehensive Viva Voce','Assessment']]
+        },
+        ECE: {
+          group: 'B',
+          S3: [['Math for Electrical Science 3','GYMAT301 · 3 Credits'],['Solid State Devices','PCECT302 · 4 Credits'],['Analog Circuits','PCECT303 · 4 Credits'],['Logic Circuit Design','PBECT304 · PBL'],['Intro to AI & Data Science','GNEST305 · 4 Credits'],['Economics for Engineers','UCHUT346 · 2 Credits'],['Analog Circuits Lab','PCECL307 · Lab'],['Logic Circuit Design Lab','PCECL308 · Lab']],
+          S4: [['Math for Electrical Science 4','GBMAT401 · 3 Credits'],['Signals and Systems','PCECT402 · 4 Credits'],['Linear Integrated Circuits','PCECT403 · 4 Credits'],['Microcontrollers','PBECT404 · PBL'],['Engg Ethics & Sustainable Dev','UCHUT347 · 2 Credits'],['Program Elective I','PEECT41N · 3 Credits'],['Linear IC Lab','PCECL407 · Lab'],['Microcontrollers Lab','PCECL408 · Lab']],
+          S5: [['Electromagnetics','PCECT501 · 4 Credits'],['Analog & Digital Communication','PCECT502 · 4 Credits'],['Control Systems','PCECT503 · 3 Credits'],['Digital Signal Processing','PBECT504 · PBL'],['Program Elective II','PEECT52N · 3 Credits'],['Constitution of India','UCHUM506 · MOOC']],
+          S6: [['Advanced Communication Theory','PCECT601 · 4 Credits'],['Microwaves and Antennas','PCECT602 · 3 Credits'],['VLSI Circuit Design','PBECT604 · PBL'],['Design Thinking & Product Dev','GXEST605 · 2 Credits'],['Program Elective III','PEECT63N · 3 Credits'],['Open Elective I','OEECT61N · 3 Credits'],['Communication Lab II','PCECL607 · Lab']],
+          S7: [['Program Elective IV','Elective'],['Program Elective V','Elective'],['Open / Industry Elective','Elective'],['Industrial Management','Management'],['Seminar & Project Phase I','Project']],
+          S8: [['Program Elective VI','Elective'],['Open Elective II','Elective'],['Project Work Phase II','Major Project'],['Comprehensive Viva Voce','Assessment']]
+        },
+        EEE: {
+          group: 'B',
+          S3: [['Math for Electrical Science 3','GYMAT301 · 3 Credits'],['Circuits and Networks','PCEET302 · 4 Credits'],['DC Machines & Transformers','PCEET303 · 4 Credits'],['Analog Electronics','PBEET304 · PBL'],['Intro to AI & Data Science','GNEST305 · 4 Credits'],['Economics for Engineers','UCHUT346 · 2 Credits'],['Circuits & Measurements Lab','PCEEL307 · Lab'],['Analog Electronics Lab','PCEEL308 · Lab']],
+          S4: [['Math for Electrical Science 4','GBMAT401 · 4 Credits'],['Synchronous & Induction Machines','EEE Core · 4 Credits'],['Power Electronics','EEE Core · 4 Credits'],['Digital Electronics & Logic','EEE Core · 4 Credits'],['Program Elective I','Elective · 3 Credits'],['Electrical Machines Lab','Practical Lab']],
+          S5: [['Power Gen, Transmission & Prot.','EEE Core · 4 Credits'],['Electromagnetic Theory','EEE Core · 4 Credits'],['Signals and Systems','EEE Core · 3 Credits'],['Control Systems','EEE Core · 4 Credits'],['Microprocessors & Embedded','EEE Core'],['Program Elective II','Elective · 3 Credits']],
+          S6: [['Electrical System Design','EEE Core · 4 Credits'],['Power System Analysis','EEE Core · 4 Credits'],['Design Thinking & Creativity','ESC · 2 Credits'],['Program Elective III','Elective · 3 Credits'],['Program Elective IV','Elective · 3 Credits'],['Mini Project / Viva','Project']],
+          S7: [['Electric Drives & EV Tech','Program Elective'],['Renewable Energy Systems','Program Elective'],['Open Elective','Elective'],['Project Phase I & Seminar','Project']],
+          S8: [['Program Elective VI','Elective'],['Open Elective II','Elective'],['Project Work Phase II','Major Project'],['Comprehensive Viva Voce','Assessment']]
+        },
+        ME: {
+          group: 'C',
+          S3: [['Math for Physical Science 3','Group C · 3 Credits'],['Mechanics of Solids','ME Core · 4 Credits'],['Fluid Mechanics & Machinery','ME Core · 4 Credits'],['Manufacturing Processes','PBL · Core'],['Intro to AI & Data Science','GNEST305 · 4 Credits'],['Economics for Engineers','UCHUT346 · 2 Credits'],['Material Testing / Fluid Lab','Practical Lab']],
+          S4: [['Math for Physical Science 4','Group C · 3 Credits'],['Machine Tools & Metrology','ME Core · 4 Credits'],['Engineering Thermodynamics','ME Core · 4 Credits'],['Mechanics of Machinery','PBL · Core'],['Program Elective I','PE · 3 Credits'],['Fluid & Hydraulic Machines Lab','Practical Lab'],['Manufacturing Tech Lab','Practical Lab']],
+          S5: [['Dynamics of Machinery','ME Core · 4 Credits'],['Heat and Mass Transfer','ME Core · 4 Credits'],['Advanced Manufacturing Engg','ME Core · 4 Credits'],['Design Engineering','PBL · Core'],['Program Elective II','PE · 3 Credits'],['Core Thermal / Dynamics Lab','Practical Lab']],
+          S6: [['Machine Design','ME Core · 4 Credits'],['Thermal Engineering','ME Core · 4 Credits'],['Industrial & Systems Engg','ME Core · 3 Credits'],['Design Thinking & Creativity','ESC · 2 Credits'],['Program Elective III','PE · 3 Credits'],['Open Elective I','OE · 3 Credits']],
+          S7: [['Program Elective IV','Elective'],['Program Elective V','Elective'],['Open Elective II','Elective'],['Project Phase I & Seminar','Project']],
+          S8: [['Program Elective VI','Elective'],['Mechatronics / Robotics','Elective'],['Project Work Phase II','Major Project'],['Comprehensive Viva Voce','Assessment']]
+        },
+        CE: {
+          group: 'C',
+          S3: [['Math for Physical Science 3','GYMAT301 · 3 Credits'],['Fluid Mechanics','PCCET302 · 4 Credits'],['Structural Analysis I','PCCET303 · 4 Credits'],['Surveying & Geomatics','PBCET304 · PBL'],['Intro to AI & Data Science','GNEST305 · 4 Credits'],['Economics for Engineers','UCHUT346 · 2 Credits'],['Survey Lab','PCCEL307 · Lab'],['Fluid Mechanics Lab','PCCEL308 · Lab']],
+          S4: [['Math for Physical Science 4','Group C · 3 Credits'],['Engineering Geology','CE Core · 4 Credits'],['Geotechnical Engineering I','CE Core · 4 Credits'],['Transportation Engineering','CE Core · 4 Credits'],['Material Testing Lab I','Practical Lab'],['Hydraulics Lab','Practical Lab']],
+          S5: [['Structural Analysis II','CE Core · 4 Credits'],['Design of Concrete Structures','CE Core · 4 Credits'],['Geotechnical Engineering II','CE Core · 4 Credits'],['Hydrology & Water Resources','CE Core · 4 Credits'],['Construction Tech & Mgmt','CE Core'],['Geotechnical Lab','Practical Lab']],
+          S6: [['Design of Steel Structures','CE Core · 4 Credits'],['Quantity Surveying & Valuation','CE Core · 3 Credits'],['Design Thinking & Product Dev','ESC · 2 Credits'],['Program Elective III','PE · 3 Credits'],['Open Elective I','OE · 3 Credits'],['Civil Software / Transport Lab','Practical Lab']],
+          S7: [['Environmental Engineering','CE Core / Elective'],['Program Elective IV','Elective'],['Open Elective II','Elective'],['Project Phase I & Seminar','Project']],
+          S8: [['Program Elective VI','Elective'],['Construction Safety & Mgmt','Elective'],['Project Work Phase II','Major Project'],['Comprehensive Viva Voce','Assessment']]
+        },
+        IT: {
+          group: 'A',
+          S3: [['Math for Info Science 3','GAMAT301 · 3 Credits'],['Computer Org & Architecture','PCITT302 · 4 Credits'],['Data Structures','PCITT303 · 4 Credits'],['Database Management System','PBITT304 · PBL'],['Digital Electronics & Logic','GAEST305 · 4 Credits'],['Python Programming Lab','PCITL307 · Lab'],['Data Structures Lab','PCITL308 · Lab']],
+          S4: [['Math for Info Science 4','GAMAT401 · 3 Credits'],['Computer Networks','PCITT402 · 4 Credits'],['Operating Systems','PCITT403 · 4 Credits'],['Data Science','PBITT404 · PBL'],['Engg Ethics & Sustainable Dev','UCHUT347 · 2 Credits'],['Program Elective I','PEITT4xx · 3 Credits'],['Networks & OS Lab','PCITL407/408 · Lab']],
+          S5: [['Machine Learning','PCITT501 · 4 Credits'],['Algorithm Analysis & Design','PCITT502 · 4 Credits'],['Software Engineering','PCITT503 · 4 Credits'],['Web Application Development','PBITT504 · PBL'],['Program Elective II','PEITT5xx · 3 Credits'],['Constitution of India','UCHUM506 · MOOC'],['ML & Algorithm Lab','PCITL507/508 · Lab']],
+          S6: [['Cryptography & Network Security','PCITT601 · 4 Credits'],['Advanced Artificial Intelligence','PCITT602 · 4 Credits'],['Internet of Things (IoT)','PBITT604 · PBL'],['Design Thinking & Product Dev','GAEST605 · 2 Credits'],['Program Elective III','PEITT6xx · 3 Credits'],['Mini Project (SRP)','PCITP608 · Project']],
+          S7: [['Program Elective IV','Elective'],['Program Elective V','Elective'],['Open / Industry Elective','Elective'],['Project Phase I & Seminar','Project']],
+          S8: [['Program Elective VI','Elective'],['Open Elective II','Elective'],['Project Work Phase II','Major Project'],['Comprehensive Viva Voce','Assessment']]
+        },
+        'AI & DS': {
+          group: 'A',
+          S3: [['Math for CS & Info Science 3','Group A · 3 Credits'],['Foundations of Artificial Intelligence','AI Core · 4 Credits'],['Data Structures & Algorithms','AI Core · 4 Credits'],['Introduction to Data Science','DS Core · 4 Credits'],['Digital Electronics & Logic','ESC · 4 Credits'],['Economics for Engineers','HMC · 2 Credits'],['Data Structures & Python Lab','Practical Lab']],
+          S4: [['Math for Info Science 4','Group A · 3 Credits'],['Database Management Systems','AI Core · 4 Credits'],['Object Oriented Programming','Java / C++ · Core'],['Data Mining & Warehousing','DS Core · 4 Credits'],['Design & Analysis of Algorithms','AI Core'],['Program Elective I','PE · 3 Credits'],['DBMS & AI/DS Lab','Practical Lab']],
+          S5: [['Computer Networks','Core · 4 Credits'],['Operating Systems','Core · 4 Credits'],['Big Data Analytics & NoSQL','DS Core · 4 Credits'],['Web / Full Stack Development','PBL · Core'],['Constitution of India','MOOC'],['Deep Learning / DS Lab','Practical Lab']],
+          S6: [['Cloud & Distributed Systems','Core · 4 Credits'],['Data Visualization & Modeling','DS Core · 4 Credits'],['Software Engineering / Compiler','Core'],['Information & Cyber Security','Core'],['Program Elective III','PE · 3 Credits'],['Mini Project (AI/DS)','Project']],
+          S7: [['Natural Language Processing','Elective'],['Computer Vision','Elective'],['Open / Industry Elective','Elective'],['Project Phase I & Seminar','Project']],
+          S8: [['Responsible AI & Ethics','Elective'],['Open Elective II','Elective'],['Project Work Phase II','Major Project'],['Comprehensive Viva Voce','Assessment']]
+        }
+      };
+
+      const FYUGP_SUBJECTS = {
+        BCA: {
+          S1: [['Fundamentals of IT & Computers','DSC · Major'],['Problem Solving using C','DSC · Major'],['Web Designing using HTML','DSC · Major'],['Introduction to IT','MDC'],['English & Additional Language','AEC']],
+          S2: [['OOP using C++','DSC · Major'],['Intro to Data Structures','DSC · Major'],['Intro to Data Science','DSC · Major'],['Office Automation & Digital Tools','MDC'],['Communicative English','AEC']],
+          S3: [['Free & Open Source Software','DSC · Major'],['Database Management Systems','DSC · Major'],['Intro to Artificial Intelligence','DSE · Elective'],['Professional Ethics in CS','VAC']],
+          S4: [['Software Engineering','DSC · Major'],['Python Programming','DSC · Major'],['Web Scripting (JavaScript)','DSE · Elective'],['Computer Hardware Maint.','SEC · Skill'],['Ethical Hacking / Cyber Laws','VAC']]
+        },
+        'B.Sc_CS': {
+          S1: [['Computer Fundamentals & C','DSC · Major'],['Digital Electronics','DSC · Minor'],['Discrete Structures','DSC · Major'],['English & Second Language','AEC']],
+          S2: [['Data Structures','DSC · Major'],['OOP with Java / C++','DSC · Major'],['Computer Organization','DSC · Major'],['Communicative English','AEC']],
+          S3: [['Database Management Systems','DSC · Major'],['Operating Systems','DSC · Major'],['Microprocessors','DSE · Elective'],['Ethics in Computing','VAC']],
+          S4: [['Python & Data Science','DSC · Major'],['Computer Networks','DSC · Major'],['Software Engineering','DSC · Major'],['Web Development Lab','SEC · Skill']]
+        },
+        'B.Sc_GEN': {
+          S1: [['Core Major Paper I','DSC · Major'],['Allied Minor Paper I','Minor'],['Multidisciplinary Course I','MDC'],['English & Second Language','AEC']],
+          S2: [['Core Major Paper II','DSC · Major'],['Allied Minor Paper II','Minor'],['Multidisciplinary Course II','MDC'],['Professional Communication','AEC']],
+          S3: [['Core Major Paper III','DSC · Major'],['Core Major Paper IV','DSC · Major'],['Elective Paper I','DSE'],['Environmental & Value Studies','VAC']],
+          S4: [['Core Major Paper V','DSC · Major'],['Core Practical Lab','DSC · Lab'],['Skill Enhancement Course','SEC'],['Constitution & Human Rights','VAC']]
+        },
+        'B.Com': {
+          S1: [['Financial Accounting','DSC · Major'],['Business Management','DSC · Major'],['Principles of Marketing','DSC · Major'],['Business Economics','MDC'],['English & Language','AEC']],
+          S2: [['Corporate Accounting','DSC · Major'],['Business Statistics','DSC · Major'],['E-Commerce & Digital Business','DSC · Major'],['Banking & Insurance Basics','MDC'],['Professional Communication','AEC']],
+          S3: [['Cost Accounting','DSC · Major'],['Company Law','DSC · Major'],['Financial Management','DSC · Major'],['GST / Banking Operations','DSE'],['Environmental Studies','VAC']],
+          S4: [['Management Accounting','DSC · Major'],['Income Tax Law & Practice','DSC · Major'],['Auditing & Corporate Gov.','DSE'],['Digital Marketing / Entrep.','SEC'],['Constitution & Human Rights','VAC']]
+        },
+        BBA: {
+          S1: [['Principles of Management','DSC · Major'],['Business Economics','DSC · Major'],['Financial Accounting','DSC · Major'],['Business Mathematics','MDC'],['English & Language','AEC']],
+          S2: [['Organizational Behavior','DSC · Major'],['Marketing Management','DSC · Major'],['Business Environment','DSC · Major'],['Business Informatics','MDC'],['Professional Communication','AEC']],
+          S3: [['Human Resource Management','DSC · Major'],['Financial Management','DSC · Major'],['Operations Management','DSC · Major'],['Consumer Behavior','DSE'],['Ethics & CSR','VAC']],
+          S4: [['Research Methodology','DSC · Major'],['Management Accounting','DSC · Major'],['Digital Marketing','DSE'],['Entrepreneurship & Project Mgmt','SEC'],['Soft Skills & Leadership','VAC']]
+        },
+        BA: {
+          S1: [['Microeconomics / Major I','DSC · Major'],['Intro Macroeconomics / Major II','DSC · Major'],['Mathematical Methods / Literary I','DSC · Major'],['Contemporary India / MDC','MDC'],['English & Second Language','AEC']],
+          S2: [['Intermediate Microeconomics','DSC · Major'],['Macroeconomic Analysis','DSC · Major'],['Math Methods II / History II','DSC · Major'],['Public Finance / Culture MDC','MDC'],['Academic English','AEC']],
+          S3: [['Microeconomic Theory','DSC · Major'],['Macroeconomic Policy','DSC · Major'],['Statistical Methods','DSC · Major'],['Development / Financial Econ','DSE'],['Ethics & Regional Studies','VAC']],
+          S4: [['Public Economics','DSC · Major'],['Introductory Econometrics','DSC · Major'],['International Trade','DSE'],['Data Analysis (Excel/R/Python)','SEC'],['Sustainable Development','VAC']]
+        },
+        PG: {
+          S1: [['Advanced Core Paper I','PG Core'],['Advanced Core Paper II','PG Core'],['Research Methodology','Core'],['Quantitative / Lab Paper','Practical']],
+          S2: [['Advanced Core Paper III','PG Core'],['Core Elective I','Elective'],['Applied Case / Lab','Practical'],['Mini Project / Seminar','Assessment']],
+          S3: [['Specialization Paper I','Major'],['Specialization Paper II','Major'],['Open / MOOC Elective','Elective'],['Project Phase I','Research']],
+          S4: [['Specialization Paper III','Major'],['Dissertation / Major Project','Research'],['Comprehensive Viva Voce','Assessment']]
+        }
+      };
+
+      const OTHER_SUBJECTS = {
+        schoolSci: [['Mathematics','Core'],['Physics','Core · Theory + Lab'],['Chemistry','Core · Theory + Lab'],['Biology / Computer Sci','Stream Option'],['English','Language'],['Malayalam','Second Language']],
+        schoolComm: [['Accountancy','Core'],['Business Studies','Core'],['Economics','Core'],['Computer Applications','Elective'],['English','Language'],['Malayalam','Second Language']],
+        schoolHum: [['History','Core'],['Political Science','Core'],['Economics','Core'],['Geography','Elective'],['Sociology','Elective'],['English','Language']],
+        schoolBase: [['Mathematics','Core'],['Physics','Science'],['Chemistry','Science'],['Biology','Science'],['Social Science','Core'],['English','Language'],['Malayalam','Language'],['Information Tech','Practical']]
+      };
+
+      const state = {
+        step: 0, level: 'college', openDD: null,
+        uni: 'KTU', course: 'B.Tech', branch: 'CSE', sem: 'S4',
+        board: 'Kerala State', cls: '12', stream: 'Science',
+        selected: new Set(['Design & Analysis of Algorithms','Database Management Systems','Operating Systems']),
+        custom: [], hardest: 'Design & Analysis of Algorithms',
+        emode: 'exam', examDays: 12, examType: 'Semester Exam', target: 'Score 80%+', pace: 'Steady · 4–5 days/wk',
+        dailyHours: 2, slot: 'Evening', klevel: 'Intermediate', lang: 'English'
+      };
+
+      function getCurrentCourseObj() {
+        const u = UNI_COURSES[state.uni] || UNI_COURSES['KTU'];
+        return u.courses.find((c) => c.id === state.course) || u.courses[0];
+      }
+
+      /* Dynamic 3D Monochrome SVG Artworks (strictly 1 color + tiny #B5FC30 accent!) */
+      function getBranchSvg(br) {
+        if (br === 'ECE') return `<rect x="75" y="34" width="60" height="46" rx="8" fill="var(--ill-fill)" stroke="var(--nxt-ink)" stroke-width="2"/><path d="M58 44h17M58 57h17M58 70h17M135 44h17M135 57h17M135 70h17" stroke="var(--nxt-ink)" stroke-width="2" stroke-linecap="round"/><path d="M86 57h10l5-10 7 20 5-10h11" stroke="var(--nxt-ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="135" cy="34" r="5" fill="#B5FC30"/>`;
+        if (br === 'EEE') return `<circle cx="105" cy="57" r="34" fill="var(--ill-fill)" stroke="var(--nxt-ink)" stroke-width="2"/><path d="M111 33L88 60h17l-6 24 23-28h-17l6-23z" fill="#B5FC30" stroke="var(--nxt-ink)" stroke-width="1.8" stroke-linejoin="round"/>`;
+        if (br === 'ME') return `<circle cx="105" cy="57" r="24" fill="var(--ill-fill)" stroke="var(--nxt-ink)" stroke-width="2"/><circle cx="105" cy="57" r="10" stroke="var(--nxt-ink)" stroke-width="2"/><path d="M105 24v9M105 81v9M72 57h9M129 57h9M82 34l6 6M122 74l6 6M128 34l-6 6M88 74l-6 6" stroke="var(--nxt-ink)" stroke-width="3.2" stroke-linecap="round"/><circle cx="105" cy="57" r="4" fill="#B5FC30"/>`;
+        if (br === 'CE') return `<path d="M36 86h138" stroke="var(--nxt-ink)" stroke-width="2.4" stroke-linecap="round"/><path d="M48 86V52h114v34" fill="var(--ill-fill)" stroke="var(--nxt-ink)" stroke-width="2"/><path d="M68 86c0-26 74-26 74 0" stroke="var(--nxt-ink)" stroke-width="2"/><path d="M48 52l57-24 57 24" stroke="var(--nxt-ink)" stroke-width="2" stroke-linejoin="round"/><circle cx="105" cy="28" r="5" fill="#B5FC30"/>`;
+        if (br === 'IT') return `<line x1="72" y1="74" x2="105" y2="34" stroke="var(--nxt-ink)" stroke-width="2"/><line x1="138" y1="74" x2="105" y2="34" stroke="var(--nxt-ink)" stroke-width="2"/><line x1="72" y1="74" x2="138" y2="74" stroke="var(--nxt-ink)" stroke-width="2"/><circle cx="105" cy="34" r="10" fill="#B5FC30" stroke="var(--nxt-ink)" stroke-width="1.8"/><circle cx="72" cy="74" r="10" fill="var(--ill-fill)" stroke="var(--nxt-ink)" stroke-width="2"/><circle cx="138" cy="74" r="10" fill="var(--ill-fill)" stroke="var(--nxt-ink)" stroke-width="2"/>`;
+        if (br === 'AI & DS') return `<circle cx="105" cy="57" r="12" fill="#B5FC30" stroke="var(--nxt-ink)" stroke-width="1.8"/><circle cx="64" cy="38" r="6" fill="var(--ill-fill)" stroke="var(--nxt-ink)" stroke-width="1.8"/><circle cx="64" cy="76" r="6" fill="var(--ill-fill)" stroke="var(--nxt-ink)" stroke-width="1.8"/><circle cx="146" cy="38" r="6" fill="var(--ill-fill)" stroke="var(--nxt-ink)" stroke-width="1.8"/><circle cx="146" cy="76" r="6" fill="var(--ill-fill)" stroke="var(--nxt-ink)" stroke-width="1.8"/><path d="M70 40l24 12M70 74l24-12M140 40l-24 12M140 74l-24-12" stroke="var(--nxt-ink)" stroke-width="1.6"/>`;
+        // Default CSE laptop + brackets
+        return `<rect x="52" y="28" width="106" height="62" rx="10" fill="var(--ill-fill)" stroke="var(--nxt-ink)" stroke-width="2"/><path d="M36 94H174" stroke="var(--nxt-ink)" stroke-width="2.6" stroke-linecap="round"/><path d="M88 52L76 60L88 68M122 52L134 60L122 68M109 47L101 73" stroke="var(--nxt-ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="152" cy="28" r="5" fill="#B5FC30"/>`;
+      }
+
+      function getStageArt(focus) {
+        if (focus === 'college') {
+          return `<svg width="210" height="118" viewBox="0 0 210 118" fill="none">
+            <path d="M22 98H188" stroke="var(--nxt-border-strong)" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M36 98V52L105 20L174 52V98" fill="var(--ill-fill)" stroke="var(--nxt-ink)" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M56 98V60M82 98V60M105 98V54M128 98V60M154 98V60" stroke="var(--nxt-ink)" stroke-width="2" stroke-linecap="round"/>
+            <path d="M28 52H182" stroke="var(--nxt-ink)" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="105" cy="36" r="5" fill="#B5FC30"/>
+            <path d="M90 98V78C90 70 120 70 120 78V98" fill="var(--ill-shade)" stroke="var(--nxt-ink)" stroke-width="1.6"/>
+          </svg>
+          <span style="font-size:10.5px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--nxt-muted);margin-top:4px;">Campus · Higher Ed</span>`;
+        }
+        if (focus === 'uni') {
+          const isKTU = state.uni === 'KTU';
+          return `<svg width="210" height="116" viewBox="0 0 210 116" fill="none">
+            <ellipse cx="105" cy="96" rx="54" ry="8" fill="var(--ill-shade)"/>
+            ${isKTU ? `
+              <circle cx="105" cy="54" r="32" fill="var(--ill-fill)" stroke="var(--nxt-ink)" stroke-width="2" stroke-dasharray="6 4"/>
+              <circle cx="105" cy="54" r="22" stroke="var(--nxt-ink)" stroke-width="1.6"/>
+              <path d="M93 62V46L105 38L117 46V62" stroke="var(--nxt-ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="105" cy="24" r="4.5" fill="#B5FC30"/>
+            ` : `
+              <path d="M62 88V52H148V88" fill="var(--ill-fill)" stroke="var(--nxt-ink)" stroke-width="2"/>
+              <path d="M72 52C72 30 138 30 138 52" fill="var(--ill-shade)" stroke="var(--nxt-ink)" stroke-width="2"/>
+              <line x1="105" y1="20" x2="105" y2="30" stroke="var(--nxt-ink)" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="105" cy="18" r="4.5" fill="#B5FC30"/>
+              <path d="M84 88V64M105 88V64M126 88V64" stroke="var(--nxt-ink)" stroke-width="2"/>
+            `}
+          </svg>
+          <span style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--nxt-ink);margin-top:4px;">${state.uni}</span>`;
+        }
+        if (focus === 'course' || focus === 'branch') {
+          const isBTech = state.course === 'B.Tech';
+          const isCS = state.course === 'BCA' || state.course === 'MCA' || (state.course === 'B.Sc' && state.branch === 'Computer Science');
+          const isBiz = state.course === 'B.Com' || state.course === 'BBA' || state.course === 'MBA';
+          const label = state.branch ? `${state.course} · ${state.branch}` : state.course;
+          return `<svg width="210" height="114" viewBox="0 0 210 114" fill="none">
+            ${isBTech ? getBranchSvg(state.branch) : isCS ? getBranchSvg('CSE') : isBiz ? `
+              <rect x="64" y="64" width="16" height="30" rx="4" fill="var(--ill-shade)" stroke="var(--nxt-ink)" stroke-width="1.8"/>
+              <rect x="97" y="46" width="16" height="48" rx="4" fill="var(--ill-fill)" stroke="var(--nxt-ink)" stroke-width="1.8"/>
+              <rect x="130" y="28" width="16" height="66" rx="4" fill="#B5FC30" stroke="var(--nxt-ink)" stroke-width="1.8"/>
+              <path d="M50 96H160" stroke="var(--nxt-ink)" stroke-width="2" stroke-linecap="round"/>
+            ` : `
+              <circle cx="105" cy="56" r="28" stroke="var(--nxt-ink)" stroke-width="1.8"/>
+              <ellipse cx="105" cy="56" rx="46" ry="16" transform="rotate(-22 105 56)" stroke="var(--nxt-ink)" stroke-width="1.8"/>
+              <ellipse cx="105" cy="56" rx="46" ry="16" transform="rotate(22 105 56)" stroke="var(--nxt-muted)" stroke-width="1.5"/>
+              <circle cx="105" cy="56" r="6" fill="#B5FC30"/>
+            `}
+          </svg>
+          <span style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--nxt-ink);margin-top:4px;">${label}</span>`;
+        }
+        if (focus === 'sem') {
+          return `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:112px;">
+            <div style="width:94px;height:94px;border-radius:28px;background:var(--ill-fill);border:2px solid var(--nxt-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;">
+              <span style="font-size:10px;font-weight:700;letter-spacing:0.12em;color:var(--nxt-muted);">SEM</span>
+              <span style="font-size:36px;font-weight:800;line-height:1;color:var(--nxt-ink);">${state.sem.replace('S','')}</span>
+              <span style="position:absolute;top:-5px;right:-5px;width:14px;height:14px;border-radius:999px;background:#B5FC30;"></span>
+            </div>
+          </div>`;
+        }
+        if (focus === 'board') {
+          const isKerala = state.board === 'Kerala State';
+          return `<svg width="210" height="114" viewBox="0 0 210 114" fill="none">
+            <path d="M105 22L144 36V62C144 82 126 95 105 102C84 95 66 82 66 62V36L105 22Z" fill="var(--ill-fill)" stroke="var(--nxt-ink)" stroke-width="2" stroke-linejoin="round"/>
+            ${isKerala
+              ? `<path d="M88 68C94 56 105 56 105 42C105 56 116 56 122 68" stroke="var(--nxt-ink)" stroke-width="2" stroke-linecap="round"/><circle cx="105" cy="40" r="4.5" fill="#B5FC30"/>`
+              : `<circle cx="105" cy="60" r="14" stroke="var(--nxt-ink)" stroke-width="1.8"/><circle cx="105" cy="60" r="4.5" fill="#B5FC30"/>`
+            }
+          </svg>
+          <span style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--nxt-ink);margin-top:4px;">${state.board}</span>`;
+        }
+        if (focus === 'class') {
+          const clsLabel = state.cls === '11' ? '+1' : state.cls === '12' ? '+2' : state.cls;
+          return `<svg width="210" height="114" viewBox="0 0 210 114" fill="none">
+            <rect x="44" y="18" width="122" height="76" rx="12" fill="var(--nxt-ink)" stroke="var(--nxt-ink)" stroke-width="2"/>
+            <rect x="52" y="26" width="106" height="60" rx="7" stroke="var(--nxt-bg)" stroke-opacity="0.24" stroke-width="1.2"/>
+            <text x="105" y="64" text-anchor="middle" fill="#B5FC30" font-size="30" font-weight="800" font-family="Inter, sans-serif">${clsLabel}</text>
+            <text x="105" y="79" text-anchor="middle" fill="var(--nxt-bg)" opacity="0.65" font-size="8.5" letter-spacing="1.4" font-family="Inter, sans-serif">CLASS</text>
+          </svg>`;
+        }
+        if (focus === 'stream') {
+          const st = state.stream;
+          return `<svg width="210" height="114" viewBox="0 0 210 114" fill="none">
+            ${st === 'Science' ? `
+              <ellipse cx="105" cy="56" rx="44" ry="15" transform="rotate(-24 105 56)" stroke="var(--nxt-ink)" stroke-width="1.9"/>
+              <ellipse cx="105" cy="56" rx="44" ry="15" transform="rotate(24 105 56)" stroke="var(--nxt-ink)" stroke-width="1.9"/>
+              <circle cx="105" cy="56" r="7" fill="#B5FC30"/>
+            ` : st === 'Commerce' ? `
+              <rect x="66" y="62" width="16" height="28" rx="4" fill="var(--ill-shade)" stroke="var(--nxt-ink)" stroke-width="1.8"/>
+              <rect x="97" y="46" width="16" height="44" rx="4" fill="var(--ill-fill)" stroke="var(--nxt-ink)" stroke-width="1.8"/>
+              <rect x="128" y="30" width="16" height="60" rx="4" fill="#B5FC30" stroke="var(--nxt-ink)" stroke-width="1.8"/>
+            ` : `
+              <circle cx="105" cy="56" r="30" fill="var(--ill-fill)" stroke="var(--nxt-ink)" stroke-width="2"/>
+              <ellipse cx="105" cy="56" rx="14" ry="30" stroke="var(--nxt-ink)" stroke-width="1.4"/>
+              <line x1="75" y1="56" x2="135" y2="56" stroke="var(--nxt-ink)" stroke-width="1.4"/>
+              <circle cx="131" cy="36" r="4.5" fill="#B5FC30"/>
+            `}
+          </svg>
+          <span style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--nxt-ink);margin-top:4px;">${st}</span>`;
+        }
+        // School default
+        return `<svg width="210" height="114" viewBox="0 0 210 114" fill="none">
+          <path d="M26 96H184" stroke="var(--nxt-border-strong)" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M58 96V48L105 26L152 48V96" fill="var(--ill-fill)" stroke="var(--nxt-ink)" stroke-width="2"/>
+          <rect x="94" y="68" width="22" height="28" rx="4" fill="var(--ill-shade)" stroke="var(--nxt-ink)" stroke-width="1.6"/>
+          <circle cx="105" cy="48" r="6" fill="#B5FC30"/>
+        </svg>
+        <span style="font-size:10.5px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--nxt-muted);margin-top:4px;">School</span>`;
+      }
+
+      const eduScene = document.getElementById('edu-scene');
+      const eduWrap = document.getElementById('edu-svg-wrap');
+      let swapTimer = null;
+      function spinStageTo(focus) {
+        clearTimeout(swapTimer);
+        eduScene.classList.add('spin-out');
+        swapTimer = setTimeout(() => {
+          eduWrap.innerHTML = getStageArt(focus);
+          eduScene.classList.remove('spin-out');
+          eduScene.classList.add('spin-in-start');
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            eduScene.classList.remove('spin-in-start');
+          }));
+        }, 200);
+      }
+      eduWrap.innerHTML = getStageArt('college');
+
+      function pillBtn(txt, active, onClick, cls = '') {
+        const b = document.createElement('button'); b.type = 'button';
+        b.className = `chip px-3 py-2 rounded-full text-[12px] font-medium border ${cls}`;
+        b.style.background = active ? 'var(--nxt-ink)' : 'var(--nxt-surface)';
+        b.style.color = active ? 'var(--nxt-bg)' : 'var(--nxt-ink)';
+        b.style.borderColor = active ? 'var(--nxt-ink)' : 'var(--nxt-border)';
+        b.textContent = txt; b.addEventListener('click', onClick); return b;
+      }
+
+      function getSubjectsForState() {
+        let base;
+        if (state.level === 'college') {
+          const semKey = state.sem;
+          if (state.course === 'B.Tech') {
+            const brObj = BTECH_BRANCHES[state.branch] || BTECH_BRANCHES.CSE;
+            if (semKey === 'S1' || semKey === 'S2') base = KTU_GROUP_COMMON[brObj.group][semKey];
+            else base = brObj[semKey] || brObj.S4;
+          } else if (state.course === 'BCA') {
+            base = FYUGP_SUBJECTS.BCA[semKey] || FYUGP_SUBJECTS.BCA.S4;
+          } else if (state.course === 'B.Sc') {
+            base = state.branch === 'Computer Science'
+              ? (FYUGP_SUBJECTS['B.Sc_CS'][semKey] || FYUGP_SUBJECTS['B.Sc_CS'].S4)
+              : (FYUGP_SUBJECTS['B.Sc_GEN'][semKey] || FYUGP_SUBJECTS['B.Sc_GEN'].S4);
+          } else if (state.course === 'B.Com') {
+            base = FYUGP_SUBJECTS['B.Com'][semKey] || FYUGP_SUBJECTS['B.Com'].S4;
+          } else if (state.course === 'BBA') {
+            base = FYUGP_SUBJECTS.BBA[semKey] || FYUGP_SUBJECTS.BBA.S4;
+          } else if (state.course === 'BA') {
+            base = FYUGP_SUBJECTS.BA[semKey] || FYUGP_SUBJECTS.BA.S4;
+          } else {
+            base = FYUGP_SUBJECTS.PG[semKey] || FYUGP_SUBJECTS.PG.S1;
+          }
+        } else {
+          if (state.cls === '11' || state.cls === '12') {
+            base = state.stream === 'Science' ? OTHER_SUBJECTS.schoolSci
+              : state.stream === 'Commerce' ? OTHER_SUBJECTS.schoolComm
+              : OTHER_SUBJECTS.schoolHum;
+          } else {
+            base = OTHER_SUBJECTS.schoolBase;
+          }
+        }
+        return [...base, ...state.custom.map((c) => [c, 'Custom subject'])];
+      }
+
+      function syncDefaultSubjects() {
+        const list = getSubjectsForState();
+        state.selected = new Set(list.slice(0, 3).map((x) => x[0]));
+        state.hardest = list[0][0];
+        renderSubjects();
+      }
+
+      function setOpenDD(key) {
+        state.openDD = state.openDD === key ? null : key;
+        [['course','dd-course','dd-course-btn'],['branch','dd-branch','dd-branch-btn'],['sem','dd-sem','dd-sem-btn']].forEach(([k, gId, bId]) => {
+          const isOpen = state.openDD === k;
+          document.getElementById(gId).classList.toggle('open', isOpen);
+          document.getElementById(bId).setAttribute('aria-expanded', String(isOpen));
+        });
+      }
+      document.getElementById('dd-course-btn').addEventListener('click', () => setOpenDD('course'));
+      document.getElementById('dd-branch-btn').addEventListener('click', () => setOpenDD('branch'));
+      document.getElementById('dd-sem-btn').addEventListener('click', () => setOpenDD('sem'));
+
+      function makeDDItem(title, meta, active, idx, onPick) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `dd-item ${active ? 'active' : ''}`;
+        b.style.transitionDelay = `${Math.min(idx * 28, 160)}ms`;
+        b.innerHTML = `
+          <div class="min-w-0 flex-1">
+            <div class="text-[13px] font-${active ? 'bold' : 'medium'} truncate">${title}</div>
+            ${meta ? `<div class="text-[10.5px] truncate" style="color:var(--nxt-faint);">${meta}</div>` : ''}
+          </div>
+          <span class="dd-tick">${active ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>' : ''}</span>`;
+        b.addEventListener('click', onPick);
+        return b;
+      }
+
+      function renderEduControls() {
+        /* University remains clean pills */
+        const uniEl = document.getElementById('uni-chips'); uniEl.innerHTML = '';
+        Object.keys(UNI_COURSES).forEach((u) => {
+          uniEl.appendChild(pillBtn(u, state.uni === u, () => {
+            state.uni = u;
+            const validCourses = UNI_COURSES[u].courses;
+            if (!validCourses.some((c) => c.id === state.course)) {
+              state.course = validCourses[0].id;
+            }
+            const cObj = getCurrentCourseObj();
+            state.branch = cObj.branches.includes(state.branch) ? state.branch : (cObj.branches[0] || '');
+            const semNum = Number(state.sem.replace('S',''));
+            if (semNum > cObj.sems) state.sem = 'S1';
+            state.openDD = null;
+            renderEduControls();
+            spinStageTo('uni');
+            syncDefaultSubjects();
+          }));
+        });
+
+        /* Course 3D Dropdown */
+        const uData = UNI_COURSES[state.uni] || UNI_COURSES['KTU'];
+        const activeCourse = getCurrentCourseObj();
+        document.getElementById('course-uni-hint').textContent = uData.hint;
+        document.getElementById('dd-course-val').textContent = activeCourse.id;
+        document.getElementById('dd-course-meta').textContent = activeCourse.meta.split('·').slice(0,2).join('·').trim();
+        const cPanel = document.getElementById('dd-course-panel'); cPanel.innerHTML = '';
+        uData.courses.forEach((c, idx) => {
+          cPanel.appendChild(makeDDItem(c.id, c.meta, state.course === c.id, idx, () => {
+            state.course = c.id;
+            state.branch = c.branches.length ? c.branches[0] : '';
+            const semNum = Number(state.sem.replace('S',''));
+            if (semNum > c.sems) state.sem = 'S1';
+            setOpenDD(null);
+            renderEduControls();
+            spinStageTo('course');
+            syncDefaultSubjects();
+          }));
+        });
+
+        /* Branch / Specialization 3D Dropdown */
+        const bGroup = document.getElementById('dd-branch');
+        if (activeCourse.branches && activeCourse.branches.length) {
+          bGroup.classList.remove('hidden');
+          document.getElementById('branch-label').textContent = activeCourse.branchLabel || 'Branch';
+          document.getElementById('branch-hint').textContent = activeCourse.branchHint || '';
+          document.getElementById('dd-branch-val').textContent = state.branch || activeCourse.branches[0];
+          const bPanel = document.getElementById('dd-branch-panel'); bPanel.innerHTML = '';
+          activeCourse.branches.forEach((br, idx) => {
+            bPanel.appendChild(makeDDItem(br, activeCourse.branchLabel === 'Branch' ? 'Engineering Stream' : 'Major / Track', state.branch === br, idx, () => {
+              state.branch = br;
+              setOpenDD(null);
+              renderEduControls();
+              spinStageTo('branch');
+              syncDefaultSubjects();
+            }));
+          });
+        } else {
+          bGroup.classList.add('hidden');
+          if (state.openDD === 'branch') state.openDD = null;
+        }
+
+        /* Semester 3D Dropdown */
+        document.getElementById('sem-range-hint').textContent = `S1 – S${activeCourse.sems}`;
+        document.getElementById('dd-sem-val').textContent = state.sem;
+        document.getElementById('dd-sem-meta').textContent = `Semester ${state.sem.replace('S','')}`;
+        const sPanel = document.getElementById('dd-sem-panel'); sPanel.innerHTML = '';
+        for (let i = 1; i <= activeCourse.sems; i++) {
+          const sv = `S${i}`;
+          sPanel.appendChild(makeDDItem(sv, `Semester ${i}`, state.sem === sv, i - 1, () => {
+            state.sem = sv;
+            setOpenDD(null);
+            renderEduControls();
+            spinStageTo('sem');
+            syncDefaultSubjects();
+          }));
+        }
+
+        /* Sync open/closed visual state */
+        [['course','dd-course','dd-course-btn'],['branch','dd-branch','dd-branch-btn'],['sem','dd-sem','dd-sem-btn']].forEach(([k, gId, bId]) => {
+          const isOpen = state.openDD === k;
+          document.getElementById(gId).classList.toggle('open', isOpen);
+          document.getElementById(bId).setAttribute('aria-expanded', String(isOpen));
+        });
+
+        /* School Controls */
+        const fillSchool = (id, vals, key, focus) => {
+          const el = document.getElementById(id); el.innerHTML = '';
+          vals.forEach((v) => el.appendChild(pillBtn(v, state[key] === v, () => {
+            state[key] = v;
+            renderEduControls();
+            spinStageTo(focus);
+            syncDefaultSubjects();
+          })));
+        };
+        fillSchool('board-chips', ['Kerala State','CBSE','ICSE'], 'board', 'board');
+        fillSchool('class-chips', ['8','9','10','11','12'], 'cls', 'class');
+        fillSchool('stream-chips', ['Science','Commerce','Humanities'], 'stream', 'stream');
+        document.getElementById('stream-wrap').classList.toggle('hidden', !(state.cls === '11' || state.cls === '12'));
+      }
+
+      document.querySelectorAll('.level-btn').forEach((btn) => btn.addEventListener('click', () => {
+        state.level = btn.dataset.level;
+        document.querySelectorAll('.level-btn').forEach((b) => {
+          const on = b.dataset.level === state.level;
+          b.style.background = on ? 'var(--nxt-ink)' : 'var(--nxt-surface)';
+          b.style.color = on ? 'var(--nxt-bg)' : 'var(--nxt-ink)';
+          b.style.borderColor = on ? 'var(--nxt-ink)' : 'var(--nxt-border)';
+        });
+        document.getElementById('college-fields').classList.toggle('hidden', state.level !== 'college');
+        document.getElementById('school-fields').classList.toggle('hidden', state.level !== 'school');
+        spinStageTo(state.level === 'college' ? 'college' : 'school');
+        syncDefaultSubjects();
+      }));
+
+      /* Slide 2: Clean Vertical Checklist */
+      function renderSubjects() {
+        document.getElementById('sub-context-pill').textContent = state.level === 'college'
+          ? `${state.uni} · ${state.course}${state.branch ? ' · ' + state.branch : ''} · ${state.sem}`
+          : `${state.board} · Class ${state.cls}${state.cls==='11'||state.cls==='12'?' · '+state.stream:''}`;
+        const list = getSubjectsForState();
+        const container = document.getElementById('subject-list');
+        container.innerHTML = '';
+        list.forEach(([name, meta]) => {
+          const on = state.selected.has(name);
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = `list-row ${on ? 'active' : ''}`;
+          row.innerHTML = `
+            <div class="min-w-0 flex-1">
+              <div class="text-[13.5px] font-semibold truncate" style="color:var(--nxt-ink);">${name}</div>
+              <div class="text-[11px] mt-0.5" style="color:var(--nxt-faint);">${meta}</div>
+            </div>
+            <span class="check-circle">${on ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>' : ''}</span>`;
+          row.addEventListener('click', () => {
+            if (state.selected.has(name) && state.selected.size > 1) state.selected.delete(name);
+            else state.selected.add(name);
+            if (!state.selected.has(state.hardest)) state.hardest = [...state.selected][0];
+            renderSubjects();
+          });
+          container.appendChild(row);
+        });
+        document.getElementById('sub-count').textContent = `${state.selected.size} selected`;
+
+        const hardEl = document.getElementById('hard-sub-list'); hardEl.innerHTML = '';
+        [...state.selected].slice(0, 6).forEach((name) => {
+          const on = state.hardest === name;
+          const b = pillBtn(name, on, () => { state.hardest = name; renderSubjects(); });
+          if (on) { b.style.background = '#B5FC30'; b.style.color = '#0A0A0A'; b.style.borderColor = '#B5FC30'; }
+          hardEl.appendChild(b);
+        });
+      }
+
+      document.getElementById('add-sub-btn').addEventListener('click', () => {
+        const inp = document.getElementById('custom-sub-input'), v = inp.value.trim();
+        if (!v) return; state.custom.push(v); state.selected.add(v); inp.value = ''; renderSubjects();
+      });
+
+      /* Slide 3: Goal + Urgency vs Calm Animation */
+      const dateInput = document.getElementById('exam-date');
+      function updateGoalBanner() {
+        const urg = document.getElementById('anim-urgency'), calm = document.getElementById('anim-calm');
+        const pill = document.getElementById('cd-pill'), title = document.getElementById('cd-title'), sub = document.getElementById('cd-sub'), r1 = document.getElementById('radar-1'), r2 = document.getElementById('radar-2');
+        if (state.emode === 'normal') {
+          urg.classList.add('hidden'); calm.classList.remove('hidden');
+          title.textContent = 'Relaxed learning pace'; sub.textContent = state.pace;
+          pill.textContent = 'Calm'; pill.style.background = 'var(--nxt-accent-soft)'; pill.style.color = 'var(--nxt-accent-text)';
+        } else {
+          urg.classList.remove('hidden'); calm.classList.add('hidden');
+          document.getElementById('cd-num').textContent = String(state.examDays);
+          title.textContent = `${state.examDays} ${state.examDays === 1 ? 'day' : 'days'} remaining`;
+          const fast = state.examDays <= 3;
+          r1.classList.toggle('fast', fast); r2.classList.toggle('fast', fast);
+          if (fast) { sub.textContent = 'High-urgency sprint mode'; pill.textContent = 'Critical'; pill.style.background = 'var(--nxt-urgent-soft)'; pill.style.color = 'var(--nxt-urgent)'; }
+          else if (state.examDays <= 14) { sub.textContent = 'Focused sprint & revision'; pill.textContent = 'Urgent'; pill.style.background = 'var(--nxt-urgent-soft)'; pill.style.color = 'var(--nxt-urgent)'; }
+          else { sub.textContent = 'Steady prep + mock tests'; pill.textContent = 'On Track'; pill.style.background = 'var(--nxt-accent-soft)'; pill.style.color = 'var(--nxt-accent-text)'; }
+        }
+      }
+      function setDays(d) {
+        state.examDays = Math.max(1, d);
+        const dt = new Date(); dt.setDate(dt.getDate() + state.examDays);
+        dateInput.value = dt.toISOString().split('T')[0]; updateGoalBanner();
+      }
+      dateInput.addEventListener('change', () => { if (!dateInput.value) return; setDays(Math.ceil((new Date(dateInput.value) - new Date()) / 86400000)); });
+      document.querySelectorAll('.quick-day').forEach((b) => b.addEventListener('click', () => setDays(Number(b.dataset.days))));
+      document.querySelectorAll('.emode-btn').forEach((b) => b.addEventListener('click', () => {
+        state.emode = b.dataset.emode;
+        document.querySelectorAll('.emode-btn').forEach((x) => { const on = x.dataset.emode === state.emode; x.style.background = on ? 'var(--nxt-ink)' : 'transparent'; x.style.color = on ? 'var(--nxt-bg)' : 'var(--nxt-muted)'; x.classList.toggle('font-semibold', on); });
+        document.getElementById('exam-fields').classList.toggle('hidden', state.emode !== 'exam');
+        document.getElementById('normal-fields').classList.toggle('hidden', state.emode !== 'normal');
+        updateGoalBanner();
+      }));
+
+      function renderGoalOptions() {
+        const et = document.getElementById('etype-chips'); et.innerHTML = '';
+        ['Semester Exam','Internal Test','Board Exam','Entrance'].forEach((v) => et.appendChild(pillBtn(v, state.examType===v, () => { state.examType = v; renderGoalOptions(); }, 'rounded-xl text-center justify-center')));
+        const tg = document.getElementById('target-chips'); tg.innerHTML = '';
+        ['Pass safely','Score 80%+','Top 95%+'].forEach((v) => tg.appendChild(pillBtn(v, state.target===v, () => { state.target = v; renderGoalOptions(); }, 'rounded-xl text-center justify-center px-1')));
+        const pc = document.getElementById('pace-chips'); pc.innerHTML = '';
+        ['Light · 3 days/wk','Steady · 4–5 days/wk','Daily habit'].forEach((v) => {
+          const on = state.pace === v;
+          const r = document.createElement('button'); r.type = 'button'; r.className = `list-row ${on?'active':''}`;
+          r.innerHTML = `<span class="text-[13.5px] font-medium" style="color:var(--nxt-ink);">${v}</span><span class="check-circle">${on?'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>':''}</span>`;
+          r.addEventListener('click', () => { state.pace = v; renderGoalOptions(); updateGoalBanner(); });
+          pc.appendChild(r);
+        });
+      }
+
+      /* Slide 4: Preferences & Clean Vertical Language LIST */
+      const langData = [
+        ['English', 'English', '“Ready to build your plan?”'],
+        ['Malayalam', 'മലയാളം', '“നിങ്ങളുടെ പ്ലാൻ തയ്യാറാക്കാം!”'],
+        ['Manglish', 'Manglish', '“Nammude plan start cheyyam!”'],
+        ['Hindi', 'हिन्दी', '“आपका प्लान तैयार है!”'],
+        ['Tamil', 'தமிழ்', '“உங்கள் திட்டத்தைத் தொடங்கலாம்!”'],
+        ['Kannada', 'ಕನ್ನಡ', '“ನಿಮ್ಮ ಯೋಜನೆ ಶುರು ಮಾಡೋಣ!”'],
+        ['Telugu', 'తెలుగు', '“మీ ప్లాన్ సిద్ధంగా ఉంది!”']
+      ];
+      const slider = document.getElementById('time-slider');
+      slider.addEventListener('input', () => {
+        state.dailyHours = Number(slider.value);
+        document.getElementById('time-readout').textContent = state.dailyHours < 1 ? '30 min / day' : `${state.dailyHours.toFixed(1)} hrs / day`;
+        const speed = Math.max(0.55, 1.9 - state.dailyHours * 0.22);
+        document.querySelectorAll('.rhythm-bar').forEach((b) => { b.style.animationDuration = `${speed.toFixed(2)}s`; });
+      });
+
+      function renderPrefs() {
+        const sl = document.getElementById('slot-chips'); sl.innerHTML = '';
+        [['Morning','6 – 10 AM'],['Afternoon','1 – 5 PM'],['Evening','6 – 9 PM'],['Night Owl','9 PM – 12 AM']].forEach(([k, s]) => {
+          const on = state.slot === k;
+          const b = document.createElement('button'); b.type = 'button';
+          b.className = 'chip py-2.5 px-3 rounded-xl border text-left';
+          b.style.background = on ? 'var(--nxt-ink)' : 'var(--nxt-surface)'; b.style.color = on ? 'var(--nxt-bg)' : 'var(--nxt-ink)'; b.style.borderColor = on ? 'var(--nxt-ink)' : 'var(--nxt-border)';
+          b.innerHTML = `<div class="text-[12.5px] font-semibold">${k}</div><div class="text-[10.5px] opacity-70">${s}</div>`;
+          b.addEventListener('click', () => { state.slot = k; renderPrefs(); }); sl.appendChild(b);
+        });
+
+        const kl = document.getElementById('klevel-chips'); kl.innerHTML = '';
+        [['Beginner',1],['Intermediate',2],['Advanced',3]].forEach(([k, n]) => {
+          const on = state.klevel === k;
+          const b = document.createElement('button'); b.type = 'button';
+          b.className = 'chip py-2.5 px-2 rounded-xl border flex flex-col items-center gap-1.5';
+          b.style.background = on ? 'var(--nxt-ink)' : 'var(--nxt-surface)'; b.style.color = on ? 'var(--nxt-bg)' : 'var(--nxt-ink)'; b.style.borderColor = on ? 'var(--nxt-ink)' : 'var(--nxt-border)';
+          const col = (i) => i <= n ? (on ? '#B5FC30' : 'var(--nxt-ink)') : 'var(--nxt-tint)';
+          b.innerHTML = `<div class="flex items-end gap-[3px] h-4"><span style="width:4px;height:6px;border-radius:2px;background:${col(1)};"></span><span style="width:4px;height:10px;border-radius:2px;background:${col(2)};"></span><span style="width:4px;height:15px;border-radius:2px;background:${col(3)};"></span></div><span class="text-[11px] font-semibold">${k}</span>`;
+          b.addEventListener('click', () => { state.klevel = k; renderPrefs(); }); kl.appendChild(b);
+        });
+
+        const ll = document.getElementById('lang-list'); ll.innerHTML = '';
+        langData.forEach(([k, label, greet]) => {
+          const on = state.lang === k;
+          const r = document.createElement('button'); r.type = 'button';
+          r.className = `list-row ${on ? 'active' : ''}`;
+          r.innerHTML = `<span class="text-[13.5px] font-${on?'semibold':'medium'}" style="color:var(--nxt-ink);">${label}</span><span class="check-circle">${on ? '<span style="width:8px;height:8px;border-radius:999px;background:#0A0A0A;"></span>' : ''}</span>`;
+          r.addEventListener('click', () => { state.lang = k; document.getElementById('lang-greet-mini').textContent = greet; renderPrefs(); });
+          ll.appendChild(r);
+        });
+      }
+
+      /* Navigation */
+      const track = document.getElementById('slides-track'), prevBtn = document.getElementById('prev-btn'), nextBtn = document.getElementById('next-btn'), nextLbl = document.getElementById('next-label'), stepLbl = document.getElementById('step-label'), footer = document.getElementById('nav-footer'), segs = document.querySelectorAll('.prog-seg'), slideDone = document.getElementById('slide-done');
+      function goTo(i) {
+        state.step = Math.max(0, Math.min(4, i));
+        track.style.transform = `translateX(-${state.step * 20}%)`;
+        segs.forEach((s, idx) => { s.classList.toggle('done', idx < state.step); s.classList.toggle('current', idx === state.step || state.step === 4); });
+        if (state.step === 4) {
+          stepLbl.textContent = 'Done'; footer.classList.add('hidden');
+          slideDone.classList.remove('active');
+          setTimeout(() => slideDone.classList.add('active'), 160);
+        } else {
+          footer.classList.remove('hidden'); stepLbl.textContent = `Step ${state.step + 1} of 4`;
+          prevBtn.disabled = state.step === 0; prevBtn.style.opacity = state.step === 0 ? '0.35' : '1';
+          nextLbl.textContent = state.step === 3 ? 'Finish Setup' : 'Next';
+          nextBtn.style.background = state.step === 3 ? '#B5FC30' : 'var(--nxt-ink)';
+          nextBtn.style.color = state.step === 3 ? '#0A0A0A' : 'var(--nxt-bg)';
+        }
+      }
+      prevBtn.addEventListener('click', () => goTo(state.step - 1));
+      nextBtn.addEventListener('click', () => goTo(state.step + 1));
+
+      /* Init */
+      renderEduControls();
+      renderSubjects();
+      setDays(12);
+      renderGoalOptions();
+      renderPrefs();
+      goTo(0);
+      try {
+        const stTheme = localStorage.getItem('nxtlearn_theme');
+        if (stTheme === 'dark' || stTheme === 'light') setTheme(stTheme);
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>
+

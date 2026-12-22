@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Login — NxtLearn AI</title>
+  <link rel="stylesheet" href="assets/nxtlearn.css" />
+</head>
+<body data-auth="guest">
+  <div class="page-wrap">
+    <main class="phone-shell">
+      <header class="hdr">
+        <a href="index.html" class="brand">
+          <svg width="22" height="18" viewBox="0 0 64 52" fill="none"><circle cx="14.5" cy="16.5" r="7.2" fill="#B5FC30"/><path d="M5 42.5V36C5 32.134 8.134 29 12 29H17.5C20.538 29 23 26.538 23 23.5V22C23 18.134 26.134 15 30 15H35.5C38.538 15 41 12.538 41 9.5V8.5C41 4.91 43.91 2 47.5 2H52.5C56.09 2 59 4.91 59 8.5V42.5C59 46.642 55.642 50 51.5 50H12.5C8.358 50 5 46.642 5 42.5Z" fill="currentColor"/></svg>
+          <span class="wm"><b>Nxt</b>Learn <span class="wm-ai">AI</span></span>
+        </a>
+        <div class="hdr-right">
+          <button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle theme">
+            <svg id="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg id="icon-sun" class="hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </button>
+          <a href="index.html" class="hdr-back">← Home</a>
+        </div>
+      </header>
+
+      <div class="content auth-narrow" style="padding-top:34px;">
+        <div style="display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:24px;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+            <svg width="30" height="24" viewBox="0 0 64 52" fill="none"><circle cx="14.5" cy="16.5" r="7.2" fill="#B5FC30"/><path d="M5 42.5V36C5 32.134 8.134 29 12 29H17.5C20.538 29 23 26.538 23 23.5V22C23 18.134 26.134 15 30 15H35.5C38.538 15 41 12.538 41 9.5V8.5C41 4.91 43.91 2 47.5 2H52.5C56.09 2 59 4.91 59 8.5V42.5C59 46.642 55.642 50 51.5 50H12.5C8.358 50 5 46.642 5 42.5Z" fill="currentColor"/></svg>
+            <span class="wm" style="font-size:20px;"><b>Nxt</b>Learn <span class="wm-ai">AI</span></span>
+          </div>
+          <h1 class="title">Welcome back</h1>
+          <p class="lead" style="margin-top:4px;">Pick up right where your study plan left off.</p>
+        </div>
+
+        <div class="seg-wrap">
+          <a href="signup.html" class="seg-off">Sign Up</a>
+          <span class="seg-on">Login</span>
+        </div>
+
+        <form id="login-form">
+          <div class="field">
+            <label class="lbl" for="li-email">Email Address</label>
+            <div class="input-wrap"><input id="li-email" type="email" required placeholder="you@example.com" /></div>
+          </div>
+          <div class="field" style="margin-bottom:22px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+              <label class="lbl" for="li-pass" style="margin:0;">Password</label>
+              <a href="forgot-password.html" class="link-accent" style="font-size:12px;">Forgot password?</a>
+            </div>
+            <div class="input-wrap">
+              <input id="li-pass" type="password" required placeholder="Enter your password" />
+              <button type="button" class="eye-btn" data-eye="li-pass">Show</button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-sig">
+            <span>Log In</span>
+            <span class="btn-sig-badge"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </button>
+        </form>
+
+        <div class="or-row" style="margin:22px 0;"><span class="or-line"></span><span class="or-txt">or</span><span class="or-line"></span></div>
+
+        <button type="button" class="btn-outline" onclick="NxtAuth.login(); location.href='onboarding.html';">
+          <svg width="17" height="17" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          <span>Continue with Google</span>
+        </button>
+
+        <p class="mt-auto" style="font-size:12.5px;color:var(--nxt-muted);text-align:center;padding-top:20px;">New to NxtLearn AI? <a href="signup.html" class="link-accent">Create account</a></p>
+      </div>
+    </main>
+  </div>
+  <script src="assets/nxtlearn.js"></script>
+  <script>
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      NxtAuth.login();
+      location.href = 'onboarding.html';
+    });
+  </script>
+</body>
+</html>

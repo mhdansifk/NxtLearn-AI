@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>NxtLearn AI — Smarter Learning, Powered by AI</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .nxt-stage {
+      background: var(--nxt-bg, #FFFFFF); color: var(--nxt-ink, #0A0A0A);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", "Nirmala UI", "Noto Sans Malayalam", system-ui, sans-serif;
+      min-height: 100svh; width: 100%;
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+    .nxt-stage[data-theme="dark"] { background: #000000; color: #FFFFFF; }
+
+    .nxt-app[data-theme="light"] {
+      --nxt-bg: #FFFFFF; --nxt-bg-alt: #F7F7F8; --nxt-surface: #F2F2F4; --nxt-surface-strong: #FFFFFF;
+      --nxt-glass: rgba(255,255,255,0.88); --nxt-tint: #EBEBED; --nxt-ink: #0A0A0A;
+      --nxt-muted: #5A5E5B; --nxt-faint: #868B88; --nxt-border: rgba(0,0,0,0.08);
+      --nxt-border-strong: rgba(0,0,0,0.15); --nxt-accent: #B5FC30; --nxt-accent-ink: #0A0A0A;
+      --nxt-accent-text: #568F00; --nxt-accent-soft: rgba(181,252,48,0.24); --nxt-logo-ai: #609E00;
+      --nxt-cta-bg: #0A0A0A; --nxt-cta-ink: #FFFFFF; --nxt-cta-muted: #A3A8A5;
+      --nxt-bad: #C93D30; --nxt-bad-soft: rgba(201,61,48,0.1); --nxt-violet-dot: #766AE0;
+      --ill-fill: #F1F1F2; --ill-shade: #E1E1E4;
+    }
+    .nxt-app[data-theme="dark"] {
+      --nxt-bg: #000000; --nxt-bg-alt: #0A0A0B; --nxt-surface: #121214; --nxt-surface-strong: #18181B;
+      --nxt-glass: rgba(14,14,16,0.86); --nxt-tint: #202023; --nxt-ink: #FFFFFF;
+      --nxt-muted: #A1A5A8; --nxt-faint: #6E7376; --nxt-border: rgba(255,255,255,0.1);
+      --nxt-border-strong: rgba(255,255,255,0.18); --nxt-accent: #B5FC30; --nxt-accent-ink: #000000;
+      --nxt-accent-text: #B5FC30; --nxt-accent-soft: rgba(181,252,48,0.16); --nxt-logo-ai: #B5FC30;
+      --nxt-cta-bg: #121214; --nxt-cta-ink: #FFFFFF; --nxt-cta-muted: #A1A5A8;
+      --nxt-bad: #F27266; --nxt-bad-soft: rgba(242,114,102,0.14); --nxt-violet-dot: #9A90F0;
+      --ill-fill: #141416; --ill-shade: #222226;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; padding: 0; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+
+    .nxt-app {
+      background: var(--nxt-bg);
+      color: var(--nxt-ink);
+      position: relative;
+      overflow-x: clip;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+    /* Full-Viewport Natural Responsive Website (NO fake phone frame) */
+    .nxt-shell { width: 100%; min-height: 100svh; margin: 0; border: none; border-radius: 0; box-shadow: none; }
+    .nxt-app { min-height: 100svh; width: 100%; }
+    .nxt-hdr-inner { width: 100%; max-width: 1120px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .nxt-pad { padding-left: max(18px, calc((100% - 1040px) / 2)); padding-right: max(18px, calc((100% - 1040px) / 2)); }
+    .nxt-wordmark { font-family: ui-rounded, "SF Pro Rounded", "Avenir Next Rounded", "Nunito", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; letter-spacing: -0.025em; line-height: 1; font-size: clamp(16px, 1.5vw, 18px); }
+    .nxt-display { letter-spacing: -0.038em; line-height: 1.06; font-size: clamp(34px, 5.4vw, 62px); }
+    .nxt-heading { letter-spacing: -0.028em; line-height: 1.14; font-size: clamp(23px, 3vw, 34px); }
+    .nxt-lead { font-size: clamp(14.5px, 1.5vw, 17px); line-height: 1.56; overflow-wrap: break-word; }
+    .nxt-quote { font-size: clamp(18px, 2.2vw, 24px); line-height: 1.44; overflow-wrap: break-word; }
+    .nxt-pomo-clock { font-size: clamp(32px, 4vw, 40px); }
+    .nxt-pomo-wrap { width: clamp(172px, 20vw, 204px); height: clamp(172px, 20vw, 204px); }
+    .nxt-rings-wrap { width: clamp(108px, 13vw, 132px); height: clamp(108px, 13vw, 132px); }
+    .nxt-rings-row { gap: clamp(16px, 3vw, 28px); }
+    .nxt-story-stage { height: clamp(220px, 28vw, 270px); max-width: 440px; width: 100%; }
+    .nxt-story-svg { width: clamp(192px, 24vw, 248px); height: auto; }
+    .orbit-chip {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      white-space: nowrap;
+      font-size: clamp(10px, 0.9vw, 11.5px);
+      padding: clamp(4px, 0.6vw, 6px) clamp(9px, 1vw, 12px);
+    }
+    @container mobile (max-width: 345px) {
+      .nxt-seg-btn { padding-left: 10px !important; padding-right: 10px !important; font-size: 11px !important; }
+      .nxt-cta-row { flex-wrap: wrap; }
+      .nxt-header-login { padding-left: 13px !important; padding-right: 13px !important; font-size: 12.5px !important; }
+    }
+    .nxt-btn { transition: transform 0.2s cubic-bezier(0.22,1,0.36,1), background-color 0.2s ease, opacity 0.2s ease; }
+    .nxt-btn:active { transform: scale(0.96); }
+    .nxt-divide > * + * { border-top: 1px solid var(--nxt-border); }
+    .nxt-divider { height: 1px; background: linear-gradient(90deg, transparent, var(--nxt-border-strong) 18%, var(--nxt-border-strong) 82%, transparent); }
+
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.78s cubic-bezier(0.22,1,0.36,1), transform 0.78s cubic-bezier(0.22,1,0.36,1); }
+    .reveal.in-view { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: 0.08s; }
+    .reveal-delay-2 { transition-delay: 0.16s; }
+    .reveal-delay-3 { transition-delay: 0.24s; }
+
+    /* Story character & orbit chip animations */
+    @keyframes floatA { 0%, 100% { transform: translate(0, 0) rotate(-1.5deg); } 50% { transform: translate(0, -6px) rotate(1.2deg); } }
+    @keyframes floatB { 0%, 100% { transform: translate(0, 0) rotate(1.4deg); } 50% { transform: translate(2px, -5px) rotate(-1deg); } }
+    @keyframes floatCalm { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-5px); } }
+    @keyframes stressDrift { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-3px) rotate(-0.8deg); } }
+    @keyframes calmPulse { 0%, 100% { opacity: 0.35; transform: scale(0.96); } 50% { opacity: 0.7; transform: scale(1.06); } }
+
+    .char-stress-svg { animation: stressDrift 5.4s ease-in-out infinite; }
+    .char-happy-svg { animation: floatCalm 5.6s ease-in-out infinite; }
+    .orbit-chip {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      white-space: nowrap;
+    }
+    .orbit-a { animation: floatA 4.6s ease-in-out infinite; }
+    .orbit-b { animation: floatB 5.4s ease-in-out 0.6s infinite; }
+    .orbit-c { animation: floatA 5.0s ease-in-out 1.3s infinite; }
+    .orbit-d { animation: floatB 4.8s ease-in-out 1.9s infinite; }
+    .orbit-e { animation: floatA 5.8s ease-in-out 2.4s infinite; }
+    .happy-aura { animation: calmPulse 4.4s ease-in-out infinite; transform-origin: center; }
+
+    /* Study Plan morph */
+    .plan-sheet { transition: transform 0.9s cubic-bezier(0.22,1,0.36,1), opacity 0.7s ease; }
+    .plan-scene .sheet-a { transform: translate(-24px,-14px) rotate(-8deg) scale(0.95); opacity: 0.72; }
+    .plan-scene .sheet-b { transform: translate(22px,-8px) rotate(7deg) scale(0.94); opacity: 0.66; }
+    .plan-scene .sheet-c { transform: translate(-8px,10px) rotate(-3deg) scale(0.97); opacity: 0.85; }
+    .plan-scene.in-view .sheet-a { transform: translate(0,0) rotate(0) scale(1); opacity: 1; }
+    .plan-scene.in-view .sheet-b { transform: translate(0,0) rotate(0) scale(1); opacity: 1; transition-delay: 0.12s; }
+    .plan-scene.in-view .sheet-c { transform: translate(0,0) rotate(0) scale(1); opacity: 1; transition-delay: 0.22s; }
+
+    @keyframes wavePulse { 0%, 100% { transform: scaleY(0.35); opacity: 0.55; } 50% { transform: scaleY(1); opacity: 1; } }
+    .wave-bar { animation: wavePulse 1.3s ease-in-out infinite; transform-origin: center; }
+    .chat-msg { opacity: 0; transform: translateY(14px) scale(0.97); transition: opacity 0.55s cubic-bezier(0.22,1,0.36,1), transform 0.55s cubic-bezier(0.22,1,0.36,1); }
+    .chat-scene.in-view .chat-msg { opacity: 1; transform: translateY(0) scale(1); }
+    .chat-scene.in-view .chat-msg:nth-child(2) { transition-delay: 0.16s; }
+    .chat-scene.in-view .chat-msg:nth-child(3) { transition-delay: 0.34s; }
+    .chat-scene.in-view .chat-msg:nth-child(4) { transition-delay: 0.52s; }
+
+    .lang-copy { transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22,1,0.36,1); }
+    .lang-copy.switching { opacity: 0; transform: translateY(8px); }
+
+    .q-slip { transition: transform 0.75s cubic-bezier(0.22,1,0.36,1), opacity 0.55s ease; }
+    .deck-scene .slip-1 { transform: translateY(12px) rotate(-2deg) scale(0.96); }
+    .deck-scene .slip-2 { transform: translateY(4px) rotate(1deg) scale(0.98); }
+    .deck-scene.in-view .slip-1 { transform: translate(-6px,0) rotate(-2deg) scale(1); }
+    .deck-scene.in-view .slip-2 { transform: translate(6px,0) rotate(1.5deg) scale(1); transition-delay: 0.08s; }
+    .deck-scene.in-view .slip-3 { transform: translate(0,0) rotate(0) scale(1); transition-delay: 0.16s; }
+
+    /* Progress Animations */
+    .ring-draw { transition: stroke-dashoffset 1.35s cubic-bezier(0.22,1,0.36,1); }
+    .line-draw { stroke-dasharray: 440; stroke-dashoffset: 440; transition: stroke-dashoffset 1.45s cubic-bezier(0.22,1,0.36,1) 0.18s; }
+    .progress-scene.in-view .line-draw { stroke-dashoffset: 0; }
+    .progress-bar-col { transform-origin: bottom; transform: scaleY(0); transition: transform 0.85s cubic-bezier(0.22,1,0.36,1); }
+    .progress-scene.in-view .progress-bar-col { transform: scaleY(1); }
+    .area-fade { opacity: 0; transition: opacity 1.1s ease 0.35s; }
+    .progress-scene.in-view .area-fade { opacity: 1; }
+    .subject-bar-fill { width: 0%; transition: width 1.05s cubic-bezier(0.22,1,0.36,1); }
+    @keyframes livePulse { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.75); opacity: 0.16; } }
+    .pulse-ring { transform-origin: 307px 10px; animation: livePulse 2.1s ease-in-out infinite; }
+
+    /* Notifications */
+    .nudge-item { opacity: 0; transform: translateX(26px) scale(0.96); transition: opacity 0.6s cubic-bezier(0.22,1,0.36,1), transform 0.6s cubic-bezier(0.22,1,0.36,1); }
+    .nudge-scene.in-view .nudge-item { opacity: 1; transform: translateX(0) scale(1); }
+    .nudge-scene.in-view .nudge-item:nth-child(2) { transition-delay: 0.18s; }
+    .nudge-scene.in-view .nudge-item:nth-child(3) { transition-delay: 0.36s; }
+    @keyframes gentleFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    .float-slow { animation: gentleFloat 5.2s ease-in-out infinite; }
+    .float-slow-delay { animation: gentleFloat 6s ease-in-out 0.9s infinite; }
+
+    /* Switch */
+    .nxt-switch { width: 44px; height: 26px; border-radius: 9999px; position: relative; transition: background-color 0.25s ease; cursor: pointer; border: none; padding: 0; flex-shrink: 0; }
+    .nxt-switch-knob { width: 20px; height: 20px; border-radius: 9999px; position: absolute; top: 3px; left: 3px; transition: transform 0.28s cubic-bezier(0.22,1,0.36,1), background-color 0.25s ease; }
+    .nxt-switch[aria-checked="true"] .nxt-switch-knob { transform: translateX(18px); }
+
+    /* Auth Visibility Rule: Hide ALL Login & Sign Up buttons once logged in */
+    .nxt-app[data-auth="in"] .guest-only { display: none !important; }
+    .nxt-app[data-auth="guest"] .auth-only { display: none !important; }
+
+    /* Modal */
+    .sheet-backdrop { opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
+    .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+    .sheet-panel { transform: translateY(24px) scale(0.98); opacity: 0; transition: transform 0.32s cubic-bezier(0.22,1,0.36,1), opacity 0.25s ease; }
+    .sheet-backdrop.open .sheet-panel { transform: translateY(0) scale(1); opacity: 1; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+      .reveal, .chat-msg, .nudge-item, .area-fade { opacity: 1 !important; transform: none !important; }
+      .line-draw { stroke-dashoffset: 0 !important; }
+      .progress-bar-col { transform: scaleY(1) !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="stage" class="nxt-stage" data-theme="light">
+    <div id="shell" class="nxt-shell">
+      <div id="app" class="nxt-app" data-theme="light" data-auth="guest">
+
+        <!-- Sticky Full-Width Website Header -->
+        <header class="sticky top-0 z-40 py-3.5 px-5 border-b" style="background: var(--nxt-glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-color: var(--nxt-border);">
+          <div class="nxt-hdr-inner">
+          <a href="#top" class="flex items-center gap-2 no-underline min-w-0 shrink" style="color: var(--nxt-ink);">
+            <svg width="26" height="21" viewBox="0 0 64 52" fill="none" aria-hidden="true" class="shrink-0">
+              <circle cx="14.5" cy="16.5" r="7.2" fill="#B5FC30"/>
+              <path d="M5 42.5V36C5 32.134 8.134 29 12 29H17.5C20.538 29 23 26.538 23 23.5V22C23 18.134 26.134 15 30 15H35.5C38.538 15 41 12.538 41 9.5V8.5C41 4.91 43.91 2 47.5 2H52.5C56.09 2 59 4.91 59 8.5V42.5C59 46.642 55.642 50 51.5 50H12.5C8.358 50 5 46.642 5 42.5Z" fill="currentColor"/>
+            </svg>
+            <span class="nxt-wordmark whitespace-nowrap"><strong class="font-extrabold">Nxt</strong><span class="font-normal">Learn</span> <span class="font-normal" style="color: var(--nxt-logo-ai);">AI</span></span>
+          </a>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" id="inapp-theme-toggle" class="nxt-btn w-9 h-9 rounded-full flex items-center justify-center cursor-pointer border" style="background: var(--nxt-surface); color: var(--nxt-ink); border-color: var(--nxt-border);" aria-label="Switch light and dark mode">
+              <svg id="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+              <svg id="icon-sun" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            </button>
+            <button type="button" data-open-modal="login" class="guest-only nxt-header-login nxt-btn h-9 px-4 rounded-full text-[13px] font-semibold cursor-pointer border-0" style="background: var(--nxt-ink); color: var(--nxt-bg);">Login</button>
+            <button type="button" data-route-notice="Student Dashboard (Screen 09)" class="auth-only nxt-btn h-9 pl-1.5 pr-3.5 rounded-full text-[12.5px] font-semibold cursor-pointer border inline-flex items-center gap-1.5" style="background: var(--nxt-surface); color: var(--nxt-ink); border-color: var(--nxt-border-strong);">
+              <span class="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-extrabold" style="background: #B5FC30; color: #0A0A0A;">A</span>
+              <span>Dashboard</span>
+            </button>
+          </div>
+          </div>
+        </header>
+
+        <main id="top">
+          <!-- =================================================================
+               ACT 1: HERO — Angled Confused Student (NOT face-to-face)
+               Floating exam-week confusion chips around him
+               ================================================================= -->
+          <section class="nxt-pad relative pt-9 pb-10 overflow-hidden">
+            <div class="max-w-[680px] mx-auto text-center">
+              <p class="text-[11px] font-medium tracking-[0.06em] uppercase mb-3.5 reveal in-view" style="color: var(--nxt-muted);">Smarter Learning, Powered by AI</p>
+              <h1 class="nxt-display font-bold m-0 reveal in-view reveal-delay-1" style="color: var(--nxt-ink);">
+                Learn faster.<br /><span style="color: var(--nxt-muted);">Think clearer.</span>
+              </h1>
+              <p class="nxt-lead mt-4 max-w-[320px] sm:max-w-[420px] mx-auto reveal in-view reveal-delay-2" style="color: var(--nxt-muted);">
+                Your calm AI study companion for plans, instant doubts, practice tests, and real exam progress.
+              </p>
+              <div class="nxt-cta-row mt-6 flex items-center justify-center gap-3 reveal in-view reveal-delay-3">
+                <button type="button" data-open-modal="signup" class="guest-only nxt-btn h-11 px-6 rounded-full text-[14px] font-semibold cursor-pointer border-0" style="background: var(--nxt-accent); color: var(--nxt-accent-ink);">Get Started</button>
+                <button type="button" data-route-notice="Student Dashboard (Screen 09)" class="auth-only nxt-btn h-11 px-6 rounded-full text-[14px] font-semibold cursor-pointer border-0" style="background: var(--nxt-accent); color: var(--nxt-accent-ink);">Go to Dashboard →</button>
+                <a href="#explore" class="nxt-btn h-11 px-4 rounded-full text-[13.5px] font-medium inline-flex items-center gap-1.5 no-underline" style="color: var(--nxt-ink);">
+                  Explore
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+                </a>
+              </div>
+            </div>
+
+            <!-- Confused Student (Fluid for 320px -> 430px -> Desktop, ZERO box, monochrome) -->
+            <div class="nxt-story-stage relative mt-8 mx-auto flex items-end justify-center">
+              <!-- Floating confusion chips orbiting around him -->
+              <span class="orbit-chip orbit-a absolute top-[5%] left-0 rounded-full font-medium border" style="background: var(--nxt-glass); color: var(--nxt-muted); border-color: var(--nxt-border-strong);">Exam in 2 days</span>
+              <span class="orbit-chip orbit-b absolute top-[3%] right-0 rounded-full font-medium border" style="background: var(--nxt-glass); color: var(--nxt-muted); border-color: var(--nxt-border-strong);">5 chapters left</span>
+              <span class="orbit-chip orbit-c absolute top-[34%] left-0 rounded-full font-medium border" style="background: var(--nxt-surface); color: var(--nxt-muted); border-color: var(--nxt-border);">Scattered PDFs</span>
+              <span class="orbit-chip orbit-d absolute top-[35%] right-0 rounded-full font-medium border" style="background: var(--nxt-surface); color: var(--nxt-muted); border-color: var(--nxt-border);">Where to start?</span>
+              <span class="orbit-chip orbit-e absolute bottom-[10%] left-1 rounded-full font-medium border" style="background: var(--nxt-surface); color: var(--nxt-faint); border-color: var(--nxt-border);">No revision plan</span>
+              <span class="orbit-chip orbit-b absolute bottom-[8%] right-1 rounded-full font-medium border" style="background: var(--nxt-surface); color: var(--nxt-faint); border-color: var(--nxt-border); animation-delay: 1.4s;">Too many notes</span>
+
+              <!-- Monochrome Side-Profile Confused Student SVG (NOT staring at camera) -->
+              <svg class="char-stress-svg nxt-story-svg relative z-10" viewBox="0 0 260 220" fill="none" aria-label="Student in side profile looking down at scattered exam notes, feeling overwhelmed">
+                <!-- Scattered tilted study sheets on desk -->
+                <g opacity="0.55">
+                  <rect x="132" y="160" width="54" height="32" rx="4" transform="rotate(-11 132 160)" fill="var(--ill-fill)" stroke="var(--nxt-muted)" stroke-width="1.4"/>
+                  <line x1="141" y1="168" x2="170" y2="162" stroke="var(--nxt-faint)" stroke-width="1.4" stroke-linecap="round"/>
+                  <line x1="143" y1="176" x2="166" y2="171" stroke="var(--nxt-faint)" stroke-width="1.2" stroke-linecap="round"/>
+                  <rect x="166" y="166" width="52" height="28" rx="4" transform="rotate(9 166 166)" fill="var(--ill-shade)" stroke="var(--nxt-muted)" stroke-width="1.4"/>
+                  <line x1="174" y1="175" x2="202" y2="180" stroke="var(--nxt-faint)" stroke-width="1.3" stroke-linecap="round"/>
+                </g>
+
+                <!-- Faint confused squiggle lines above bowed head (minimalist manga vibe) -->
+                <path d="M126 30 C130 22, 138 22, 139 30 C140 36, 132 39, 132 45" stroke="var(--nxt-muted)" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>
+                <circle cx="132" cy="51" r="1.4" fill="var(--nxt-muted)" opacity="0.7"/>
+                <path d="M150 38 C154 33, 160 35, 158 41" stroke="var(--nxt-faint)" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+
+                <!-- Hoodie torso leaned forward in angled 3/4 side profile -->
+                <path d="M58 202 C60 158, 74 128, 98 118 L122 114 C138 118, 152 134, 154 156 L156 202 Z" fill="var(--ill-fill)" stroke="var(--nxt-ink)" stroke-width="2" stroke-linejoin="round"/>
+                <!-- Subtle hoodie fold shadow -->
+                <path d="M84 126 C92 146, 92 172, 90 200" stroke="var(--nxt-faint)" stroke-width="1.3" stroke-linecap="round" opacity="0.5"/>
+                <!-- Hoodie collar curve -->
+                <path d="M90 124 C98 106, 118 104, 128 118 C118 128, 102 132, 90 124 Z" fill="var(--ill-shade)" stroke="var(--nxt-ink)" stroke-width="1.8" stroke-linejoin="round"/>
+                <!-- Hoodie drawstring -->
+                <path d="M120 128 L124 154" stroke="var(--nxt-ink)" stroke-width="1.5" stroke-linecap="round" opacity="0.75"/>
+
+                <!-- Neck angled down -->
+                <path d="M108 106 L112 118 L124 114 L122 100" fill="var(--ill-fill)" stroke="var(--nxt-ink)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+                <!-- Bowed 3/4 Side-Profile Head (looking DOWN-RIGHT at desk, NOT at viewer) -->
+                <path d="M112 64 C128 54, 148 64, 150 82 C152 94, 146 105, 136 108 C128 110, 120 105, 116 98" fill="var(--ill-fill)" stroke="var(--nxt-ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- Calm tired downcast side-profile eye & brow -->
+                <path d="M138 82 L145 84" stroke="var(--nxt-ink)" stroke-width="1.7" stroke-linecap="round"/>
+                <path d="M137 76 L146 77" stroke="var(--nxt-ink)" stroke-width="1.6" stroke-linecap="round"/>
+                <!-- Subtle pensive nose/mouth curve on profile -->
+                <path d="M148 92 L145 96" stroke="var(--nxt-ink)" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M139 101 Q142 99.5 144 101" stroke="var(--nxt-ink)" stroke-width="1.4" stroke-linecap="round"/>
+                <!-- Ear -->
+                <path d="M115 80 C110 78, 108 88, 114 91" fill="var(--ill-fill)" stroke="var(--nxt-ink)" stroke-width="1.6" stroke-linecap="round"/>
+
+                <!-- Messy anime-inspired hair silhouette (matching user reference character vibe!) -->
+                <path d="M110 86 C100 84, 96 68, 104 58 C99 52, 106 42, 116 44 C118 36, 132 36, 138 44 C146 42, 156 50, 154 60 C160 62, 160 72, 152 76 C146 68, 136 62, 126 66 C122 68, 118 76, 114 78 Z" fill="var(--nxt-ink)"/>
+
+                <!-- Bent forearm + hand resting on brow/forehead (stressed confusion gesture) -->
+                <path d="M142 198 L164 148 L156 96" stroke="var(--nxt-ink)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M126 198 L148 148 L146 106" stroke="var(--nxt-ink)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+                <path d="M147 96 C147 88, 156 88, 157 96" fill="var(--ill-fill)" stroke="var(--nxt-ink)" stroke-width="1.8" stroke-linecap="round"/>
+
+                <!-- Minimal desk horizon line -->
+                <line x1="28" y1="202" x2="232" y2="202" stroke="var(--nxt-border-strong)" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </div>
+
+            <div class="max-w-[440px] mx-auto text-center mt-5">
+              <p class="text-[16px] sm:text-[17px] font-semibold tracking-[-0.02em] leading-[1.38] m-0" style="color: var(--nxt-ink);">
+                Exam week feels loud.<br /><span style="color: var(--nxt-muted);">NxtLearn AI turns it quiet.</span>
+              </p>
+            </div>
+          </section>
+
+          <div class="nxt-divider mx-5"></div>
+
+          <!-- =================================================================
+               ACT 2: ALL 9 FEATURES (Unnumbered, box-free, scroll-animated)
+               ================================================================= -->
+          <div id="explore" class="py-2">
+
+            <!-- AI Study Plan Generator -->
+            <section class="nxt-pad plan-scene reveal py-12">
+              <div class="max-w-[680px] mx-auto">
+                <h2 class="nxt-heading text-[25px] font-semibold m-0" style="color: var(--nxt-ink);">Plans built around your exam date.</h2>
+                <p class="mt-2.5 text-[14.5px] leading-[1.52] max-w-[340px]" style="color: var(--nxt-muted);">Share your syllabus and daily hours — scattered chapters turn into a calm, editable schedule.</p>
+                <div class="mt-5 inline-flex items-center p-1 rounded-full" style="background: var(--nxt-tint);">
+                  <button type="button" data-plan-view="2day" class="nxt-seg-btn plan-tab nxt-btn px-3.5 py-1.5 rounded-full text-[12px] font-semibold cursor-pointer border-0" style="background: var(--nxt-ink); color: var(--nxt-bg);">2 Days to Exam</button>
+                  <button type="button" data-plan-view="week" class="nxt-seg-btn plan-tab nxt-btn px-3.5 py-1.5 rounded-full text-[12px] font-medium cursor-pointer border-0 bg-transparent" style="color: var(--nxt-muted);">Week Rhythm</button>
+                </div>
+                <div id="plan-strips" class="mt-5 space-y-2.5">
+                  <div class="plan-sheet sheet-a flex items-center justify-between py-3 px-4 rounded-2xl" style="background: var(--nxt-surface);">
+                    <div class="flex items-center gap-3 min-w-0"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: #B5FC30;"></span><div class="min-w-0"><div class="text-[14px] font-semibold truncate">Arrays &amp; Linked Lists</div><div class="text-[12px]" style="color: var(--nxt-muted);">Learn + quick notes</div></div></div>
+                    <span class="text-[12px] font-medium tabular-nums shrink-0 ml-2" style="color: var(--nxt-muted);">Day 1 · 6 PM</span>
+                  </div>
+                  <div class="plan-sheet sheet-b flex items-center justify-between py-3 px-4 rounded-2xl" style="background: var(--nxt-surface);">
+                    <div class="flex items-center gap-3 min-w-0"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: var(--nxt-ink);"></span><div class="min-w-0"><div class="text-[14px] font-semibold truncate">Stacks &amp; Queues</div><div class="text-[12px]" style="color: var(--nxt-muted);">Practice questions</div></div></div>
+                    <span class="text-[12px] font-medium tabular-nums shrink-0 ml-2" style="color: var(--nxt-muted);">Day 1 · 8 PM</span>
+                  </div>
+                  <div class="plan-sheet sheet-c flex items-center justify-between py-3 px-4 rounded-2xl border border-l-[3px]" style="background: var(--nxt-surface-strong); border-color: var(--nxt-border); border-left-color: #B5FC30;">
+                    <div class="flex items-center gap-3 min-w-0"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: var(--nxt-accent-text);"></span><div class="min-w-0"><div class="text-[14px] font-semibold truncate">Full Revision &amp; Mock</div><div class="text-[12px]" style="color: var(--nxt-muted);">Weak topics focused</div></div></div>
+                    <span class="text-[12px] font-medium tabular-nums shrink-0 ml-2" style="color: var(--nxt-accent-text);">Day 2 · 9 AM</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <div class="nxt-divider mx-5"></div>
+
+            <!-- AI Doubt Assistant -->
+            <section class="nxt-pad chat-scene reveal py-12" style="background: var(--nxt-bg-alt);">
+              <div class="max-w-[680px] mx-auto">
+                <h2 class="nxt-heading text-[25px] font-semibold m-0" style="color: var(--nxt-ink);">Ask anything from your own notes.</h2>
+                <p class="mt-2.5 text-[14.5px] leading-[1.52] max-w-[340px]" style="color: var(--nxt-muted);">Attach a PDF or photo, or simply speak your doubt — get clear answers linked to the right page.</p>
+                <div class="mt-6 space-y-3">
+                  <div class="chat-msg flex justify-end">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl text-[12.5px] font-medium" style="background: var(--nxt-tint); color: var(--nxt-ink);">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+                      <span>DSA_Notes.pdf</span><span class="opacity-60">· PDF</span>
+                    </div>
+                  </div>
+                  <div class="chat-msg flex justify-end">
+                    <div class="max-w-[85%] px-4 py-2.5 rounded-[20px] rounded-br-[6px] text-[13.5px] leading-[1.45]" style="background: var(--nxt-ink); color: var(--nxt-bg);">Explain recursion simply with an example from my notes.</div>
+                  </div>
+                  <div class="chat-msg flex items-start gap-2.5">
+                    <span class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 mt-0.5" style="background: #B5FC30; color: #0A0A0A;">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l1.9 5.3L19 10.2l-5.1 1.9L12 17.4l-1.9-5.3L5 10.2l5.1-1.9L12 3z"/></svg>
+                    </span>
+                    <div class="max-w-[86%]">
+                      <div class="px-4 py-3 rounded-[20px] rounded-tl-[6px] text-[13.5px] leading-[1.52] border" style="background: var(--nxt-surface-strong); color: var(--nxt-ink); border-color: var(--nxt-border);">
+                        Recursion happens when a function solves a big problem by calling itself on a smaller piece — until it hits a <strong>base case</strong> where it stops.
+                        <div class="mt-2.5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold" style="background: var(--nxt-accent-soft); color: var(--nxt-accent-text);">DSA_Notes.pdf · p. 14</span></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="chat-msg pt-1">
+                    <div class="flex items-center gap-2 px-3 py-2 rounded-full border" style="background: var(--nxt-surface-strong); border-color: var(--nxt-border-strong);">
+                      <button type="button" id="attach-cycle-btn" class="nxt-btn w-8 h-8 rounded-full flex items-center justify-center shrink-0 border-0 cursor-pointer" style="background: var(--nxt-tint); color: var(--nxt-ink);" title="Attach PDF, JPG, or PNG">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                      </button>
+                      <span id="chat-input-preview" class="text-[13px] flex-1 truncate" style="color: var(--nxt-muted);">Ask a doubt or attach PDF / JPG / PNG...</span>
+                      <div class="flex items-center gap-[2.5px] h-4 px-1" aria-hidden="true">
+                        <span class="wave-bar w-[2.5px] h-3 rounded-full" style="background: var(--nxt-accent-text); animation-delay: 0s;"></span>
+                        <span class="wave-bar w-[2.5px] h-4 rounded-full" style="background: var(--nxt-accent-text); animation-delay: 0.2s;"></span>
+                        <span class="wave-bar w-[2.5px] h-2.5 rounded-full" style="background: var(--nxt-accent-text); animation-delay: 0.4s;"></span>
+                      </div>
+                      <button type="button" class="nxt-btn w-8 h-8 rounded-full flex items-center justify-center shrink-0 border-0 cursor-pointer" style="background: var(--nxt-ink); color: #B5FC30;" aria-label="Voice input preview">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <div class="nxt-divider mx-5"></div>
+
+            <!-- Multilingual AI Support -->
+            <section class="nxt-pad reveal py-14">
+              <div class="max-w-[680px] mx-auto text-center">
+                <h2 class="nxt-heading text-[25px] font-semibold m-0" style="color: var(--nxt-ink);">Study in the language you think in.</h2>
+                <p class="mt-2.5 text-[14.5px] leading-[1.52] max-w-[330px] mx-auto" style="color: var(--nxt-muted);">Switch effortlessly between English, Malayalam, and Manglish across every AI answer.</p>
+                <div class="mt-6 flex flex-wrap justify-center items-center gap-1 p-1 rounded-full max-w-full" style="background: var(--nxt-tint);">
+                  <button type="button" data-lang="en" class="nxt-seg-btn lang-pill nxt-btn px-3.5 py-1.5 rounded-full text-[12px] font-semibold cursor-pointer border-0" style="background: var(--nxt-ink); color: var(--nxt-bg);">English</button>
+                  <button type="button" data-lang="ml" class="nxt-seg-btn lang-pill nxt-btn px-3.5 py-1.5 rounded-full text-[12px] font-medium cursor-pointer border-0 bg-transparent" style="color: var(--nxt-muted);">മലയാളം</button>
+                  <button type="button" data-lang="mg" class="nxt-seg-btn lang-pill nxt-btn px-3.5 py-1.5 rounded-full text-[12px] font-medium cursor-pointer border-0 bg-transparent" style="color: var(--nxt-muted);">Manglish</button>
+                </div>
+                <div class="mt-7 min-h-[118px] flex flex-col items-center justify-center px-1">
+                  <span id="lang-tag" class="text-[11.5px] font-semibold uppercase tracking-[0.08em] mb-2" style="color: var(--nxt-accent-text);">Concept · Stack (LIFO)</span>
+                  <p id="lang-quote" class="nxt-quote lang-copy font-semibold tracking-[-0.02em] m-0 max-w-[440px]" style="color: var(--nxt-ink);">“A stack stores items on top of each other — the last item you add is always the first to come out.”</p>
+                </div>
+              </div>
+            </section>
+
+            <div class="nxt-divider mx-5"></div>
+
+            <!-- Topic-wise Question Generator -->
+            <section class="nxt-pad deck-scene reveal py-12" style="background: var(--nxt-bg-alt);">
+              <div class="max-w-[680px] mx-auto">
+                <h2 class="nxt-heading text-[25px] font-semibold m-0" style="color: var(--nxt-ink);">Topic questions, ready on demand.</h2>
+                <p class="mt-2.5 text-[14.5px] leading-[1.52] max-w-[340px]" style="color: var(--nxt-muted);">Pick any subject, difficulty, and format — tap any slip below to reveal its answer.</p>
+                <div class="mt-6 space-y-3">
+                  <button type="button" class="q-slip slip-1 w-full text-left px-4 py-3.5 rounded-2xl border cursor-pointer block" data-q-flip style="background: var(--nxt-surface-strong); color: var(--nxt-ink); border-color: var(--nxt-border);">
+                    <div class="flex items-center justify-between gap-2 mb-1.5"><span class="text-[11px] font-semibold uppercase tracking-[0.06em]" style="color: var(--nxt-accent-text);">MCQ · Medium</span><span class="q-hint text-[11px]" style="color: var(--nxt-faint);">Tap for answer</span></div>
+                    <div class="text-[14px] font-semibold">Which index points to the first element of an array?</div>
+                    <div class="q-answer hidden mt-2 pt-2 text-[13px] border-t" style="color: var(--nxt-muted); border-color: var(--nxt-border);"><strong style="color: var(--nxt-ink);">Answer: 0</strong> — Zero-based indexing offsets from the start address.</div>
+                  </button>
+                  <button type="button" class="q-slip slip-2 w-full text-left px-4 py-3.5 rounded-2xl border-0 cursor-pointer block" data-q-flip style="background: var(--nxt-tint); color: var(--nxt-ink);">
+                    <div class="flex items-center justify-between gap-2 mb-1.5"><span class="text-[11px] font-semibold uppercase tracking-[0.06em]" style="color: var(--nxt-muted);">Short Answer · Easy</span><span class="q-hint text-[11px]" style="color: var(--nxt-faint);">Tap for answer</span></div>
+                    <div class="text-[14px] font-semibold">Why do recursive functions need a base case?</div>
+                    <div class="q-answer hidden mt-2 pt-2 text-[13px] border-t" style="color: var(--nxt-muted); border-color: var(--nxt-border-strong);">To stop calling itself and prevent infinite recursion or stack overflow.</div>
+                  </button>
+                  <button type="button" class="q-slip slip-3 w-full text-left px-4 py-3.5 rounded-2xl border-0 cursor-pointer block" data-q-flip style="background: var(--nxt-ink); color: var(--nxt-bg);">
+                    <div class="flex items-center justify-between gap-2 mb-1.5"><span class="text-[11px] font-semibold uppercase tracking-[0.06em]" style="color: var(--nxt-accent-text);">Long Answer · Exam Focus</span><span class="q-hint text-[11px] opacity-60">Tap for answer</span></div>
+                    <div class="text-[14px] font-semibold">Compare Stack and Queue operations with real examples.</div>
+                    <div class="q-answer hidden mt-2 pt-2 text-[13px] border-t opacity-90" style="border-color: rgba(128,128,128,0.28);">Stack uses LIFO (browser Undo); Queue uses FIFO (ticket counter line).</div>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <div class="nxt-divider mx-5"></div>
+
+            <!-- Practice Test System -->
+            <section class="nxt-pad reveal py-12">
+              <div class="max-w-[680px] mx-auto">
+                <div class="flex items-center justify-between gap-3">
+                  <h2 class="nxt-heading text-[25px] font-semibold m-0" style="color: var(--nxt-ink);">Practice like exam day.</h2>
+                  <span class="px-3 py-1 rounded-full text-[12px] font-semibold tabular-nums shrink-0" style="background: var(--nxt-tint); color: var(--nxt-ink);">14:32</span>
+                </div>
+                <p class="mt-2.5 text-[14.5px] leading-[1.52] max-w-[340px]" style="color: var(--nxt-muted);">Timed tests evaluate automatically, show what went wrong, and explain the right answer.</p>
+                <div class="mt-6">
+                  <p class="text-[15px] font-semibold m-0" style="color: var(--nxt-ink);">Which data structure works on FIFO order?</p>
+                  <div id="quiz-options" class="mt-4 nxt-divide">
+                    <button type="button" data-opt="0" class="quiz-opt nxt-btn w-full py-3 px-2 flex items-center justify-between text-left bg-transparent border-0 cursor-pointer" style="color: var(--nxt-ink);"><span class="text-[14px]">Stack</span><span class="quiz-dot w-5 h-5 rounded-full border-2 shrink-0" style="border-color: var(--nxt-border-strong);"></span></button>
+                    <button type="button" data-opt="1" class="quiz-opt nxt-btn w-full py-3 px-2 flex items-center justify-between text-left bg-transparent border-0 cursor-pointer" style="color: var(--nxt-ink);"><span class="text-[14px]">Queue</span><span class="quiz-dot w-5 h-5 rounded-full border-2 shrink-0" style="border-color: var(--nxt-border-strong);"></span></button>
+                    <button type="button" data-opt="2" class="quiz-opt nxt-btn w-full py-3 px-2 flex items-center justify-between text-left bg-transparent border-0 cursor-pointer" style="color: var(--nxt-ink);"><span class="text-[14px]">Binary Tree</span><span class="quiz-dot w-5 h-5 rounded-full border-2 shrink-0" style="border-color: var(--nxt-border-strong);"></span></button>
+                  </div>
+                  <div id="quiz-feedback" class="hidden mt-4 flex items-center justify-between gap-3 py-3 px-4 rounded-2xl text-[13px]" style="background: var(--nxt-accent-soft); color: var(--nxt-ink);">
+                    <span id="quiz-feedback-text"></span>
+                    <button type="button" id="quiz-reset" class="nxt-btn text-[12px] font-semibold underline bg-transparent border-0 cursor-pointer shrink-0" style="color: var(--nxt-ink);">Retry</button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <div class="nxt-divider mx-5"></div>
+
+            <!-- Progress Dashboard (Animated Triple Rings + Bars + Area Curve + By Subject Switch) -->
+            <section class="nxt-pad progress-scene reveal py-12" style="background: var(--nxt-bg-alt);">
+              <div class="max-w-[680px] mx-auto">
+                <div class="flex items-start justify-between gap-3">
+                  <div>
+                    <h2 class="nxt-heading text-[25px] font-semibold m-0" style="color: var(--nxt-ink);">See where you actually stand.</h2>
+                    <p class="mt-2.5 text-[14.5px] leading-[1.52] max-w-[330px]" style="color: var(--nxt-muted);">Real mastery combines completed topics, test accuracy, and weekly focus time.</p>
+                  </div>
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 mt-1" style="background: var(--nxt-accent-soft); color: var(--nxt-accent-text);">
+                    <span class="w-1.5 h-1.5 rounded-full" style="background: #B5FC30;"></span>12d streak
+                  </span>
+                </div>
+                <div class="mt-7 nxt-rings-row flex items-center">
+                  <div class="nxt-rings-wrap relative shrink-0">
+                    <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120" aria-hidden="true">
+                      <circle cx="60" cy="60" r="50" fill="none" stroke="var(--nxt-tint)" stroke-width="8" />
+                      <circle cx="60" cy="60" r="39" fill="none" stroke="var(--nxt-tint)" stroke-width="7.5" />
+                      <circle cx="60" cy="60" r="28" fill="none" stroke="var(--nxt-tint)" stroke-width="7" />
+                      <circle id="ring-overall" class="ring-draw" cx="60" cy="60" r="50" fill="none" stroke="#B5FC30" stroke-width="8" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" />
+                      <circle id="ring-accuracy" class="ring-draw" cx="60" cy="60" r="39" fill="none" stroke="var(--nxt-ink)" stroke-width="7.5" stroke-linecap="round" stroke-dasharray="245.04" stroke-dashoffset="245.04" style="transition-delay:0.14s;" />
+                      <circle id="ring-consistency" class="ring-draw" cx="60" cy="60" r="28" fill="none" stroke="var(--nxt-faint)" stroke-width="7" stroke-linecap="round" stroke-dasharray="175.93" stroke-dashoffset="175.93" style="transition-delay:0.28s;" />
+                    </svg>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                      <span id="count-overall" class="text-[16px] font-bold tabular-nums leading-none" style="color: var(--nxt-ink);">0%</span>
+                      <span class="text-[8.5px] uppercase tracking-[0.05em] mt-0.5" style="color: var(--nxt-faint);">Ready</span>
+                    </div>
+                  </div>
+                  <div class="flex-1 min-w-0 space-y-2.5">
+                    <div class="flex items-center justify-between border-b pb-1.5" style="border-color: var(--nxt-border);">
+                      <span class="inline-flex items-center gap-2 text-[12.5px]" style="color: var(--nxt-muted);"><span class="w-2 h-2 rounded-full" style="background: #B5FC30;"></span>Study time</span>
+                      <span id="count-hours" class="text-[14.5px] font-semibold tabular-nums">0 hrs</span>
+                    </div>
+                    <div class="flex items-center justify-between border-b pb-1.5" style="border-color: var(--nxt-border);">
+                      <span class="inline-flex items-center gap-2 text-[12.5px]" style="color: var(--nxt-muted);"><span class="w-2 h-2 rounded-full" style="background: var(--nxt-ink);"></span>Accuracy</span>
+                      <span id="count-acc" class="text-[14.5px] font-semibold tabular-nums" style="color: var(--nxt-accent-text);">0%</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span class="inline-flex items-center gap-2 text-[12.5px]" style="color: var(--nxt-muted);"><span class="w-2 h-2 rounded-full" style="background: var(--nxt-faint);"></span>Tests taken</span>
+                      <span id="count-tests" class="text-[14.5px] font-semibold tabular-nums">0</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-6 flex items-center justify-between gap-3">
+                  <div class="inline-flex items-center p-1 rounded-full" style="background: var(--nxt-tint);">
+                    <button type="button" data-prog-tab="week" class="nxt-seg-btn prog-tab nxt-btn px-3.5 py-1 rounded-full text-[11.5px] font-semibold cursor-pointer border-0" style="background: var(--nxt-ink); color: var(--nxt-bg);">Week Trend</button>
+                    <button type="button" data-prog-tab="subjects" class="nxt-seg-btn prog-tab nxt-btn px-3.5 py-1 rounded-full text-[11.5px] font-medium cursor-pointer border-0 bg-transparent" style="color: var(--nxt-muted);">By Subject</button>
+                  </div>
+                  <span class="text-[11px] font-semibold" style="color: var(--nxt-accent-text);">↑ +18% vs last wk</span>
+                </div>
+                <div id="prog-panel-week" class="mt-5">
+                  <svg class="w-full h-24 overflow-visible" viewBox="0 0 320 82" preserveAspectRatio="none">
+                    <defs><linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#B5FC30" stop-opacity="0.28"/><stop offset="100%" stop-color="#B5FC30" stop-opacity="0"/></linearGradient></defs>
+                    <rect class="progress-bar-col" x="14" y="56" width="14" height="24" rx="5" fill="var(--nxt-tint)" style="transition-delay:0.05s"/>
+                    <rect class="progress-bar-col" x="62" y="46" width="14" height="34" rx="5" fill="var(--nxt-tint)" style="transition-delay:0.12s"/>
+                    <rect class="progress-bar-col" x="110" y="38" width="14" height="42" rx="5" fill="var(--nxt-tint)" style="transition-delay:0.19s"/>
+                    <rect class="progress-bar-col" x="158" y="34" width="14" height="46" rx="5" fill="var(--nxt-tint)" style="transition-delay:0.26s"/>
+                    <rect class="progress-bar-col" x="206" y="24" width="14" height="56" rx="5" fill="var(--nxt-tint)" style="transition-delay:0.33s"/>
+                    <rect class="progress-bar-col" x="254" y="18" width="14" height="62" rx="5" fill="var(--nxt-tint)" style="transition-delay:0.4s"/>
+                    <rect class="progress-bar-col" x="300" y="10" width="14" height="70" rx="5" fill="#B5FC30" opacity="0.4" style="transition-delay:0.47s"/>
+                    <path class="area-fade" d="M 21 56 L 69 46 L 117 38 L 165 34 L 213 24 L 261 18 L 307 10 L 307 80 L 21 80 Z" fill="url(#areaGrad)"/>
+                    <path class="line-draw" d="M 21 56 L 69 46 L 117 38 L 165 34 L 213 24 L 261 18 L 307 10" fill="none" stroke="var(--nxt-ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle class="pulse-ring" cx="307" cy="10" r="6" fill="#B5FC30"/>
+                    <circle cx="307" cy="10" r="4.5" fill="#B5FC30" stroke="var(--nxt-ink)" stroke-width="2"/>
+                  </svg>
+                  <div class="flex justify-between text-[11px] mt-1.5 px-2" style="color: var(--nxt-faint);">
+                    <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span style="color: var(--nxt-ink); font-weight: 600;">Sun</span>
+                  </div>
+                </div>
+                <div id="prog-panel-subjects" class="hidden mt-5 space-y-3.5">
+                  <div><div class="flex justify-between text-[12.5px] mb-1.5"><span class="font-medium">Arrays &amp; Linked Lists</span><span class="font-semibold tabular-nums" style="color: var(--nxt-accent-text);">84%</span></div><div class="h-2 rounded-full overflow-hidden" style="background: var(--nxt-tint);"><div class="subject-bar-fill h-full rounded-full" data-fill="84%" style="background: #B5FC30;"></div></div></div>
+                  <div><div class="flex justify-between text-[12.5px] mb-1.5"><span class="font-medium">Stacks &amp; Queues</span><span class="font-semibold tabular-nums">71%</span></div><div class="h-2 rounded-full overflow-hidden" style="background: var(--nxt-tint);"><div class="subject-bar-fill h-full rounded-full" data-fill="71%" style="background: var(--nxt-ink);"></div></div></div>
+                  <div><div class="flex justify-between text-[12.5px] mb-1.5"><span class="font-medium">Trees &amp; Graphs</span><span class="font-semibold tabular-nums" style="color: var(--nxt-bad);">42% · Revise</span></div><div class="h-2 rounded-full overflow-hidden" style="background: var(--nxt-tint);"><div class="subject-bar-fill h-full rounded-full" data-fill="42%" style="background: var(--nxt-bad);"></div></div></div>
+                </div>
+                <div class="mt-5 flex flex-wrap items-center gap-2">
+                  <span class="text-[11px] font-medium" style="color: var(--nxt-faint);">Needs focus:</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold" style="background: var(--nxt-bad-soft); color: var(--nxt-bad);">Trees</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold" style="background: var(--nxt-bad-soft); color: var(--nxt-bad);">Graph Traversal</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold" style="background: var(--nxt-tint); color: var(--nxt-muted);">Dynamic Prog</span>
+                </div>
+              </div>
+            </section>
+
+            <div class="nxt-divider mx-5"></div>
+
+            <!-- Browser Push Notifications -->
+            <section class="nxt-pad nudge-scene reveal py-12">
+              <div class="max-w-[680px] mx-auto">
+                <h2 class="nxt-heading text-[25px] font-semibold m-0" style="color: var(--nxt-ink);">Timely nudges, zero spam.</h2>
+                <p class="mt-2.5 text-[14.5px] leading-[1.52] max-w-[340px]" style="color: var(--nxt-muted);">Real browser reminders arrive right when a session, revision, or exam approaches.</p>
+                <div class="mt-6 space-y-2.5">
+                  <div class="nudge-item float-slow flex items-center gap-3 px-4 py-3 rounded-[20px] border" style="background: var(--nxt-surface-strong); border-color: var(--nxt-border-strong);">
+                    <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background: #B5FC30; color: #0A0A0A;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>
+                    <div class="flex-1 min-w-0"><div class="flex items-center justify-between gap-2"><span class="text-[13.5px] font-semibold truncate">Time to revise Arrays</span><span class="text-[11px] shrink-0" style="color: var(--nxt-faint);">now</span></div><div class="text-[12px] truncate" style="color: var(--nxt-muted);">Starts in 5 minutes · 25 min focus</div></div>
+                  </div>
+                  <div class="nudge-item float-slow-delay flex items-center gap-3 px-4 py-2.5 rounded-[18px] ml-4" style="background: var(--nxt-tint);">
+                    <span class="w-2 h-2 rounded-full shrink-0" style="background: var(--nxt-violet-dot);"></span>
+                    <span class="text-[13px] font-medium flex-1 truncate">Data Structures exam in 2 days</span><span class="text-[11px] shrink-0" style="color: var(--nxt-faint);">9:00 AM</span>
+                  </div>
+                  <div class="nudge-item flex items-center gap-3 px-4 py-2.5 rounded-[18px] ml-8" style="background: var(--nxt-surface);">
+                    <span class="w-2 h-2 rounded-full shrink-0" style="background: var(--nxt-accent-text);"></span>
+                    <span class="text-[13px] flex-1 truncate" style="color: var(--nxt-muted);">Take a 5-minute break — stretch &amp; hydrate</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <div class="nxt-divider mx-5"></div>
+
+            <!-- Pomodoro Timer -->
+            <section class="nxt-pad reveal py-14" style="background: var(--nxt-bg-alt);">
+              <div class="max-w-[680px] mx-auto text-center">
+                <h2 class="nxt-heading text-[25px] font-semibold m-0" style="color: var(--nxt-ink);">Focus in calm 25-minute bursts.</h2>
+                <p class="mt-2.5 text-[14.5px] leading-[1.52] max-w-[330px] mx-auto" style="color: var(--nxt-muted);">Move smoothly from deep study into short recovery breaks without losing momentum.</p>
+                <div class="mt-6 flex flex-wrap justify-center items-center gap-1 p-1 rounded-full max-w-full" style="background: var(--nxt-tint);">
+                  <button type="button" id="pomo-focus-btn" class="nxt-seg-btn nxt-btn px-4 py-1.5 rounded-full text-[12px] font-semibold cursor-pointer border-0" style="background: var(--nxt-ink); color: var(--nxt-bg);">25 min Focus</button>
+                  <button type="button" id="pomo-break-btn" class="nxt-seg-btn nxt-btn px-4 py-1.5 rounded-full text-[12px] font-medium cursor-pointer border-0 bg-transparent" style="color: var(--nxt-muted);">5 min Break</button>
+                </div>
+                <div class="nxt-pomo-wrap relative mx-auto mt-6">
+                  <svg class="w-full h-full -rotate-90" viewBox="0 0 180 180" aria-hidden="true">
+                    <circle cx="90" cy="90" r="78" fill="none" stroke="var(--nxt-tint)" stroke-width="8"/>
+                    <circle id="pomo-ring" cx="90" cy="90" r="78" fill="none" stroke="#B5FC30" stroke-width="8" stroke-linecap="round" stroke-dasharray="490.09" stroke-dashoffset="0" style="transition: stroke-dashoffset 0.9s linear, stroke 0.35s ease;"/>
+                  </svg>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center">
+                    <span id="pomo-label" class="text-[10.5px] font-semibold uppercase tracking-[0.09em]" style="color: var(--nxt-accent-text);">Focus Session</span>
+                    <span id="pomo-time" class="nxt-pomo-clock font-bold tracking-[-0.03em] tabular-nums leading-tight mt-0.5" style="color: var(--nxt-ink);">25:00</span>
+                    <span class="text-[11px] mt-0.5" style="color: var(--nxt-faint);">3 sessions today</span>
+                  </div>
+                </div>
+                <div class="mt-5 flex items-center justify-center gap-2.5">
+                  <button type="button" id="pomo-toggle" class="nxt-btn h-10 px-6 rounded-full text-[13.5px] font-semibold cursor-pointer border-0" style="background: var(--nxt-ink); color: var(--nxt-bg);">Start</button>
+                  <button type="button" id="pomo-reset" class="nxt-btn h-10 px-4 rounded-full text-[13px] font-medium cursor-pointer border" style="background: transparent; color: var(--nxt-ink); border-color: var(--nxt-border-strong);">Reset</button>
+                </div>
+              </div>
+            </section>
+
+            <div class="nxt-divider mx-5"></div>
+
+            <!-- Profile & Settings -->
+            <section class="nxt-pad reveal py-12">
+              <div class="max-w-[680px] mx-auto">
+                <h2 class="nxt-heading text-[25px] font-semibold m-0" style="color: var(--nxt-ink);">Tuned to your semester.</h2>
+                <p class="mt-2.5 text-[14.5px] leading-[1.52] max-w-[340px]" style="color: var(--nxt-muted);">Manage your course, preferred AI language, and reminders in one quiet place.</p>
+                <div class="mt-6 nxt-divide">
+                  <div class="py-3.5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <span class="w-10 h-10 rounded-full flex items-center justify-center text-[14px] font-bold shrink-0" style="background: #B5FC30; color: #0A0A0A;">AR</span>
+                      <div class="min-w-0"><div class="text-[14px] font-semibold truncate">Arjun Nair</div><div class="text-[12px] truncate" style="color: var(--nxt-muted);">B.Tech CS · Semester 4</div></div>
+                    </div>
+                    <span class="text-[12px] font-semibold shrink-0" style="color: var(--nxt-accent-text);">Saved</span>
+                  </div>
+                  <div class="py-3.5 flex items-center justify-between gap-3">
+                    <div><div class="text-[14px] font-medium">Study session reminders</div><div class="text-[12px]" style="color: var(--nxt-muted);">Notify 5 minutes before each slot</div></div>
+                    <button type="button" class="nxt-switch" role="switch" aria-checked="true" aria-label="Toggle study session reminders" style="background: var(--nxt-ink);"><span class="nxt-switch-knob" style="background: #B5FC30;"></span></button>
+                  </div>
+                  <div class="py-3.5 flex items-center justify-between gap-3">
+                    <div><div class="text-[14px] font-medium">Break alerts</div><div class="text-[12px]" style="color: var(--nxt-muted);">Gentle chime after 25-minute focus</div></div>
+                    <button type="button" class="nxt-switch" role="switch" aria-checked="false" aria-label="Toggle break alerts" style="background: var(--nxt-tint);"><span class="nxt-switch-knob" style="background: var(--nxt-surface-strong);"></span></button>
+                  </div>
+                  <div class="py-3.5 flex items-center justify-between gap-3">
+                    <div><div class="text-[14px] font-medium">Preferred AI language</div><div class="text-[12px]" style="color: var(--nxt-muted);">Applied across doubts &amp; plans</div></div>
+                    <span class="px-3 py-1 rounded-full text-[12px] font-semibold" style="background: var(--nxt-tint); color: var(--nxt-ink);">Manglish</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <div class="nxt-divider mx-5"></div>
+
+          <!-- =================================================================
+               ACT 3: HAPPY, CONFIDENT STUDENT (RIGHT ABOVE "Built for students")
+               Side/3-4 profile looking at device (NOT face-to-face)
+               Plan ready · Doubt cleared · 72% ready floating around him!
+               ================================================================= -->
+          <section class="nxt-pad reveal pt-12 pb-2 overflow-hidden">
+            <div class="nxt-story-stage relative mx-auto flex items-end justify-center">
+              <!-- Floating clarity/success pills orbiting gently -->
+              <span class="orbit-chip orbit-a z-20 absolute top-[5%] left-0 rounded-full border font-semibold flex items-center gap-1.5" style="background: var(--nxt-glass); color: var(--nxt-ink); border-color: var(--nxt-border-strong);">
+                <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background: #B5FC30;"></span>
+                Plan ready
+              </span>
+              <span class="orbit-chip orbit-b z-20 absolute top-[10%] right-0 rounded-full border font-medium" style="background: var(--nxt-glass); color: var(--nxt-ink); border-color: var(--nxt-border-strong);">
+                Doubt cleared
+              </span>
+              <span class="orbit-chip orbit-c z-20 absolute top-[43%] left-0 rounded-full font-semibold tabular-nums" style="background: var(--nxt-ink); color: var(--nxt-bg);">
+                72% ready
+              </span>
+              <span class="orbit-chip orbit-d z-20 absolute top-[45%] right-0 rounded-full font-semibold" style="background: var(--nxt-accent-soft); color: var(--nxt-accent-text);">
+                12d streak
+              </span>
+              <span class="orbit-chip orbit-e z-20 absolute bottom-[10%] right-2 rounded-full border font-medium" style="background: var(--nxt-surface); color: var(--nxt-muted); border-color: var(--nxt-border);">
+                On track
+              </span>
+
+              <!-- Monochrome Side-Profile Happy Student SVG (NOT staring at camera) -->
+              <svg class="char-happy-svg nxt-story-svg relative z-10" viewBox="0 0 260 220" fill="none" aria-label="Relaxed confident student in side profile smiling while checking phone">
+                <!-- Soft calm lime aura radiating from phone -->
+                <circle class="happy-aura" cx="164" cy="144" r="38" fill="#B5FC30" opacity="0.16"/>
+
+                <!-- Relaxed upright hoodie torso in 3/4 side profile facing RIGHT -->
+                <path d="M74 202 C74 156, 86 128, 108 118 L128 118 C142 128, 150 156, 150 202 Z" fill="var(--ill-fill)" stroke="var(--nxt-ink)" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M98 128 C102 150, 102 174, 102 200" stroke="var(--nxt-faint)" stroke-width="1.3" stroke-linecap="round" opacity="0.5"/>
+                <!-- Hoodie collar -->
+                <path d="M94 124 C102 108, 122 108, 132 122 C122 130, 106 132, 94 124 Z" fill="var(--ill-shade)" stroke="var(--nxt-ink)" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M124 130 L127 156" stroke="var(--nxt-ink)" stroke-width="1.5" stroke-linecap="round" opacity="0.75"/>
+
+                <!-- Upright neck -->
+                <path d="M108 102 L108 118 L122 118 L122 100" fill="var(--ill-fill)" stroke="var(--nxt-ink)" stroke-width="1.8"/>
+
+                <!-- Calm 3/4 Side-Profile Head (looking RIGHT-DOWN at phone, quiet smile — NOT facing viewer) -->
+                <path d="M108 62 C126 52, 146 62, 148 80 C149 92, 144 102, 134 105 C124 108, 114 104, 110 96" fill="var(--ill-fill)" stroke="var(--nxt-ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- Happy relaxed eye arc & calm brow -->
+                <path d="M135 81 Q139 78 143 81" stroke="var(--nxt-ink)" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M134 74 Q139 72 144 74" stroke="var(--nxt-ink)" stroke-width="1.5" stroke-linecap="round"/>
+                <!-- Gentle confident smile -->
+                <path d="M136 96 Q142 99 145 94" stroke="var(--nxt-ink)" stroke-width="1.7" stroke-linecap="round"/>
+                <!-- Ear -->
+                <path d="M111 78 C106 76, 105 86, 110 89" fill="var(--ill-fill)" stroke="var(--nxt-ink)" stroke-width="1.6" stroke-linecap="round"/>
+
+                <!-- Matching messy anime hair silhouette -->
+                <path d="M106 84 C96 80, 94 64, 102 54 C98 48, 106 38, 116 40 C120 32, 134 32, 140 41 C148 40, 156 48, 152 58 C158 60, 156 70, 149 74 C143 66, 134 60, 124 64 C120 66, 114 74, 110 76 Z" fill="var(--nxt-ink)"/>
+
+                <!-- Relaxed arm holding minimal smartphone cleanly -->
+                <path d="M134 146 L146 168 L162 152" stroke="var(--nxt-ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <rect x="160" y="132" width="10" height="24" rx="2.5" transform="rotate(18 160 132)" fill="var(--nxt-ink)"/>
+                <!-- Crisp tiny lime screen edge glow -->
+                <line x1="161" y1="135" x2="155" y2="152" stroke="#B5FC30" stroke-width="2" stroke-linecap="round"/>
+
+                <!-- Minimal horizon baseline -->
+                <line x1="40" y1="202" x2="220" y2="202" stroke="var(--nxt-border-strong)" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </section>
+
+          <!-- About Intro ("Built for students") -->
+          <section class="reveal px-5 pt-4 pb-12 text-center">
+            <div class="max-w-[520px] mx-auto">
+              <p class="text-[12px] font-semibold uppercase tracking-[0.07em] m-0" style="color: var(--nxt-accent-text);">Built for students</p>
+              <h2 class="nxt-heading text-[24px] font-semibold mt-2.5 m-0" style="color: var(--nxt-ink);">Less clutter. More actual understanding.</h2>
+              <p class="mt-3 text-[14.5px] leading-[1.6] m-0" style="color: var(--nxt-muted);">NxtLearn AI brings planning, doubt solving, focused practice, and honest progress into one simple space designed for school and college students.</p>
+              <button type="button" data-route-notice="About Us" class="nxt-btn mt-4 inline-flex items-center gap-1 text-[13.5px] font-semibold bg-transparent border-0 cursor-pointer" style="color: var(--nxt-ink);">Read our story →</button>
+            </div>
+          </section>
+
+          <!-- Final CTA -->
+          <section class="nxt-pad pb-12">
+            <div class="reveal max-w-[680px] mx-auto rounded-[28px] px-6 py-9 text-center border" style="background: var(--nxt-cta-bg); color: var(--nxt-cta-ink); border-color: var(--nxt-border-strong);">
+              <h2 class="nxt-heading text-[26px] font-bold m-0">Ready for calmer exam prep?</h2>
+              <p class="mt-2.5 text-[14px] leading-[1.5] max-w-[300px] mx-auto" style="color: var(--nxt-cta-muted);">Create your free account and build your first personalized study plan in under a minute.</p>
+              <div class="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button type="button" data-open-modal="signup" class="guest-only nxt-btn w-full sm:w-auto h-11 px-7 rounded-full text-[14px] font-semibold cursor-pointer border-0" style="background: #B5FC30; color: #0A0A0A;">Create Free Account</button>
+                <button type="button" data-open-modal="login" class="guest-only nxt-btn h-10 px-4 rounded-full text-[13.5px] font-medium cursor-pointer border-0 bg-transparent" style="color: var(--nxt-cta-ink);">Already have an account? Login</button>
+                <button type="button" data-route-notice="Student Dashboard (Screen 09)" class="auth-only nxt-btn w-full sm:w-auto h-11 px-7 rounded-full text-[14px] font-semibold cursor-pointer border-0" style="background: #B5FC30; color: #0A0A0A;">Open Dashboard →</button>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="nxt-pad pt-6 pb-8 border-t" style="border-color: var(--nxt-border);">
+          <div class="max-w-[680px] mx-auto">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2" style="color: var(--nxt-ink);">
+                <svg width="21" height="17" viewBox="0 0 64 52" fill="none" aria-hidden="true" class="shrink-0">
+                  <circle cx="14.5" cy="16.5" r="7.2" fill="#B5FC30"/>
+                  <path d="M5 42.5V36C5 32.134 8.134 29 12 29H17.5C20.538 29 23 26.538 23 23.5V22C23 18.134 26.134 15 30 15H35.5C38.538 15 41 12.538 41 9.5V8.5C41 4.91 43.91 2 47.5 2H52.5C56.09 2 59 4.91 59 8.5V42.5C59 46.642 55.642 50 51.5 50H12.5C8.358 50 5 46.642 5 42.5Z" fill="currentColor"/>
+                </svg>
+                <span class="nxt-wordmark text-[15px]"><strong class="font-extrabold">Nxt</strong><span class="font-normal">Learn</span> <span class="font-normal" style="color: var(--nxt-logo-ai);">AI</span></span>
+              </div>
+              <span class="text-[12px]" style="color: var(--nxt-faint);">Smarter Learning, Powered by AI.</span>
+            </div>
+            <nav class="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[13px]" style="color: var(--nxt-muted);">
+              <button type="button" data-route-notice="About Us" class="bg-transparent border-0 p-0 cursor-pointer text-[13px]" style="color: var(--nxt-muted);">About Us</button>
+              <a href="features.html" class="no-underline" style="color: var(--nxt-muted);">Features</a>
+              <button type="button" data-route-notice="Contact" class="bg-transparent border-0 p-0 cursor-pointer text-[13px]" style="color: var(--nxt-muted);">Contact</button>
+              <button type="button" data-open-modal="signup" class="guest-only bg-transparent border-0 p-0 cursor-pointer text-[13px]" style="color: var(--nxt-muted);">Sign Up</button>
+              <button type="button" data-open-modal="login" class="guest-only bg-transparent border-0 p-0 cursor-pointer text-[13px]" style="color: var(--nxt-muted);">Login</button>
+              <button type="button" data-route-notice="Student Dashboard (Screen 09)" class="auth-only bg-transparent border-0 p-0 cursor-pointer text-[13px] font-semibold" style="color: var(--nxt-accent-text);">Dashboard</button>
+            </nav>
+            <p class="mt-5 mb-0 text-[11.5px]" style="color: var(--nxt-faint);">© 2026 NxtLearn AI. Designed mobile-first for students.</p>
+          </div>
+        </footer>
+
+        <div id="modal-backdrop" class="sheet-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4" style="background: rgba(10,16,12,0.52); backdrop-filter: blur(6px);">
+          <div class="sheet-panel w-full max-w-[360px] rounded-[26px] p-6 border" style="background: var(--nxt-surface-strong); color: var(--nxt-ink); border-color: var(--nxt-border-strong);">
+            <div class="flex items-start justify-between gap-3">
+              <div><h3 id="modal-title" class="text-[19px] font-bold tracking-[-0.02em] m-0">Welcome back</h3><p id="modal-desc" class="text-[13px] mt-1 m-0" style="color: var(--nxt-muted);">Design preview.</p></div>
+              <button type="button" id="modal-close" class="nxt-btn w-8 h-8 rounded-full flex items-center justify-center border-0 cursor-pointer shrink-0" style="background: var(--nxt-tint); color: var(--nxt-ink);" aria-label="Close">×</button>
+            </div>
+            <div id="modal-body" class="mt-5 space-y-3"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const stage = document.getElementById('stage'), app = document.getElementById('app');
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const inAppToggle = document.getElementById('inapp-theme-toggle'), iconMoon = document.getElementById('icon-moon'), iconSun = document.getElementById('icon-sun');
+
+      function applyTheme(t) {
+        stage.dataset.theme = t; app.dataset.theme = t; const d = t === 'dark';
+        iconMoon.classList.toggle('hidden', d); iconSun.classList.toggle('hidden', !d);
+        try { localStorage.setItem('nxtlearn_theme', t); } catch (_) {}
+      }
+      inAppToggle.addEventListener('click', () => applyTheme(app.dataset.theme === 'dark' ? 'light' : 'dark'));
+
+      let progressAnimated = false;
+      function countUp(el, target, suffix, dec, dur) {
+        if (!el) return; if (prefersReduced) { el.textContent = target.toFixed(dec) + suffix; return; }
+        const st = performance.now();
+        (function step(now) { const p = Math.min(1, (now - st) / dur); el.textContent = (target * (1 - Math.pow(1 - p, 3))).toFixed(dec) + suffix; if (p < 1) requestAnimationFrame(step); })(st);
+      }
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add('in-view');
+            if (e.target.classList.contains('progress-scene') && !progressAnimated) {
+              progressAnimated = true;
+              document.getElementById('ring-overall').style.strokeDashoffset = String(2 * Math.PI * 50 * (1 - 0.72));
+              document.getElementById('ring-accuracy').style.strokeDashoffset = String(2 * Math.PI * 39 * (1 - 0.78));
+              document.getElementById('ring-consistency').style.strokeDashoffset = String(2 * Math.PI * 28 * (1 - 0.86));
+              countUp(document.getElementById('count-overall'), 72, '%', 0, 1100);
+              countUp(document.getElementById('count-hours'), 32.5, ' hrs', 1, 1150);
+              countUp(document.getElementById('count-acc'), 78, '%', 0, 1200);
+              countUp(document.getElementById('count-tests'), 18, '', 0, 1000);
+            }
+          }
+        });
+      }, { threshold: 0.16 });
+      document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+      const progWeek = document.getElementById('prog-panel-week'), progSubs = document.getElementById('prog-panel-subjects');
+      document.querySelectorAll('.prog-tab').forEach((btn) => btn.addEventListener('click', () => {
+        document.querySelectorAll('.prog-tab').forEach((b) => { b.style.background = 'transparent'; b.style.color = 'var(--nxt-muted)'; b.classList.remove('font-semibold'); });
+        btn.style.background = 'var(--nxt-ink)'; btn.style.color = 'var(--nxt-bg)'; btn.classList.add('font-semibold');
+        const w = btn.dataset.progTab === 'week'; progWeek.classList.toggle('hidden', !w); progSubs.classList.toggle('hidden', w);
+        if (!w) progSubs.querySelectorAll('.subject-bar-fill').forEach((bar) => { bar.style.width = '0%'; requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = bar.dataset.fill; })); });
+      }));
+
+      const planData = {
+        '2day': [
+          { title: 'Arrays & Linked Lists', sub: 'Learn + quick notes', time: 'Day 1 · 6 PM', accent: '#B5FC30', hi: false },
+          { title: 'Stacks & Queues', sub: 'Practice questions', time: 'Day 1 · 8 PM', accent: 'var(--nxt-ink)', hi: false },
+          { title: 'Full Revision & Mock', sub: 'Weak topics focused', time: 'Day 2 · 9 AM', accent: 'var(--nxt-accent-text)', hi: true },
+        ],
+        week: [
+          { title: 'Linear Structures', sub: 'Arrays, Stacks & Queues', time: 'Mon – Tue', accent: '#B5FC30', hi: false },
+          { title: 'Trees & Traversals', sub: 'Visual concepts + doubts', time: 'Wed – Thu', accent: 'var(--nxt-ink)', hi: false },
+          { title: 'Timed Mock & Review', sub: 'Auto score + weak areas', time: 'Fri – Sat', accent: 'var(--nxt-accent-text)', hi: true },
+        ]
+      };
+      const planStrips = document.getElementById('plan-strips');
+      document.querySelectorAll('.plan-tab').forEach((btn) => btn.addEventListener('click', () => {
+        document.querySelectorAll('.plan-tab').forEach((b) => { b.style.background = 'transparent'; b.style.color = 'var(--nxt-muted)'; b.classList.remove('font-semibold'); });
+        btn.style.background = 'var(--nxt-ink)'; btn.style.color = 'var(--nxt-bg)'; btn.classList.add('font-semibold');
+        planStrips.innerHTML = planData[btn.dataset.planView].map((it) => `
+          <div class="flex items-center justify-between py-3 px-4 rounded-2xl ${it.hi ? 'border border-l-[3px]' : ''}" style="background:${it.hi?'var(--nxt-surface-strong)':'var(--nxt-surface)'}; ${it.hi?'border-color:var(--nxt-border); border-left-color:#B5FC30;':''}">
+            <div class="flex items-center gap-3 min-w-0"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${it.accent};"></span><div class="min-w-0"><div class="text-[14px] font-semibold truncate">${it.title}</div><div class="text-[12px]" style="color:var(--nxt-muted);">${it.sub}</div></div></div>
+            <span class="text-[12px] font-medium tabular-nums shrink-0 ml-2" style="color:${it.hi?'var(--nxt-accent-text)':'var(--nxt-muted)'};">${it.time}</span>
+          </div>`).join('');
+      }));
+
+      const attachCycle = ['Ask a doubt or attach PDF / JPG / PNG...', 'Attached: Physics_Ch3_Photo.jpg — ready', 'Attached: DSA_Previous_Paper.pdf — ready'];
+      let aIdx = 0;
+      document.getElementById('attach-cycle-btn').addEventListener('click', () => {
+        aIdx = (aIdx + 1) % attachCycle.length;
+        const p = document.getElementById('chat-input-preview'); p.textContent = attachCycle[aIdx]; p.style.color = aIdx === 0 ? 'var(--nxt-muted)' : 'var(--nxt-accent-text)';
+      });
+
+      const langSamples = {
+        en: { tag: 'Concept · Stack (LIFO)', text: '“A stack stores items on top of each other — the last item you add is always the first to come out.”' },
+        ml: { tag: 'ആശയം · സ്റ്റാക്ക് (LIFO)', text: '“സ്റ്റാക്ക് എന്നാൽ ഒന്നിനു മുകളിൽ ഒന്നായി വിവരങ്ങൾ സൂക്ഷിക്കുന്ന രീതിയാണ് — അവസാനം ചേർത്തതാണ് ആദ്യം പുറത്തുവരിക.”' },
+        mg: { tag: 'Concept · Stack (Manglish)', text: '“Stack ennal onninu mukalil onnayi data store cheyyunna reethiyanu — last add cheythathaanu first purathu varika.”' }
+      };
+      const lKeys = ['en', 'ml', 'mg']; let lIdx = 0;
+      const lQ = document.getElementById('lang-quote'), lT = document.getElementById('lang-tag');
+      function applyLang(k) {
+        lIdx = lKeys.indexOf(k);
+        document.querySelectorAll('.lang-pill').forEach((p) => { const on = p.dataset.lang === k; p.style.background = on ? 'var(--nxt-ink)' : 'transparent'; p.style.color = on ? 'var(--nxt-bg)' : 'var(--nxt-muted)'; p.classList.toggle('font-semibold', on); });
+        lQ.classList.add('switching');
+        setTimeout(() => { lT.textContent = langSamples[k].tag; lQ.textContent = langSamples[k].text; lQ.classList.remove('switching'); }, 200);
+      }
+      const lTimer = prefersReduced ? null : setInterval(() => applyLang(lKeys[(lIdx + 1) % 3]), 4200);
+      document.querySelectorAll('.lang-pill').forEach((p) => p.addEventListener('click', () => { applyLang(p.dataset.lang); clearInterval(lTimer); }));
+
+      document.querySelectorAll('[data-q-flip]').forEach((c) => c.addEventListener('click', () => {
+        const a = c.querySelector('.q-answer'), h = c.querySelector('.q-hint'), o = !a.classList.contains('hidden');
+        a.classList.toggle('hidden'); h.textContent = o ? 'Tap for answer' : 'Hide answer';
+      }));
+
+      const qOpts = document.querySelectorAll('.quiz-opt'), qFb = document.getElementById('quiz-feedback'), qTxt = document.getElementById('quiz-feedback-text');
+      qOpts.forEach((b) => b.addEventListener('click', () => {
+        const pick = Number(b.dataset.opt);
+        qOpts.forEach((x, i) => { const d = x.querySelector('.quiz-dot'); if (i === 1) { d.style.background = '#B5FC30'; d.style.borderColor = 'var(--nxt-ink)'; } else if (i === pick) { d.style.background = 'var(--nxt-bad)'; d.style.borderColor = 'var(--nxt-bad)'; } else { d.style.background = 'transparent'; d.style.borderColor = 'var(--nxt-border-strong)'; } });
+        qFb.classList.remove('hidden'); qFb.style.background = pick === 1 ? 'var(--nxt-accent-soft)' : 'var(--nxt-bad-soft)';
+        qTxt.innerHTML = pick === 1 ? '<strong>Correct · 100%.</strong> A Queue serves the first item added (FIFO).' : '<strong>Not quite.</strong> The right answer is <strong>Queue</strong> (FIFO).';
+      }));
+      document.getElementById('quiz-reset').addEventListener('click', () => { qOpts.forEach((x) => { const d = x.querySelector('.quiz-dot'); d.style.background = 'transparent'; d.style.borderColor = 'var(--nxt-border-strong)'; }); qFb.classList.add('hidden'); });
+
+      const pRing = document.getElementById('pomo-ring'), pTime = document.getElementById('pomo-time'), pLbl = document.getElementById('pomo-label'), pTog = document.getElementById('pomo-toggle'), pF = document.getElementById('pomo-focus-btn'), pB = document.getElementById('pomo-break-btn');
+      const pCirc = 2 * Math.PI * 78; let pMode = 'focus', pTotal = 1500, pLeft = 1500, pInt = null;
+      const fmt = (s) => `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+      function updP() { pTime.textContent = fmt(pLeft); pRing.style.strokeDashoffset = String(pCirc * (1 - pLeft / pTotal)); pRing.style.stroke = pMode === 'focus' ? '#B5FC30' : 'var(--nxt-ink)'; pLbl.textContent = pMode === 'focus' ? 'Focus Session' : 'Short Break'; }
+      function setP(m) { clearInterval(pInt); pInt = null; pTog.textContent = 'Start'; pMode = m; pTotal = m === 'focus' ? 1500 : 300; pLeft = pTotal; pF.style.background = m==='focus'?'var(--nxt-ink)':'transparent'; pF.style.color = m==='focus'?'var(--nxt-bg)':'var(--nxt-muted)'; pB.style.background = m==='break'?'var(--nxt-ink)':'transparent'; pB.style.color = m==='break'?'var(--nxt-bg)':'var(--nxt-muted)'; updP(); }
+      pF.addEventListener('click', () => setP('focus')); pB.addEventListener('click', () => setP('break')); document.getElementById('pomo-reset').addEventListener('click', () => setP(pMode));
+      pTog.addEventListener('click', () => { if (pInt) { clearInterval(pInt); pInt = null; pTog.textContent = 'Resume'; } else { pTog.textContent = 'Pause'; pInt = setInterval(() => { if (pLeft > 0) { pLeft -= 1; updP(); } else setP(pMode==='focus'?'break':'focus'); }, 1000); } });
+      updP();
+
+      document.querySelectorAll('.nxt-switch').forEach((sw) => sw.addEventListener('click', () => { const n = sw.getAttribute('aria-checked') !== 'true'; sw.setAttribute('aria-checked', String(n)); sw.style.background = n ? 'var(--nxt-ink)' : 'var(--nxt-tint)'; sw.querySelector('.nxt-switch-knob').style.background = n ? '#B5FC30' : 'var(--nxt-surface-strong)'; }));
+
+      const bd = document.getElementById('modal-backdrop'), mt = document.getElementById('modal-title'), md = document.getElementById('modal-desc'), mb = document.getElementById('modal-body');
+      function openM(type, label) {
+        if (type === 'login') { mt.textContent = 'Login to NxtLearn AI'; md.textContent = 'UI preview — full auth connects in backend phase.'; mb.innerHTML = `<input type="email" placeholder="Student email" class="w-full h-11 px-4 rounded-2xl text-[14px] border outline-none" style="background:var(--nxt-bg);color:var(--nxt-ink);border-color:var(--nxt-border-strong);"/><input type="password" placeholder="Password" class="w-full h-11 px-4 rounded-2xl text-[14px] border outline-none" style="background:var(--nxt-bg);color:var(--nxt-ink);border-color:var(--nxt-border-strong);"/><button type="button" id="m-ok" class="nxt-btn w-full h-11 rounded-full text-[14px] font-semibold border-0 cursor-pointer" style="background:var(--nxt-ink);color:var(--nxt-bg);">Continue (Preview)</button>`; }
+        else if (type === 'signup') { mt.textContent = 'Create your account'; md.textContent = 'Sign Up → Onboarding → Dashboard flow comes next.'; mb.innerHTML = `<input type="text" placeholder="Full name" class="w-full h-11 px-4 rounded-2xl text-[14px] border outline-none" style="background:var(--nxt-bg);color:var(--nxt-ink);border-color:var(--nxt-border-strong);"/><input type="email" placeholder="Student email" class="w-full h-11 px-4 rounded-2xl text-[14px] border outline-none" style="background:var(--nxt-bg);color:var(--nxt-ink);border-color:var(--nxt-border-strong);"/><button type="button" id="m-ok" class="nxt-btn w-full h-11 rounded-full text-[14px] font-semibold border-0 cursor-pointer" style="background:#B5FC30;color:#0A0A0A;">Get Started (Preview)</button>`; }
+        else { mt.textContent = label; md.textContent = 'Queued in the 18-screen sitemap after Landing Page approval.'; mb.innerHTML = `<button type="button" id="m-ok" class="nxt-btn w-full h-11 rounded-full text-[14px] font-semibold border-0 cursor-pointer" style="background:var(--nxt-ink);color:var(--nxt-bg);">Got it</button>`; }
+        bd.classList.add('open'); const ok = document.getElementById('m-ok'); if (ok) ok.addEventListener('click', () => bd.classList.remove('open'));
+      }
+      document.getElementById('modal-close').addEventListener('click', () => bd.classList.remove('open'));
+      bd.addEventListener('click', (e) => { if (e.target === bd) bd.classList.remove('open'); });
+      document.querySelectorAll('[data-open-modal]').forEach((el) => el.addEventListener('click', () => { location.href = el.dataset.openModal === 'login' ? 'login.html' : 'signup.html'; }));
+      document.querySelectorAll('[data-route-notice]').forEach((el) => el.addEventListener('click', () => { const r = el.dataset.routeNotice; if (r === 'About Us') location.href = 'about.html'; else if (r === 'Contact') location.href = 'contact.html'; else if (r.includes('Dashboard')) location.href = 'onboarding.html'; else openM('route', r); }));
+
+      /* Restore persisted Light/Dark theme & Guest/Logged-In auth state across pages */
+      try {
+        const stTheme = localStorage.getItem('nxtlearn_theme');
+        if (stTheme === 'dark' || stTheme === 'light') applyTheme(stTheme);
+        const stAuth = localStorage.getItem('nxtlearn_auth');
+        app.dataset.auth = (stAuth === 'in') ? 'in' : 'guest';
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>
+

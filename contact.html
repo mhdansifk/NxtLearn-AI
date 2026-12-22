@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Contact — NxtLearn AI</title>
+  <link rel="stylesheet" href="assets/nxtlearn.css" />
+</head>
+<body data-auth="guest">
+  <div class="page-wrap">
+    <main class="phone-shell">
+      <header class="hdr">
+        <a href="index.html" class="brand">
+          <svg width="22" height="18" viewBox="0 0 64 52" fill="none"><circle cx="14.5" cy="16.5" r="7.2" fill="#B5FC30"/><path d="M5 42.5V36C5 32.134 8.134 29 12 29H17.5C20.538 29 23 26.538 23 23.5V22C23 18.134 26.134 15 30 15H35.5C38.538 15 41 12.538 41 9.5V8.5C41 4.91 43.91 2 47.5 2H52.5C56.09 2 59 4.91 59 8.5V42.5C59 46.642 55.642 50 51.5 50H12.5C8.358 50 5 46.642 5 42.5Z" fill="currentColor"/></svg>
+          <span class="wm"><b>Nxt</b>Learn <span class="wm-ai">AI</span></span>
+        </a>
+        <div class="hdr-right">
+          <button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle theme">
+            <svg id="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg id="icon-sun" class="hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </button>
+          <a href="login.html" class="hdr-pill guest-only">Login</a>
+          <a href="onboarding.html" class="hdr-pill auth-only"><span class="avatar-dot">A</span> Dashboard</a>
+        </div>
+      </header>
+
+      <div class="content">
+        <span class="eyebrow">Contact</span>
+        <h1 class="title">We’d love to hear from you.</h1>
+        <p class="lead">Questions, feedback, or syllabus requests — reach out directly.</p>
+
+        <div class="email-card">
+          <div style="min-width:0;">
+            <div class="lbl" style="margin-bottom:2px;">Support Email</div>
+            <div style="font-size:14.5px;font-weight:700;">nextlearn.a@gmail.com</div>
+          </div>
+          <button type="button" id="copy-btn" class="copy-btn">Copy</button>
+        </div>
+
+        <form id="contact-form">
+          <div class="field">
+            <label class="lbl" for="c-name">Your Name</label>
+            <div class="input-wrap"><input id="c-name" type="text" required placeholder="e.g. Arjun Nair" /></div>
+          </div>
+          <div class="field">
+            <label class="lbl" for="c-email">Email Address</label>
+            <div class="input-wrap"><input id="c-email" type="email" required placeholder="you@example.com" /></div>
+          </div>
+          <div class="field" style="margin-bottom:20px;">
+            <label class="lbl" for="c-msg">Message</label>
+            <textarea id="c-msg" rows="4" required class="nxt-ta" placeholder="Tell us how we can help..."></textarea>
+          </div>
+          <button type="submit" class="btn-sig">
+            <span>Send Message</span>
+            <span class="btn-sig-badge"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></span>
+          </button>
+        </form>
+        <div id="sent-note" class="note-ok hidden">Message ready — we’ll reply from nextlearn.a@gmail.com soon!</div>
+
+        <p style="font-size:11.5px;color:var(--nxt-faint);text-align:center;margin-top:16px;">Usually replies within 24 hours · Student-first support.</p>
+
+        <div class="mt-auto">
+          <nav class="mini-nav">
+            <a href="about.html">About</a><span>·</span>
+            <a href="features.html">Features</a><span>·</span>
+            <a href="index.html">Home</a>
+          </nav>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="assets/nxtlearn.js"></script>
+  <script>
+    document.getElementById('copy-btn').addEventListener('click', (e) => {
+      navigator.clipboard?.writeText('nextlearn.a@gmail.com');
+      e.target.textContent = 'Copied ✓';
+      setTimeout(() => (e.target.textContent = 'Copy'), 1800);
+    });
+    document.getElementById('contact-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      document.getElementById('sent-note').classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>
