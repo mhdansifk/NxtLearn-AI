@@ -14,68 +14,78 @@
           <svg width="22" height="18" viewBox="0 0 64 52" fill="none"><circle cx="14.5" cy="16.5" r="7.2" fill="#B5FC30"/><path d="M5 42.5V36C5 32.134 8.134 29 12 29H17.5C20.538 29 23 26.538 23 23.5V22C23 18.134 26.134 15 30 15H35.5C38.538 15 41 12.538 41 9.5V8.5C41 4.91 43.91 2 47.5 2H52.5C56.09 2 59 4.91 59 8.5V42.5C59 46.642 55.642 50 51.5 50H12.5C8.358 50 5 46.642 5 42.5Z" fill="currentColor"/></svg>
           <span class="wm"><b>Nxt</b>Learn <span class="wm-ai">AI</span></span>
         </a>
+        <nav class="hdr-nav">
+          <a href="about.html" class="active">About</a>
+          <a href="features.html">Features</a>
+          <a href="contact.html">Contact</a>
+        </nav>
         <div class="hdr-right">
           <button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle theme">
             <svg id="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
             <svg id="icon-sun" class="hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
           </button>
           <a href="login.html" class="hdr-pill guest-only">Login</a>
-          <a href="onboarding.html" class="hdr-pill auth-only"><span class="avatar-dot">A</span> Dashboard</a>
+          <a href="dashboard.html" class="hdr-pill auth-only"><span class="avatar-dot">A</span> Dashboard</a>
         </div>
       </header>
 
-      <div class="content">
-        <span class="eyebrow">About NxtLearn AI</span>
-        <h1 class="title">Built so students stop studying in chaos.</h1>
-        <p class="lead">NxtLearn AI is an AI-powered learning assistant that brings your syllabus, doubts, practice tests, focus timer, and progress into one calm place — in the language you think in.</p>
+      <div class="content wide">
+        <div class="split-grid">
+          <div style="min-width:0;">
+            <span class="eyebrow">About NxtLearn AI</span>
+            <h1 class="title">Built so students stop studying in chaos.</h1>
+            <p class="lead">NxtLearn AI is an AI-powered learning assistant that brings your syllabus, doubts, practice tests, focus timer, and progress into one calm place — in the language you think in.</p>
 
-        <div style="margin-top:26px;padding-top:18px;border-top:1px solid var(--nxt-border);">
-          <span class="lbl">How it works</span>
-          <div class="list" style="border-top:none;">
-            <div class="list-row">
-              <div class="step-badge sb-lime">01</div>
-              <div>
-                <div class="item-t">Tell us your syllabus &amp; exam date</div>
-                <div class="item-d">Pick your university or board, branch, semester, and daily study time.</div>
-              </div>
+            <div class="stats-row">
+              <div class="stat-box"><div class="stat-num">9</div><div class="stat-lbl">Focused MVP tools</div></div>
+              <div class="stat-box"><div class="stat-num">3+</div><div class="stat-lbl">Languages supported</div></div>
             </div>
-            <div class="list-row">
-              <div class="step-badge sb-ink">02</div>
-              <div>
-                <div class="item-t">Ask doubts from your own PDFs</div>
-                <div class="item-d">Upload notes or ask by voice in English, Malayalam, or Manglish.</div>
-              </div>
+
+            <div style="margin-top:24px;">
+              <a href="signup.html" class="btn-sig guest-only">
+                <span>Start Learning Free</span>
+                <span class="btn-sig-badge"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+              </a>
+              <a href="onboarding.html" class="btn-sig auth-only">
+                <span>Open Onboarding / App</span>
+                <span class="btn-sig-badge"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+              </a>
             </div>
-            <div class="list-row">
-              <div class="step-badge sb-soft">03</div>
-              <div>
-                <div class="item-t">Practice, focus, and improve daily</div>
-                <div class="item-d">Generate topic-wise questions, take timed tests, and fix weak topics.</div>
+          </div>
+
+          <div style="padding-top:4px;min-width:0;">
+            <span class="lbl" style="margin-bottom:10px;">How it works</span>
+            <div class="list">
+              <div class="list-row">
+                <div class="step-badge sb-lime">01</div>
+                <div>
+                  <div class="item-t">Tell us your syllabus &amp; exam date</div>
+                  <div class="item-d">Pick your university or board, branch, semester, and daily study time.</div>
+                </div>
+              </div>
+              <div class="list-row">
+                <div class="step-badge sb-ink">02</div>
+                <div>
+                  <div class="item-t">Ask doubts from your own PDFs</div>
+                  <div class="item-d">Upload notes or ask by voice in English, Malayalam, or Manglish.</div>
+                </div>
+              </div>
+              <div class="list-row">
+                <div class="step-badge sb-soft">03</div>
+                <div>
+                  <div class="item-t">Practice, focus, and improve daily</div>
+                  <div class="item-d">Generate topic-wise questions, take timed tests, and fix weak topics.</div>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        <div class="stats-row">
-          <div class="stat-box"><div class="stat-num">9</div><div class="stat-lbl">Focused MVP tools</div></div>
-          <div class="stat-box"><div class="stat-num">3+</div><div class="stat-lbl">Languages supported</div></div>
-        </div>
-
-        <div class="mt-auto">
-          <a href="signup.html" class="btn-sig guest-only">
-            <span>Start Learning Free</span>
-            <span class="btn-sig-badge"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-          </a>
-          <a href="onboarding.html" class="btn-sig auth-only">
-            <span>Open Onboarding / App</span>
-            <span class="btn-sig-badge"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-          </a>
-          <nav class="mini-nav">
-            <a href="features.html">Features</a><span>·</span>
-            <a href="contact.html">Contact</a><span>·</span>
-            <a href="index.html">Home</a>
-          </nav>
-        </div>
+        <nav class="mini-nav mt-auto" style="padding-top:32px;">
+          <a href="features.html">Features</a><span>·</span>
+          <a href="contact.html">Contact</a><span>·</span>
+          <a href="index.html">Home</a>
+        </nav>
       </div>
     </main>
   </div>

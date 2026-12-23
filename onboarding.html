@@ -34,21 +34,24 @@
     }
 
     * { box-sizing: border-box; }
-    body { margin: 0; padding: 0; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+    html, body { margin: 0; padding: 0; max-width: 100%; overflow-x: clip; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+    svg { max-width: 100%; }
 
-    /* Full-Viewport Natural Responsive Website (NO fake phone box) */
+    /* Full-Viewport Natural Responsive Website (NO fake phone box, ZERO % padding bug!) */
     .nxt-shell { width: 100%; min-height: 100svh; margin: 0; border: none; border-radius: 0; box-shadow: none; }
-    .nxt-app { width: 100%; height: 100svh; min-height: 100svh; }
-    .nxt-pad { padding-left: max(20px, calc((100% - 560px) / 2)); padding-right: max(20px, calc((100% - 560px) / 2)); }
-    .nxt-wordmark { font-family: ui-rounded, "SF Pro Rounded", "Avenir Next Rounded", "Nunito", "Inter", sans-serif; letter-spacing: -0.025em; line-height: 1; font-size: clamp(15.5px, 1.8vw, 17px); }
-    .nxt-h { letter-spacing: -0.03em; line-height: 1.12; font-size: clamp(23px, 3vw, 29px); }
     .nxt-app {
+      width: 100%; height: 100svh; min-height: 100svh;
       background: var(--nxt-bg); color: var(--nxt-ink);
       display: flex; flex-direction: column; position: relative; overflow: hidden;
       padding-top: env(safe-area-inset-top, 0px);
       padding-bottom: env(safe-area-inset-bottom, 0px);
       transition: background 0.35s ease, color 0.35s ease;
     }
+    .ob-bar { width: 100%; padding-left: 16px; padding-right: 16px; }
+    .ob-bar-inner { width: 100%; max-width: 520px; margin: 0 auto; }
+    .ob-inner { width: 100%; max-width: 480px; margin: 0 auto; min-width: 0; }
+    .nxt-wordmark { font-family: ui-rounded, "SF Pro Rounded", "Avenir Next Rounded", "Nunito", "Inter", sans-serif; letter-spacing: -0.025em; line-height: 1; font-size: 16px; }
+    .nxt-h { letter-spacing: -0.03em; line-height: 1.12; font-size: clamp(22px, 3vw, 26px); }
     .nxt-divide > * + * { border-top: 1px solid var(--nxt-border); }
     .nxt-btn { transition: transform 0.18s cubic-bezier(0.22,1,0.36,1), background-color 0.2s ease, opacity 0.2s ease; cursor: pointer; }
     .nxt-btn:active { transform: scale(0.95); }
@@ -56,8 +59,14 @@
     /* Horizontal Sliding Track */
     .slides-viewport { flex: 1; overflow: hidden; position: relative; width: 100%; }
     .slides-track { display: flex; width: 500%; height: 100%; transition: transform 0.54s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
-    .slide { width: 20%; flex-shrink: 0; padding-top: 10px; padding-bottom: 22px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .slide { width: 20%; flex-shrink: 0; padding: 14px 16px 28px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
     .slide::-webkit-scrollbar { width: 0; height: 0; }
+    @media (min-width: 768px) {
+      .ob-bar { padding-left: 28px; padding-right: 28px; }
+      .ob-bar-inner { max-width: 560px; }
+      .ob-inner { max-width: 520px; }
+      .slide { padding: 24px 28px 36px; }
+    }
 
     /* Dynamic 3D Rotating / Spin-Slide Stage (Slide 1) — ZERO outer card, blends into bg */
     .edu-stage {
@@ -237,7 +246,8 @@
       <div id="app" class="nxt-app" data-theme="light">
 
         <!-- Header -->
-        <header class="nxt-pad pt-3.5 pb-2.5 shrink-0">
+        <header class="ob-bar pt-3.5 pb-2.5 shrink-0 border-b" style="border-color: var(--nxt-border); background: var(--nxt-glass); backdrop-filter: blur(16px);">
+          <div class="ob-bar-inner">
           <div class="flex items-center justify-between gap-2">
             <a href="index.html" class="flex items-center gap-1.5 no-underline" style="color: var(--nxt-ink);">
               <svg width="22" height="18" viewBox="0 0 64 52" fill="none"><circle cx="14.5" cy="16.5" r="7.2" fill="#B5FC30"/><path d="M5 42.5V36C5 32.134 8.134 29 12 29H17.5C20.538 29 23 26.538 23 23.5V22C23 18.134 26.134 15 30 15H35.5C38.538 15 41 12.538 41 9.5V8.5C41 4.91 43.91 2 47.5 2H52.5C56.09 2 59 4.91 59 8.5V42.5C59 46.642 55.642 50 51.5 50H12.5C8.358 50 5 46.642 5 42.5Z" fill="currentColor"/></svg>
@@ -256,6 +266,7 @@
             <div class="prog-seg"><div class="prog-seg-fill"></div></div>
             <div class="prog-seg"><div class="prog-seg-fill"></div></div>
           </div>
+          </div>
         </header>
 
         <!-- SLIDING TRACK -->
@@ -265,7 +276,8 @@
             <!-- ===========================================================
                  SLIDE 1: EDUCATION DETAILS — 3D Spin-Flip Single-Color Stage
                  =========================================================== -->
-            <section class="slide nxt-pad">
+            <section class="slide">
+              <div class="ob-inner">
               <!-- Seamless monochrome 3D morphing stage (spins sideways on EVERY choice!) -->
               <div class="edu-stage">
                 <div id="edu-scene" class="edu-scene">
@@ -359,13 +371,15 @@
                   <div id="stream-chips" class="flex flex-wrap gap-1.5"></div>
                 </div>
               </div>
+              </div>
             </section>
 
             <!-- ===========================================================
                  SLIDE 2: PICK YOUR SUBJECTS — Clean Vertical Checklist
                  (Real KTU 2024 Scheme S1–S8 B.Tech CSE subjects!)
                  =========================================================== -->
-            <section class="slide nxt-pad">
+            <section class="slide">
+              <div class="ob-inner">
               <div class="flex items-center justify-between gap-2 mb-2.5">
                 <span id="sub-context-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-semibold truncate" style="background: var(--nxt-accent-soft); color: var(--nxt-accent-text);">KTU · B.Tech · S4</span>
                 <span id="sub-count" class="text-[11.5px] font-semibold tabular-nums shrink-0" style="color: var(--nxt-muted);">4 selected</span>
@@ -388,12 +402,14 @@
                 <label class="block text-[10.5px] font-semibold uppercase tracking-[0.07em] mb-2" style="color: var(--nxt-faint);">Hardest subject right now?</label>
                 <div id="hard-sub-list" class="flex flex-wrap gap-1.5"></div>
               </div>
+              </div>
             </section>
 
             <!-- ===========================================================
                  SLIDE 3: WHAT'S YOUR GOAL? — Clean Aligned Layout + Urgency/Calm Motion
                  =========================================================== -->
-            <section class="slide nxt-pad">
+            <section class="slide">
+              <div class="ob-inner">
               <h1 class="nxt-h font-bold m-0">What’s your goal?</h1>
               <p class="text-[13px] mt-1 mb-4" style="color: var(--nxt-muted);">Choose your mode to pace your study plan.</p>
 
@@ -458,12 +474,14 @@
                   <div id="pace-chips" class="nxt-divide border-t border-b" style="border-color: var(--nxt-border);"></div>
                 </div>
               </div>
+              </div>
             </section>
 
             <!-- ===========================================================
                  SLIDE 4: TUNE YOUR STUDY VIBE — Aligned + Vertical Language List
                  =========================================================== -->
-            <section class="slide nxt-pad">
+            <section class="slide">
+              <div class="ob-inner">
               <h1 class="nxt-h font-bold m-0">Tune your study vibe</h1>
               <p class="text-[13px] mt-1 mb-4" style="color: var(--nxt-muted);">Set your daily rhythm, level, and language.</p>
 
@@ -509,13 +527,14 @@
                 </div>
                 <div id="lang-list" class="nxt-divide border-t border-b" style="border-color: var(--nxt-border);"></div>
               </div>
+              </div>
             </section>
 
             <!-- ===========================================================
                  SLIDE 5: ALL SET — Minimal Tick Only (Auto-Redirect to Dashboard!)
                  NO summary details · NO Open Dashboard button · NO Edit link
                  =========================================================== -->
-            <section id="slide-done" class="slide slide-done nxt-pad flex flex-col items-center justify-center text-center">
+            <section id="slide-done" class="slide slide-done flex flex-col items-center justify-center text-center">
               <div class="relative w-[124px] h-[124px] flex items-center justify-center mb-6">
                 <span class="spark absolute w-2 h-2 rounded-full" style="background:#B5FC30; --tx:-58px; --ty:-38px;"></span>
                 <span class="spark absolute w-1.5 h-1.5 rounded-full" style="background:var(--nxt-ink); --tx:60px; --ty:-34px;"></span>
@@ -530,24 +549,27 @@
               </div>
               <h1 class="nxt-h font-bold m-0" style="font-size: 28px;">All set.</h1>
               <p class="text-[13.5px] mt-2 mb-6" style="color: var(--nxt-muted);">Opening your dashboard...</p>
-              <div class="w-40 h-1 rounded-full overflow-hidden" style="background: var(--nxt-tint);">
+              <div class="w-40 h-1 rounded-full overflow-hidden mb-6" style="background: var(--nxt-tint);">
                 <div class="redirect-fill"></div>
               </div>
+              <a href="dashboard.html" class="text-[12.5px] font-semibold no-underline" style="color: var(--nxt-muted);">Open Dashboard →</a>
             </section>
 
           </div>
         </div>
 
         <!-- Bottom Prev / Next Bar -->
-        <footer id="nav-footer" class="nxt-pad py-3.5 border-t flex items-center gap-2.5 shrink-0" style="background: var(--nxt-glass); backdrop-filter: blur(16px); border-color: var(--nxt-border);">
-          <button type="button" id="prev-btn" class="nxt-btn h-11 px-4 rounded-full text-[13.5px] font-semibold border flex items-center gap-1 opacity-35" style="background: transparent; color: var(--nxt-ink); border-color: var(--nxt-border-strong);" disabled>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
-            Back
-          </button>
-          <button type="button" id="next-btn" class="nxt-btn flex-1 h-11 px-5 rounded-full text-[14px] font-semibold border-0 flex items-center justify-center gap-1.5" style="background: var(--nxt-ink); color: var(--nxt-bg);">
-            <span id="next-label">Next</span>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-          </button>
+        <footer id="nav-footer" class="ob-bar py-3.5 border-t shrink-0" style="background: var(--nxt-glass); backdrop-filter: blur(16px); border-color: var(--nxt-border);">
+          <div class="ob-bar-inner flex items-center justify-between gap-3">
+            <button type="button" id="prev-btn" class="nxt-btn h-11 px-5 rounded-full text-[13.5px] font-semibold border flex items-center gap-1.5 opacity-35 shrink-0" style="background: transparent; color: var(--nxt-ink); border-color: var(--nxt-border-strong);" disabled>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+              Back
+            </button>
+            <button type="button" id="next-btn" class="nxt-btn h-11 px-7 rounded-full text-[14px] font-semibold border-0 flex items-center justify-center gap-1.5" style="background: var(--nxt-ink); color: var(--nxt-bg); min-width: 140px;">
+              <span id="next-label">Next</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </div>
         </footer>
       </div>
     </div>
@@ -1276,7 +1298,11 @@
           stepLbl.textContent = 'Done'; footer.classList.add('hidden');
           slideDone.classList.remove('active');
           setTimeout(() => slideDone.classList.add('active'), 160);
+          try { localStorage.setItem('nxtlearn_auth', 'in'); } catch (_) {}
+          clearTimeout(window.__obRedirectTimer);
+          window.__obRedirectTimer = setTimeout(() => { location.href = 'dashboard.html'; }, 2800);
         } else {
+          clearTimeout(window.__obRedirectTimer);
           footer.classList.remove('hidden'); stepLbl.textContent = `Step ${state.step + 1} of 4`;
           prevBtn.disabled = state.step === 0; prevBtn.style.opacity = state.step === 0 ? '0.35' : '1';
           nextLbl.textContent = state.step === 3 ? 'Finish Setup' : 'Next';
