@@ -8,7 +8,7 @@ Each screen is exported as its own separate standalone `.html` file so you can o
 | 01 | `index.html` | Home / Landing Page (Light & Dark, 9 animated features, `Guest / Logged In` visibility rule) |
 | 02 | `about.html` | About NxtLearn AI (3-step how-it-works story) |
 | 03 | `features.html` | Platform Features (all 9 MVP features) |
-| 04 | `contact.html` | Contact (`nextlearn.a@gmail.com` + copy button + form) |
+| 04 | `contact.html` | Contact (`nxtlearn.ai@gmail.com` + copy button + form) |
 | 05 | `signup.html` | Sign Up (logo, segmented switch, Google option, strength meter, Terms) |
 | 06 | `login.html` | Login (logo, `Forgot password?`, Google option) |
 | 07 | `forgot-password.html` | 3-step Forgot Password recovery flow (Email → 4-Digit Code → New Password) |
