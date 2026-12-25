@@ -369,6 +369,11 @@
       else lineEl.textContent = studied === 0 ? 'Ready when you are.' : 'Great start. Keep your rhythm.';
     }
 
+    const btn = document.getElementById('goal-play-btn');
+    if (btn) {
+      btn.textContent = studied >= goal ? 'Keep going' : 'Start Focus';
+    }
+
     const burst = document.getElementById('gauge-burst');
     if (studied >= goal && burst && !burstPlayed && !REDUCED_MOTION) {
       burstPlayed = true;
@@ -445,7 +450,7 @@
       strip.classList.add('is-in');
       const todayBtn = strip.querySelector('.db-cal-day.is-today');
       if (todayBtn) {
-        const scrollLeft = todayBtn.offsetLeft - strip.clientWidth / 2 + todayBtn.clientWidth / 2;
+        const scrollLeft = todayBtn.offsetLeft - 72;
         strip.scrollTo({ left: Math.max(0, scrollLeft), behavior: REDUCED_MOTION ? 'auto' : 'smooth' });
       }
     });
@@ -729,6 +734,13 @@
       lbl.setAttribute('class', 'db-graph-day');
       lbl.textContent = p.day;
       svg.appendChild(lbl);
+
+      const valLbl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      valLbl.setAttribute('x', p.x.toFixed(1));
+      valLbl.setAttribute('y', String(Math.max(12, p.y - 10)));
+      valLbl.setAttribute('class', 'db-graph-day');
+      valLbl.textContent = fmtH(p.hours);
+      svg.appendChild(valLbl);
     });
 
     document.addEventListener('click', () => tip?.classList.remove('is-show'));
@@ -1024,18 +1036,26 @@
     document.getElementById('mark-read-btn')?.addEventListener('click', () => { document.getElementById('bell-dot')?.classList.add('is-hidden'); closePopovers(); showToast('All read'); });
 
     const themeBtn = document.getElementById('settings-theme-btn');
+    const topThemeBtn = document.getElementById('theme-toggle-btn');
+    const moonIco = document.getElementById('tb-icon-moon');
+    const sunIco = document.getElementById('tb-icon-sun');
     const syncThemeLbl = () => {
-      if (!themeBtn) return;
       const cur = document.documentElement.getAttribute('data-theme') || 'dark';
-      themeBtn.textContent = cur === 'dark' ? 'Switch to Light' : 'Switch to Dark';
+      if (themeBtn) themeBtn.textContent = cur === 'dark' ? 'Switch to Light' : 'Switch to Dark';
+      if (moonIco && sunIco) {
+        moonIco.classList.toggle('is-hidden', cur === 'dark');
+        sunIco.classList.toggle('is-hidden', cur !== 'dark');
+      }
     };
-    themeBtn?.addEventListener('click', () => {
+    const flipTheme = () => {
       const next = (document.documentElement.getAttribute('data-theme') || 'dark') === 'dark' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', next);
       document.body.setAttribute('data-theme', next);
       try { localStorage.setItem('nxtlearn_theme', next); } catch (_) {}
       syncThemeLbl();
-    });
+    };
+    themeBtn?.addEventListener('click', flipTheme);
+    topThemeBtn?.addEventListener('click', flipTheme);
     syncThemeLbl();
 
     const doLogout = () => {
@@ -1208,5 +1228,13 @@
     renderSubjects();
     renderDailyBoost();
     setupEvents();
+
+    // Sync top-bar moon/sun icon to initial theme
+    const mI = document.getElementById('tb-icon-moon');
+    const sI = document.getElementById('tb-icon-sun');
+    if (mI && sI) {
+      mI.classList.toggle('is-hidden', initialTheme === 'dark');
+      sI.classList.toggle('is-hidden', initialTheme !== 'dark');
+    }
   });
 })();

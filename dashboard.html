@@ -21,7 +21,7 @@
     })();
   </script>
   <link rel="stylesheet" href="assets/nxtlearn.css?v=20261225" />
-  <link rel="stylesheet" href="assets/dashboard.css?v=20261225f" />
+  <link rel="stylesheet" href="assets/dashboard.css?v=20261225g" />
   <link rel="stylesheet" href="assets/intro.css?v=20261225e" />
 </head>
 
@@ -149,6 +149,16 @@
         </a>
 
         <div class="db-topbar-actions">
+          <button type="button" id="theme-toggle-btn" class="icon-btn" aria-label="Switch light and dark theme">
+            <svg id="tb-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <svg id="tb-icon-sun" class="is-hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+          </button>
+
           <button type="button" id="notif-btn" class="icon-btn" aria-label="Notifications" aria-controls="notif-popover">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
@@ -169,9 +179,9 @@
       <!-- Main Home Content -->
       <main class="db-main">
 
-        <!-- 2. HERO: Greeting (left) + Frosted-Glass Dotted Gauge Goal Card (right) -->
+        <!-- 2. HERO: Grounded Greeting Card (left) + Frosted-Glass Goal Card (right) -->
         <section class="db-hero" aria-label="Daily overview">
-          <div class="db-greeting">
+          <div class="db-greeting db-glass-card db-greeting-card db-tilt">
             <h1 id="greet-heading" class="db-greet-heading">Good afternoon, Arjun</h1>
             <div class="db-greet-meta db-card-enter db-e1">
               <span id="greet-date" class="db-date">Friday, 25 December</span>
@@ -183,7 +193,7 @@
             <p id="greet-motivation" class="db-motivation db-card-enter db-e2">One focused session beats hours of distraction.</p>
           </div>
 
-          <!-- Frosted-Glass Goal Card with Dotted Semicircle Gauge -->
+          <!-- Frosted-Glass Goal Card with Crisp Numerals & Start Focus Button -->
           <div class="db-glass-card db-goal-card db-tilt db-card-enter db-e3">
             <div class="db-goal-top">
               <span class="db-card-label">Today's goal</span>
@@ -217,11 +227,7 @@
                 <span id="goal-studied" class="db-stat-val">1.3 h</span>
               </div>
 
-              <button type="button" id="goal-play-btn" class="db-play-btn" aria-label="Start focus">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M8 5.5v13l10.5-6.5L8 5.5z" />
-                </svg>
-              </button>
+              <button type="button" id="goal-play-btn" class="btn-primary db-start-focus-btn" aria-label="Start focus">Start Focus</button>
 
               <div class="db-goal-stat db-stat-right">
                 <span class="db-stat-lbl">Left</span>
@@ -231,7 +237,7 @@
           </div>
         </section>
 
-        <!-- 3. Four Upgraded Round Quick-Action Buttons -->
+        <!-- 3. Three Streamlined Quick-Action Buttons (Ask AI, Study Plan, Questions) -->
         <section class="db-quick-section db-card-enter db-e4" aria-label="Quick actions">
           <div class="db-quick-row">
             <a href="doubt.html" class="db-quick-btn" data-qa="1">
@@ -243,17 +249,7 @@
               <span class="db-quick-lbl">Ask AI</span>
             </a>
 
-            <a href="#" class="db-quick-btn" data-qa="2" data-toast="Practice tests coming soon">
-              <span class="db-quick-circle">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="4" y="4" width="16" height="16" rx="4" />
-                  <path d="M8.5 12.5l2.3 2.3 4.7-5" />
-                </svg>
-              </span>
-              <span class="db-quick-lbl">Practice</span>
-            </a>
-
-            <a href="planner.html" class="db-quick-btn" data-qa="3">
+            <a href="planner.html" class="db-quick-btn" data-qa="2">
               <span class="db-quick-circle">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <rect x="3" y="4" width="18" height="18" rx="3" />
@@ -263,7 +259,7 @@
               <span class="db-quick-lbl">Study Plan</span>
             </a>
 
-            <a href="#" class="db-quick-btn" data-qa="4" data-toast="Question Generator coming soon">
+            <a href="#" class="db-quick-btn" data-qa="3" data-toast="Question Generator coming soon">
               <span class="db-quick-circle">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <circle cx="12" cy="12" r="9" />
@@ -386,65 +382,42 @@
             </div>
 
             <div class="db-boost-art" aria-hidden="true">
-              <!-- Original soft anime-inspired night desk illustration (inline SVG + CSS) -->
+              <!-- Fresh original minimalist sunrise-over-rising-steps illustration -->
               <svg class="db-boost-svg" viewBox="0 0 420 262" fill="none">
                 <defs>
-                  <linearGradient id="skyNight" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#07110b" />
-                    <stop offset="65%" stop-color="#0c1c11" />
-                    <stop offset="100%" stop-color="#09120c" />
+                  <linearGradient id="boostSky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#0a160c" />
+                    <stop offset="58%" stop-color="#132917" />
+                    <stop offset="100%" stop-color="#08120a" />
                   </linearGradient>
-                  <radialGradient id="lampGlow" cx="50%" cy="18%" r="72%">
-                    <stop offset="0%" stop-color="#b5fc30" stop-opacity="0.46" />
-                    <stop offset="50%" stop-color="#b5fc30" stop-opacity="0.14" />
+                  <radialGradient id="boostSun" cx="50%" cy="62%" r="48%">
+                    <stop offset="0%" stop-color="#dfff88" stop-opacity="0.72" />
+                    <stop offset="38%" stop-color="#b5fc30" stop-opacity="0.28" />
                     <stop offset="100%" stop-color="#b5fc30" stop-opacity="0" />
                   </radialGradient>
                 </defs>
-                <rect width="420" height="262" fill="url(#skyNight)" />
+                <rect width="420" height="262" fill="url(#boostSky)" />
+                <circle cx="210" cy="162" r="118" fill="url(#boostSun)" />
 
-                <!-- Twinkling stars -->
-                <circle class="db-star st1" cx="54" cy="42" r="1.6" fill="#e8ffd0" />
-                <circle class="db-star st2" cx="118" cy="28" r="1.2" fill="#e8ffd0" />
-                <circle class="db-star st3" cx="182" cy="56" r="1.4" fill="#e8ffd0" />
-                <circle class="db-star st4" cx="242" cy="34" r="1.1" fill="#e8ffd0" />
-                <circle class="db-star st5" cx="378" cy="46" r="1.5" fill="#e8ffd0" />
-                <circle class="db-star st2" cx="312" cy="76" r="1.2" fill="#b5fc30" />
+                <!-- Soft orbiting horizon rings -->
+                <circle class="db-star st1" cx="210" cy="162" r="72" stroke="rgba(181,252,48,0.22)" stroke-width="1" />
+                <circle class="db-star st3" cx="210" cy="162" r="102" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
 
-                <!-- Crescent moon -->
-                <g class="db-moon">
-                  <circle cx="328" cy="54" r="22" fill="#dfffa2" opacity="0.9" />
-                  <circle cx="337" cy="48" r="20" fill="#09150d" />
-                </g>
+                <!-- Rising geometric lime sun disc -->
+                <circle class="db-moon" cx="210" cy="154" r="34" fill="#d9ff80" opacity="0.92" />
 
-                <!-- Distant window horizon hills -->
-                <path d="M0 176 Q110 144 210 168 T420 156 V262 H0 Z" fill="#07100a" />
+                <!-- Drifting ambient particles -->
+                <circle class="db-particle p1" cx="118" cy="116" r="2.2" fill="#b5fc30" />
+                <circle class="db-particle p2" cx="294" cy="96" r="1.8" fill="#e8ffd0" />
+                <circle class="db-particle p3" cx="338" cy="138" r="2.4" fill="#b5fc30" />
+                <circle class="db-particle p4" cx="84" cy="148" r="1.6" fill="#d9ff80" />
 
-                <!-- Warm desk lamp glow cone -->
-                <ellipse cx="268" cy="186" rx="112" ry="62" fill="url(#lampGlow)" />
-                <polygon points="274,116 196,216 340,216" fill="url(#lampGlow)" opacity="0.72" />
+                <!-- Layered NxtLearn rising steps silhouette -->
+                <path d="M0 218 H96 V186 H172 V154 H248 V122 H324 V90 H420 V262 H0 Z" fill="#09130b" />
+                <path d="M96 186 H172 V154 H248 V122 H324 V90 H420" stroke="#b5fc30" stroke-opacity="0.45" stroke-width="2" />
 
-                <!-- Drifting lime dust particles -->
-                <circle class="db-particle p1" cx="222" cy="184" r="2" fill="#b5fc30" />
-                <circle class="db-particle p2" cx="268" cy="166" r="1.6" fill="#dfffa2" />
-                <circle class="db-particle p3" cx="304" cy="176" r="2.2" fill="#b5fc30" />
-                <circle class="db-particle p4" cx="244" cy="148" r="1.4" fill="#b5fc30" />
-
-                <!-- Minimal desk lamp -->
-                <path d="M312 208 V138 L286 116" stroke="#c8d0c8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
-                <path d="M262 118 L288 106 L296 120 Z" fill="#1b2a1d" stroke="#b5fc30" stroke-width="1.4" stroke-linejoin="round" />
-                <rect x="296" y="206" width="32" height="5" rx="2.5" fill="#c8d0c8" opacity="0.82" />
-
-                <!-- Soft student silhouette at desk (back/side profile) -->
-                <path d="M126 212 C126 176 142 156 164 152 L176 154 C194 162 202 184 202 212 Z" fill="#121e15" stroke="rgba(255,255,255,0.18)" stroke-width="1.5" />
-                <circle cx="164" cy="132" r="18" fill="#162319" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" />
-                <path d="M149 124 C150 108 176 108 182 124 C174 118 160 118 149 124 Z" fill="#0d1710" />
-
-                <!-- Open notebook & warm edge highlight -->
-                <path d="M210 206 L262 206 L274 214 L198 214 Z" fill="#1e2d21" stroke="rgba(181,252,48,0.42)" stroke-width="1.2" />
-
-                <!-- Desk surface -->
-                <rect x="0" y="212" width="420" height="50" fill="#060c08" />
-                <line x1="0" y1="212" x2="420" y2="212" stroke="rgba(181,252,48,0.2)" stroke-width="1.5" />
+                <!-- Subtle foreground ridge -->
+                <path d="M0 232 Q115 204 228 228 T420 210 V262 H0 Z" fill="#050a06" />
               </svg>
             </div>
           </div>
@@ -655,7 +628,7 @@
   <div id="db-toast" class="db-toast" role="status" aria-live="polite"></div>
 
   <script src="assets/intro.js?v=20261225e" defer></script>
-  <script src="assets/dashboard.js?v=20261225f" defer></script>
+  <script src="assets/dashboard.js?v=20261225g" defer></script>
 </body>
 
 </html>
