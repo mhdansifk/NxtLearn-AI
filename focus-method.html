@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Focus Methods — NxtLearn AI</title>
+  <link rel="stylesheet" href="assets/nxtlearn.css" />
+  <style>
+    .focus-content {
+      max-width: 1080px;
+      padding-top: clamp(28px, 4.5vw, 48px);
+      padding-bottom: 56px;
+    }
+
+    .focus-intro {
+      max-width: 600px;
+      margin-bottom: clamp(24px, 3.5vw, 34px);
+    }
+    .focus-intro h1.title {
+      font-size: clamp(26px, 3.4vw, 36px);
+    }
+    .focus-intro p.lead {
+      font-size: 14.5px;
+    }
+
+    .methods-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      align-items: stretch;
+    }
+    @media (max-width: 768px) {
+      .methods-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .method-card {
+      background: var(--nxt-surface);
+      border: 1px solid var(--nxt-border);
+      border-radius: 26px;
+      padding: clamp(18px, 2.5vw, 24px);
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.25s ease, background 0.3s ease;
+    }
+    .method-card:hover {
+      border-color: var(--nxt-border-strong);
+    }
+    .method-card.is-placeholder {
+      background: var(--nxt-bg-alt);
+    }
+
+    /* Blank reference image slot — ready for image later */
+    .method-media {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 18px;
+      background: var(--nxt-bg-alt);
+      border: 1px dashed var(--nxt-border-strong);
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .method-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .method-badge {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--nxt-accent-soft);
+      color: var(--nxt-accent-text);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 12px;
+    }
+    .method-badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--nxt-accent);
+      flex-shrink: 0;
+    }
+    .method-badge.is-muted {
+      background: var(--nxt-tint);
+      color: var(--nxt-muted);
+    }
+
+    .method-title {
+      font-size: clamp(21px, 2.2vw, 25px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--nxt-ink);
+    }
+    .method-desc {
+      margin-top: 10px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--nxt-muted);
+    }
+
+    .method-points {
+      margin-top: 18px;
+      border-top: 1px solid var(--nxt-border);
+      border-bottom: 1px solid var(--nxt-border);
+    }
+    .method-points .list-row {
+      padding: 12px 0;
+    }
+
+    /* 2-hour cycle preview strip using only existing theme tokens */
+    .cycle-box {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: var(--nxt-surface-strong);
+      border: 1px solid var(--nxt-border);
+    }
+    .cycle-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .cycle-head .lbl {
+      margin-bottom: 0;
+    }
+    .cycle-meta {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--nxt-accent-text);
+    }
+    .cycle-bar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 8px;
+    }
+    .cycle-seg-focus {
+      flex: 6;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--nxt-accent);
+    }
+    .cycle-seg-break {
+      flex: 1;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--nxt-tint);
+    }
+    .cycle-labels {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--nxt-faint);
+      font-weight: 600;
+    }
+
+    .method-footer {
+      margin-top: auto;
+      padding-top: 22px;
+    }
+
+    .btn-start {
+      width: 100%;
+      height: 52px;
+      padding: 0 22px;
+      border-radius: 999px;
+      border: none;
+      background: var(--nxt-accent);
+      color: var(--nxt-accent-ink);
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.16s ease, opacity 0.2s ease;
+    }
+    .btn-start:active {
+      transform: scale(0.98);
+    }
+
+    .placeholder-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 8px 0;
+    }
+  </style>
+</head>
+<body data-auth="in">
+  <div class="page-wrap">
+    <main class="phone-shell">
+      <header class="hdr">
+        <a href="index.html" class="brand">
+          <svg width="22" height="18" viewBox="0 0 64 52" fill="none" aria-hidden="true">
+            <circle cx="14.5" cy="16.5" r="7.2" fill="#B5FC30"/>
+            <path d="M5 42.5V36C5 32.134 8.134 29 12 29H17.5C20.538 29 23 26.538 23 23.5V22C23 18.134 26.134 15 30 15H35.5C38.538 15 41 12.538 41 9.5V8.5C41 4.91 43.91 2 47.5 2H52.5C56.09 2 59 4.91 59 8.5V42.5C59 46.642 55.642 50 51.5 50H12.5C8.358 50 5 46.642 5 42.5Z" fill="currentColor"/>
+          </svg>
+          <span class="wm"><b>Nxt</b>Learn <span class="wm-ai">AI</span></span>
+        </a>
+        <div class="hdr-right">
+          <button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle theme">
+            <svg id="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg id="icon-sun" class="hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </button>
+          <a href="index.html" class="hdr-back">← Back</a>
+        </div>
+      </header>
+
+      <div class="content focus-content">
+        <div class="focus-intro">
+          <span class="eyebrow">Focus Mode</span>
+          <h1 class="title">Choose your focus method</h1>
+          <p class="lead">Select a study rhythm to stay focused and beat fatigue during your session.</p>
+        </div>
+
+        <section class="methods-grid" aria-label="Focus methods">
+          <!-- Column 1: Infinity Method -->
+          <article class="method-card" id="infinity-method">
+            <!-- Reference image placeholder (left blank for now — add <img> here later) -->
+            <div class="method-media" id="infinity-image-slot" aria-label="Infinity Method reference image"></div>
+
+            <span class="method-badge">
+              <span class="method-badge-dot"></span>
+              Extended Focus
+            </span>
+            <h2 class="method-title">Infinity Method</h2>
+            <p class="method-desc">
+              Built for continuous, long-duration focus sessions. The minimum session time is <strong>2 hours</strong>, and students can increase the total duration based on their preference.
+            </p>
+
+            <div class="method-points">
+              <div class="list-row">
+                <span class="dot-lime"></span>
+                <div>
+                  <div class="item-t">Minimum 2 hours — adjustable anytime</div>
+                  <div class="item-d">Starts with a 2-hour minimum focus target. Students can increase the time according to how long they want to study.</div>
+                </div>
+              </div>
+              <div class="list-row">
+                <span class="dot-ink"></span>
+                <div>
+                  <div class="item-t">5-minute break every 30 minutes</div>
+                  <div class="item-d">If set to 2 hours, you focus for 30 minutes, take a 5-minute break, then repeat the next 30 minutes + 5-minute break until the full 2 hours are complete.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="cycle-box" aria-label="Example 2-hour Infinity Method schedule">
+              <div class="cycle-head">
+                <span class="lbl">2-Hour Session Flow</span>
+                <span class="cycle-meta">30m focus · 5m break</span>
+              </div>
+              <div class="cycle-bar" aria-hidden="true">
+                <span class="cycle-seg-focus"></span>
+                <span class="cycle-seg-break"></span>
+                <span class="cycle-seg-focus"></span>
+                <span class="cycle-seg-break"></span>
+                <span class="cycle-seg-focus"></span>
+                <span class="cycle-seg-break"></span>
+                <span class="cycle-seg-focus"></span>
+              </div>
+              <div class="cycle-labels">
+                <span>30m</span>
+                <span>5m</span>
+                <span>30m</span>
+                <span>5m</span>
+                <span>30m</span>
+                <span>5m</span>
+                <span>30m</span>
+              </div>
+            </div>
+
+            <div class="method-footer">
+              <button type="button" id="start-infinity-btn" class="btn-start">
+                <span>Start</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </button>
+              <div id="infinity-status" class="note-ok hidden" role="status">
+                Infinity Method selected. Ready to connect your timer screen.
+              </div>
+            </div>
+          </article>
+
+          <!-- Column 2: Pomodoro Method (to be configured next) -->
+          <article class="method-card is-placeholder" id="pomodoro-method">
+            <!-- Reference image placeholder -->
+            <div class="method-media" id="pomodoro-image-slot" aria-label="Pomodoro Method reference image"></div>
+
+            <div class="placeholder-body">
+              <span class="method-badge is-muted">Coming Next</span>
+              <h2 class="method-title">Pomodoro Method</h2>
+              <p class="method-desc">This column is reserved for the Pomodoro Method and will be configured next.</p>
+            </div>
+          </article>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="assets/nxtlearn.js"></script>
+  <script>
+    document.getElementById('start-infinity-btn').addEventListener('click', () => {
+      try { localStorage.setItem('nxtlearn_focus_method', 'infinity'); } catch (_) {}
+      const status = document.getElementById('infinity-status');
+      if (status) status.classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>
