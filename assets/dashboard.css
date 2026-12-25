@@ -2257,7 +2257,7 @@ body.is-tab-hidden .db-dock-ai::before {
 }
 
 .db-dock-ai:active { transform: scale(0.94); }
-.db-dock-ai[aria-expanded="true"] { transform: rotate(45deg); }
+.db-dock-ai[aria-expanded="true"] { transform: scale(1.07); box-shadow: 0 0 0 3px rgba(181, 252, 48, 0.34), 0 12px 28px -8px rgba(181, 252, 48, 0.55); }
 
 .db-radial-menu { position: absolute; left: 50%; top: 0; width: 0; height: 0; pointer-events: none; z-index: 3; }
 .db-radial-item {

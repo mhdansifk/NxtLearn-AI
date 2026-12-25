@@ -81,6 +81,25 @@
     if (e.key === 'Escape') finish(true);
   }
 
+  function pickMotivationalWords() {
+    try {
+      const raw = localStorage.getItem('nxtlearn_onboarding');
+      if (raw) {
+        const ob = JSON.parse(raw);
+        if (ob && ob.emode === 'exam' && Number(ob.examDays) > 0 && Number(ob.examDays) <= 14) {
+          return ['Stay', 'calm.', 'Make', 'every', 'step', 'count.'];
+        }
+      }
+    } catch (_) {}
+    const pool = [
+      ['One', 'focused', 'step', 'at', 'a', 'time.'],
+      ['Small', 'steps', 'build', 'big', 'results.'],
+      ['Quiet', 'focus', 'beats', 'loud', 'pressure.'],
+      ['Your', 'future', 'starts', 'with', 'today.']
+    ];
+    return pool[new Date().getDate() % pool.length];
+  }
+
   try {
     root.classList.add('intro-lock');
 
@@ -88,13 +107,13 @@
     if (hiEl) hiEl.textContent = `Hi, ${readUserName()}`;
 
     const headlineEl = document.getElementById('nxt-intro-headline');
-    const words = ['How', 'can', 'I', 'help', 'you', 'today?'];
+    const words = pickMotivationalWords();
     if (headlineEl) {
       headlineEl.innerHTML = '';
       words.forEach((word, idx) => {
         const span = document.createElement('span');
         span.className = 'nxt-intro-word';
-        span.style.setProperty('--iw-delay', `${500 + idx * 90}ms`);
+        span.style.setProperty('--iw-delay', `${720 + idx * 135}ms`);
         span.textContent = word;
         headlineEl.appendChild(span);
       });
@@ -111,8 +130,8 @@
     overlay.addEventListener('click', onSkip);
     document.addEventListener('keydown', onKey);
 
-    // Total sequence ~3s: 0.5s delay + ~0.54s stagger + 0.6s last word + ~1s hold
-    exitTimer = setTimeout(() => finish(false), 2650);
+    // Calm ~4.2s hold so user can read & absorb the motivational line smoothly
+    exitTimer = setTimeout(() => finish(false), 3950);
   } catch (_) {
     unlockScroll();
     overlay.remove();

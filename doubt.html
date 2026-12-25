@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Doubt AI — NxtLearn AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('nxtlearn_theme');
+        if (t !== 'light' && t !== 'dark') t = 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!reduced && !localStorage.getItem('nxt_doubt_intro_seen')) {
+          document.documentElement.classList.add('doubt-intro-pending');
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/doubt.css?v=20261225" />
+</head>
+<body class="dt-body">
+  <!-- Minimal Single-Color Live Ambient Background (NxtLearn Dark Green / #B5FC30) -->
+  <div class="dt-bg-canvas" aria-hidden="true">
+    <div class="dt-mist dt-mist-1"></div>
+    <div class="dt-mist dt-mist-2"></div>
+    <div class="dt-mist-horizon"></div>
+    <div class="dt-dot-grid"></div>
+  </div>
+
+  <!-- First-Time-Only Cinematic Intro Overlay ("How can I help you?") -->
+  <div id="doubt-intro" class="dt-intro" role="button" tabindex="0" aria-label="Tap to skip intro">
+    <div class="dt-intro-glow" aria-hidden="true"></div>
+    <div class="dt-intro-content">
+      <div class="dt-intro-mark" aria-hidden="true">
+        <svg width="42" height="34" viewBox="0 0 64 52" fill="none">
+          <circle cx="14.5" cy="16.5" r="7.2" fill="#B5FC30" />
+          <path d="M5 42.5V36C5 32.134 8.134 29 12 29H17.5C20.538 29 23 26.538 23 23.5V22C23 18.134 26.134 15 30 15H35.5C38.538 15 41 12.538 41 9.5V8.5C41 4.91 43.91 2 47.5 2H52.5C56.09 2 59 4.91 59 8.5V42.5C59 46.642 55.642 50 51.5 50H12.5C8.358 50 5 46.642 5 42.5Z" fill="currentColor" />
+        </svg>
+      </div>
+      <p id="dt-intro-hi" class="dt-intro-hi">Hi, there</p>
+      <h1 id="dt-intro-headline" class="dt-intro-headline">How can I help you?</h1>
+      <p class="dt-intro-hint">Tap anywhere to continue</p>
+    </div>
+  </div>
+
+  <div class="dt-app">
+    <!-- Mobile Sidebar Backdrop (inside .dt-app so drawer renders crisply above blur!) -->
+    <div id="sidebar-scrim" class="dt-scrim" aria-hidden="true"></div>
+
+    <!-- Left Sidebar: Recent Chats (Collapsible on Desktop, Slide-over Drawer on Mobile) -->
+    <aside id="dt-sidebar" class="dt-sidebar" aria-label="Chat history">
+      <div class="dt-sb-head">
+        <a href="dashboard.html" class="dt-brand" title="Back to Home">
+          <svg width="24" height="20" viewBox="0 0 64 52" fill="none" aria-hidden="true">
+            <circle cx="14.5" cy="16.5" r="7.2" fill="#B5FC30" />
+            <path d="M5 42.5V36C5 32.134 8.134 29 12 29H17.5C20.538 29 23 26.538 23 23.5V22C23 18.134 26.134 15 30 15H35.5C38.538 15 41 12.538 41 9.5V8.5C41 4.91 43.91 2 47.5 2H52.5C56.09 2 59 4.91 59 8.5V42.5C59 46.642 55.642 50 51.5 50H12.5C8.358 50 5 46.642 5 42.5Z" fill="currentColor" />
+          </svg>
+          <span class="dt-wm"><b>Nxt</b>Learn <span class="dt-wm-ai">AI</span></span>
+        </a>
+        <button type="button" id="sb-close-btn" class="dt-icon-btn dt-icon-sm" aria-label="Close sidebar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <button type="button" id="new-chat-btn" class="dt-new-chat-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        <span>New Chat</span>
+      </button>
+
+      <div class="dt-sb-search-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input id="chat-search" type="search" placeholder="Search recent chats…" autocomplete="off" />
+      </div>
+
+      <div id="recent-chats-list" class="dt-recent-list" role="list"></div>
+
+      <div class="dt-sb-foot">
+        <a href="dashboard.html" class="dt-sb-foot-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+          <span>Back to Home</span>
+        </a>
+        <div class="dt-user-row">
+          <div id="sb-user-avatar" class="dt-avatar">N</div>
+          <div class="dt-user-meta">
+            <div id="sb-user-name" class="dt-user-name">Student</div>
+            <div id="sb-user-sub" class="dt-user-sub">Doubt AI · Ready</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Chat Workspace -->
+    <div class="dt-main">
+      <!-- Top Minimal Header: Menu + NxtLearn AI Brand + New Chat -->
+      <header class="dt-topbar">
+        <div class="dt-tb-left">
+          <button type="button" id="sb-open-btn" class="dt-icon-btn" aria-label="Open recent chats" aria-controls="dt-sidebar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+          </button>
+          <a href="dashboard.html" class="dt-brand dt-tb-brand" aria-label="NxtLearn AI Home">
+            <svg width="24" height="20" viewBox="0 0 64 52" fill="none" aria-hidden="true">
+              <circle cx="14.5" cy="16.5" r="7.2" fill="#B5FC30" />
+              <path d="M5 42.5V36C5 32.134 8.134 29 12 29H17.5C20.538 29 23 26.538 23 23.5V22C23 18.134 26.134 15 30 15H35.5C38.538 15 41 12.538 41 9.5V8.5C41 4.91 43.91 2 47.5 2H52.5C56.09 2 59 4.91 59 8.5V42.5C59 46.642 55.642 50 51.5 50H12.5C8.358 50 5 46.642 5 42.5Z" fill="currentColor" />
+            </svg>
+            <span class="dt-wm"><b>Nxt</b>Learn <span class="dt-wm-ai">AI</span></span>
+          </a>
+        </div>
+
+        <div class="dt-tb-right">
+          <button type="button" id="tb-new-chat" class="dt-icon-btn" aria-label="Start new chat" title="New chat">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Scrollable Conversation Viewport -->
+      <main id="chat-scroll" class="dt-scroll">
+        <div class="dt-stage">
+          <!-- Welcome / Empty State -->
+          <section id="welcome-state" class="dt-welcome">
+            <div class="dt-welcome-emblem" aria-hidden="true">
+              <svg width="34" height="28" viewBox="0 0 64 52" fill="none">
+                <circle cx="14.5" cy="16.5" r="7.2" fill="#B5FC30" />
+                <path d="M5 42.5V36C5 32.134 8.134 29 12 29H17.5C20.538 29 23 26.538 23 23.5V22C23 18.134 26.134 15 30 15H35.5C38.538 15 41 12.538 41 9.5V8.5C41 4.91 43.91 2 47.5 2H52.5C56.09 2 59 4.91 59 8.5V42.5C59 46.642 55.642 50 51.5 50H12.5C8.358 50 5 46.642 5 42.5Z" fill="currentColor" />
+              </svg>
+            </div>
+            <h1 id="welcome-heading" class="dt-welcome-h">Hello, <span class="dt-accent-grad">Student</span></h1>
+            <p class="dt-welcome-sub">Ask any syllabus doubt, attach a PDF or photo, or tap the mic to speak.</p>
+
+            <div id="prompt-grid" class="dt-prompt-grid">
+              <button type="button" class="dt-prompt-card" data-prompt-type="explain">
+                <span class="dt-pc-ico dt-pc-lime">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V17h5v-1.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/><path d="M9.5 21h5"/></svg>
+                </span>
+                <span class="dt-pc-text">
+                  <strong id="pc-explain-title">Explain a concept</strong>
+                  <span>Simple breakdown with examples</span>
+                </span>
+                <span class="dt-pc-arrow">›</span>
+              </button>
+
+              <button type="button" class="dt-prompt-card" data-prompt-type="attach">
+                <span class="dt-pc-ico dt-pc-blue">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15h6M9 11h2"/></svg>
+                </span>
+                <span class="dt-pc-text">
+                  <strong>Solve from PDF / photo</strong>
+                  <span>Upload notes or question paper</span>
+                </span>
+                <span class="dt-pc-arrow">›</span>
+              </button>
+
+              <button type="button" class="dt-prompt-card" data-prompt-type="quiz">
+                <span class="dt-pc-ico dt-pc-amber">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.3 2.3 4.7-5"/></svg>
+                </span>
+                <span class="dt-pc-text">
+                  <strong>Practice quiz (3 MCQs)</strong>
+                  <span>Test yourself before exams</span>
+                </span>
+                <span class="dt-pc-arrow">›</span>
+              </button>
+
+              <button type="button" class="dt-prompt-card" data-prompt-type="derive">
+                <span class="dt-pc-ico dt-pc-violet">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 17l6-6-6-6M12 19h8"/></svg>
+                </span>
+                <span class="dt-pc-text">
+                  <strong>Step-by-step derivation</strong>
+                  <span>Clean formulas &amp; exam tips</span>
+                </span>
+                <span class="dt-pc-arrow">›</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Message Thread -->
+          <section id="messages-list" class="dt-messages hidden" aria-live="polite"></section>
+        </div>
+      </main>
+
+      <!-- Floating Bottom Composer (Attach + PDF/Photos/Drive + Mic + Send) -->
+      <footer class="dt-composer-dock">
+        <div class="dt-composer-wrap">
+          <!-- Attach Popover Menu -->
+          <div id="attach-menu" class="dt-attach-menu" role="menu" aria-label="Attach files">
+            <button type="button" class="dt-attach-opt" data-attach="pdf" role="menuitem">
+              <span class="dt-ao-ico dt-pc-lime">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15h6"/></svg>
+              </span>
+              <span><strong>Upload PDF / Docs</strong><small>Notes, syllabus, question papers</small></span>
+            </button>
+            <button type="button" class="dt-attach-opt" data-attach="photo" role="menuitem">
+              <span class="dt-ao-ico dt-pc-blue">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+              </span>
+              <span><strong>Photos &amp; Images</strong><small>Handwritten doubts or screenshots</small></span>
+            </button>
+            <button type="button" class="dt-attach-opt" data-attach="camera" role="menuitem">
+              <span class="dt-ao-ico dt-pc-amber">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              </span>
+              <span><strong>Take Photo</strong><small>Snap a question directly</small></span>
+            </button>
+            <button type="button" class="dt-attach-opt" data-attach="drive" role="menuitem">
+              <span class="dt-ao-ico dt-pc-violet">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 19h6l10-17z"/><path d="M12 2l10 17h-6L9 7"/><path d="M2 19h20"/></svg>
+              </span>
+              <span><strong>Google Drive</strong><small>Pick saved study PDFs</small></span>
+            </button>
+          </div>
+
+          <!-- Hidden Real File Inputs -->
+          <input id="input-pdf" type="file" multiple accept=".pdf,.doc,.docx,.txt,.md,.ppt,.pptx" class="hidden" />
+          <input id="input-photo" type="file" multiple accept="image/*" class="hidden" />
+          <input id="input-camera" type="file" accept="image/*" capture="environment" class="hidden" />
+
+          <!-- Composer Card (Gemini-style reactive single-color glow) -->
+          <div id="composer-box" class="dt-composer">
+            <span class="dt-composer-sheen" aria-hidden="true"></span>
+            <!-- Attached Files Preview Strip -->
+            <div id="attach-strip" class="dt-attach-strip hidden"></div>
+
+            <!-- Minimal Voice Listening Indicator (No language dropdown!) -->
+            <div id="voice-banner" class="dt-voice-banner hidden">
+              <span class="dt-voice-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <span id="voice-status" class="dt-voice-txt">Listening…</span>
+              <button type="button" id="voice-stop-inline" class="dt-voice-stop">Done</button>
+            </div>
+
+            <div class="dt-composer-row">
+              <button type="button" id="attach-btn" class="dt-comp-icon" aria-label="Attach PDF, photo, or Drive file" aria-expanded="false" aria-controls="attach-menu">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+
+              <textarea id="chat-input" rows="1" placeholder="Ask any doubt…" aria-label="Type your doubt"></textarea>
+
+              <button type="button" id="mic-btn" class="dt-comp-icon dt-mic-btn" aria-label="Voice input" title="Voice input">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3M8 22h8"/></svg>
+              </button>
+
+              <button type="button" id="send-btn" class="dt-send-btn" disabled aria-label="Send message">
+                <svg class="i-send" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+                <svg class="i-stop hidden" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <p class="dt-disclaimer">NxtLearn Doubt AI can make mistakes — verify key exam formulas. <span class="dt-disc-sub">Local preview mode.</span></p>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Google Drive Quick Picker Modal -->
+  <div id="drive-modal" class="dt-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="drive-modal-title">
+    <div class="dt-modal">
+      <div class="dt-modal-head">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="dt-ao-ico dt-pc-violet">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 19h6l10-17z"/><path d="M12 2l10 17h-6L9 7"/><path d="M2 19h20"/></svg>
+          </span>
+          <h3 id="drive-modal-title">Google Drive</h3>
+        </div>
+        <button type="button" id="drive-close-btn" class="dt-icon-btn dt-icon-sm" aria-label="Close Google Drive picker">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p class="dt-modal-note">Select a sample study file to attach (connects to live Google Drive OAuth in backend phase):</p>
+      <div id="drive-files-list" class="dt-drive-list"></div>
+    </div>
+  </div>
+
+  <div id="dt-toast" class="dt-toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/doubt.js?v=20261225" defer></script>
+</body>
+</html>

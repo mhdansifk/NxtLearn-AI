@@ -1030,6 +1030,7 @@
     const settingsPop = document.getElementById('settings-popover');
     const closePopovers = () => { notifPop?.classList.remove('is-open'); settingsPop?.classList.remove('is-open'); };
     document.getElementById('notif-btn')?.addEventListener('click', (e) => { e.stopPropagation(); settingsPop?.classList.remove('is-open'); notifPop?.classList.toggle('is-open'); });
+    document.getElementById('settings-notif-btn')?.addEventListener('click', (e) => { e.stopPropagation(); settingsPop?.classList.remove('is-open'); notifPop?.classList.add('is-open'); });
     const toggleSettings = (e) => { e.stopPropagation(); notifPop?.classList.remove('is-open'); settingsPop?.classList.toggle('is-open'); };
     document.getElementById('settings-btn')?.addEventListener('click', toggleSettings);
     document.getElementById('sb-settings-btn')?.addEventListener('click', toggleSettings);
