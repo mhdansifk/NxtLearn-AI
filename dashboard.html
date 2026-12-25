@@ -3,8 +3,12 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Home — NxtLearn AI</title>
+  <!-- Google Font: Doto (dot-matrix numerals for Today's goal gauge) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Doto:wght@600;700;800&display=swap" rel="stylesheet" />
   <!-- Pre-paint intro gate: prevents flash on repeat visits & reduced-motion -->
   <script>
     (function () {
@@ -17,13 +21,23 @@
     })();
   </script>
   <link rel="stylesheet" href="assets/nxtlearn.css?v=20261225" />
-  <link rel="stylesheet" href="assets/dashboard.css?v=20261225e" />
+  <link rel="stylesheet" href="assets/dashboard.css?v=20261225f" />
   <link rel="stylesheet" href="assets/intro.css?v=20261225e" />
 </head>
 
 <body class="db-body" data-theme="dark" data-auth="in">
-  <!-- Full-Viewport Ambient Lime Glow Layer (behind all content) -->
-  <div id="db-global-glow" class="db-global-glow" aria-hidden="true"></div>
+  <!-- Aurora-Mesh Background + Subtle Grain + Fading Dot Grid (GPU-only) -->
+  <div id="aurora-bg" class="db-aurora-bg" aria-hidden="true">
+    <div class="db-blob db-blob-1" data-depth="0.012"></div>
+    <div class="db-blob db-blob-2" data-depth="0.018"></div>
+    <div class="db-blob db-blob-3" data-depth="0.008"></div>
+    <div class="db-blob db-blob-4" data-depth="0.015"></div>
+    <div class="db-dot-grid" data-depth="0.005"></div>
+    <div class="db-grain"></div>
+  </div>
+
+  <!-- One-shot expanding background glow ripple layer (pulseBackgroundGlow) -->
+  <div id="glow-ripple-layer" class="db-glow-ripple-layer" aria-hidden="true"></div>
 
   <!-- Cinematic 3-Second Session Entry Intro (hidden unless intro-pending) -->
   <div id="nxt-intro" class="nxt-intro" aria-hidden="true">
@@ -41,9 +55,7 @@
       <a href="index.html" class="db-brand">
         <svg width="24" height="20" viewBox="0 0 64 52" fill="none" aria-hidden="true">
           <circle cx="14.5" cy="16.5" r="7.2" fill="#B5FC30" />
-          <path
-            d="M5 42.5V36C5 32.134 8.134 29 12 29H17.5C20.538 29 23 26.538 23 23.5V22C23 18.134 26.134 15 30 15H35.5C38.538 15 41 12.538 41 9.5V8.5C41 4.91 43.91 2 47.5 2H52.5C56.09 2 59 4.91 59 8.5V42.5C59 46.642 55.642 50 51.5 50H12.5C8.358 50 5 46.642 5 42.5Z"
-            fill="currentColor" />
+          <path d="M5 42.5V36C5 32.134 8.134 29 12 29H17.5C20.538 29 23 26.538 23 23.5V22C23 18.134 26.134 15 30 15H35.5C38.538 15 41 12.538 41 9.5V8.5C41 4.91 43.91 2 47.5 2H52.5C56.09 2 59 4.91 59 8.5V42.5C59 46.642 55.642 50 51.5 50H12.5C8.358 50 5 46.642 5 42.5Z" fill="currentColor" />
         </svg>
         <span><strong>Nxt</strong>Learn <span class="db-brand-ai">AI</span></span>
       </a>
@@ -51,8 +63,7 @@
       <nav class="db-sb-nav" aria-label="Main menu">
         <a href="dashboard.html" class="db-sb-link is-active" aria-current="page">
           <span class="db-sb-ico">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-              aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />
             </svg>
           </span>
@@ -61,8 +72,7 @@
 
         <button type="button" id="sb-ai-btn" class="db-sb-link" aria-expanded="false" aria-controls="sb-ai-subnav">
           <span class="db-sb-ico">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-              aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 3l2 5.5L19.5 10.5 14 12.5 12 18l-2-5.5-5.5-2L10 8.5 12 3z" />
             </svg>
           </span>
@@ -71,14 +81,12 @@
         <div id="sb-ai-subnav" class="db-sb-subnav is-closed">
           <a href="doubt.html" class="db-sb-sublink" data-toast="Doubt page coming soon (doubt.html)">Doubt</a>
           <a href="planner.html" class="db-sb-sublink" data-toast="Planner page coming soon (planner.html)">Planner</a>
-          <a href="mental-board.html" class="db-sb-sublink"
-            data-toast="Mental Board coming soon (mental-board.html)">Mental Board</a>
+          <a href="mental-board.html" class="db-sb-sublink" data-toast="Mental Board coming soon (mental-board.html)">Mental Board</a>
         </div>
 
         <a href="#" class="db-sb-link" data-toast="Practice tests coming soon">
           <span class="db-sb-ico">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-              aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="4" y="4" width="16" height="16" rx="4" />
               <path d="M8.5 12.5l2.3 2.3 4.7-5" />
             </svg>
@@ -86,10 +94,9 @@
           <span>Practice</span>
         </a>
 
-        <a href="#" class="db-sb-link" data-toast="Progress page coming soon">
+        <a href="#week-heading" class="db-sb-link">
           <span class="db-sb-ico">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-              aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M6 20v-5M12 20V8M18 20v-8" />
             </svg>
           </span>
@@ -98,8 +105,7 @@
 
         <a href="#" class="db-sb-link" data-toast="Profile page coming soon">
           <span class="db-sb-ico">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-              aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="8" r="4" />
               <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
             </svg>
@@ -111,19 +117,16 @@
       <div class="db-sb-footer">
         <button type="button" id="sb-settings-btn" class="db-sb-link">
           <span class="db-sb-ico">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-              aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="3" />
-              <path
-                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
             </svg>
           </span>
           <span>Settings</span>
         </button>
         <button type="button" id="sb-logout-btn" class="db-sb-link">
           <span class="db-sb-ico">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-              aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
             </svg>
           </span>
@@ -135,100 +138,114 @@
     <!-- Main Workspace Column -->
     <div class="db-workspace">
 
-      <!-- 1. Top Bar (existing: logo, notification bell with dot, settings) -->
+      <!-- 1. Top Bar (kept crisp & frosted so content never bleeds through) -->
       <header class="db-topbar">
         <a href="index.html" class="db-brand">
           <svg width="22" height="18" viewBox="0 0 64 52" fill="none" aria-hidden="true">
             <circle cx="14.5" cy="16.5" r="7.2" fill="#B5FC30" />
-            <path
-              d="M5 42.5V36C5 32.134 8.134 29 12 29H17.5C20.538 29 23 26.538 23 23.5V22C23 18.134 26.134 15 30 15H35.5C38.538 15 41 12.538 41 9.5V8.5C41 4.91 43.91 2 47.5 2H52.5C56.09 2 59 4.91 59 8.5V42.5C59 46.642 55.642 50 51.5 50H12.5C8.358 50 5 46.642 5 42.5Z"
-              fill="currentColor" />
+            <path d="M5 42.5V36C5 32.134 8.134 29 12 29H17.5C20.538 29 23 26.538 23 23.5V22C23 18.134 26.134 15 30 15H35.5C38.538 15 41 12.538 41 9.5V8.5C41 4.91 43.91 2 47.5 2H52.5C56.09 2 59 4.91 59 8.5V42.5C59 46.642 55.642 50 51.5 50H12.5C8.358 50 5 46.642 5 42.5Z" fill="currentColor" />
           </svg>
           <span><strong>Nxt</strong>Learn <span class="db-brand-ai">AI</span></span>
         </a>
 
         <div class="db-topbar-actions">
-          <button type="button" id="notif-btn" class="icon-btn" aria-label="Notifications"
-            aria-controls="notif-popover">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-              aria-hidden="true">
+          <button type="button" id="notif-btn" class="icon-btn" aria-label="Notifications" aria-controls="notif-popover">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
               <path d="M13.73 21a2 2 0 0 1-3.46 0" />
             </svg>
             <span id="bell-dot" class="db-bell-dot" aria-hidden="true"></span>
           </button>
 
-          <button type="button" id="settings-btn" class="icon-btn" aria-label="Settings"
-            aria-controls="settings-popover">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-              aria-hidden="true">
+          <button type="button" id="settings-btn" class="icon-btn" aria-label="Settings" aria-controls="settings-popover">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="3" />
-              <path
-                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
             </svg>
           </button>
         </div>
       </header>
 
-      <!-- Open Minimal Home Content -->
+      <!-- Main Home Content -->
       <main class="db-main">
 
-        <!-- 2. Greeting + 3. Focus Ring Hero (stacked mobile, split tablet/desktop) -->
+        <!-- 2. HERO: Greeting (left) + Frosted-Glass Dotted Gauge Goal Card (right) -->
         <section class="db-hero" aria-label="Daily overview">
-          <div id="ambient-glow" class="db-ambient-glow" data-period="morning" aria-hidden="true"></div>
-
           <div class="db-greeting">
-            <h1 id="greet-heading" class="db-greet-heading">Good morning, Arjun</h1>
-            <div class="db-greet-meta db-reveal db-d1">
+            <h1 id="greet-heading" class="db-greet-heading">Good afternoon, Arjun</h1>
+            <div class="db-greet-meta db-card-enter db-e1">
               <span id="greet-date" class="db-date">Friday, 25 December</span>
               <span id="streak-chip" class="chip db-streak-chip">
                 <span class="chip-dot" aria-hidden="true"></span>
                 <span id="streak-text">12 days</span>
               </span>
             </div>
-            <p id="greet-motivation" class="db-motivation db-reveal db-d2">One focused session beats hours of
-              distraction.</p>
+            <p id="greet-motivation" class="db-motivation db-card-enter db-e2">One focused session beats hours of distraction.</p>
           </div>
 
-          <div class="db-focus-hero db-reveal db-d3">
-            <div class="db-ring-wrap">
-              <svg id="focus-ring-svg" class="db-ring-svg" viewBox="0 0 240 240" role="img"
-                aria-label="Daily study goal progress">
-                <circle class="db-ring-track" cx="120" cy="120" r="102" />
-                <circle id="focus-ring-progress" class="db-ring-progress" cx="120" cy="120" r="102" />
-              </svg>
-              <div class="db-ring-center">
-                <span id="focus-ring-value" class="db-ring-value">0 / 2 h</span>
-                <span class="db-ring-label">Daily goal</span>
+          <!-- Frosted-Glass Goal Card with Dotted Semicircle Gauge -->
+          <div class="db-glass-card db-goal-card db-tilt db-card-enter db-e3">
+            <div class="db-goal-top">
+              <span class="db-card-label">Today's goal</span>
+              <button type="button" id="goal-edit-btn" class="db-goal-pill" aria-label="Edit daily study goal">Goal 2 h</button>
+            </div>
+
+            <div class="db-gauge-wrap">
+              <svg id="goal-gauge-svg" class="db-gauge-svg" viewBox="0 0 320 198" role="img" aria-label="Daily study goal semicircle gauge"></svg>
+
+              <div class="db-gauge-center">
+                <span id="goal-numeral" class="db-doto-num">0.0</span>
+                <span id="goal-of" class="db-gauge-sub">of 2 h</span>
+              </div>
+
+              <!-- One-shot sparkle burst on goal complete -->
+              <div id="gauge-burst" class="db-gauge-burst" aria-hidden="true">
+                <span class="db-spark s1"></span>
+                <span class="db-spark s2"></span>
+                <span class="db-spark s3"></span>
+                <span class="db-spark s4"></span>
+                <span class="db-spark s5"></span>
+                <span class="db-spark s6"></span>
               </div>
             </div>
 
-            <p id="next-task-line" class="db-next-line">Next: Revise Laplace ROC · 25 min</p>
+            <p id="goal-motivation" class="db-goal-line">0.7 h to go. You've got this.</p>
 
-            <div class="db-hero-actions">
-              <button type="button" id="start-focus-btn" class="btn-primary is-pulsing">Start Focus</button>
-              <button type="button" id="choose-topic-btn" class="btn-ghost">Choose topic</button>
+            <div class="db-goal-bottom">
+              <div class="db-goal-stat">
+                <span class="db-stat-lbl">Studied</span>
+                <span id="goal-studied" class="db-stat-val">1.3 h</span>
+              </div>
+
+              <button type="button" id="goal-play-btn" class="db-play-btn" aria-label="Start focus">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M8 5.5v13l10.5-6.5L8 5.5z" />
+                </svg>
+              </button>
+
+              <div class="db-goal-stat db-stat-right">
+                <span class="db-stat-lbl">Left</span>
+                <span id="goal-left" class="db-stat-val">0.7 h</span>
+              </div>
             </div>
           </div>
         </section>
 
-        <!-- 4. Quick Actions (4 round outline icons, no card) -->
-        <section class="db-reveal db-d4" aria-label="Quick actions">
+        <!-- 3. Four Upgraded Round Quick-Action Buttons -->
+        <section class="db-quick-section db-card-enter db-e4" aria-label="Quick actions">
           <div class="db-quick-row">
-            <a href="doubt.html" class="db-quick-btn" data-toast="Doubt Assistant coming soon (doubt.html)">
+            <a href="doubt.html" class="db-quick-btn" data-qa="1">
               <span class="db-quick-circle">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M12 3l1.9 5.3L19 10.2l-5.1 1.9L12 17.4l-1.9-5.3L5 10.2l5.1-1.9L12 3z" />
                 </svg>
               </span>
               <span class="db-quick-lbl">Ask AI</span>
             </a>
 
-            <a href="#" class="db-quick-btn" data-toast="Practice tests coming soon">
+            <a href="#" class="db-quick-btn" data-qa="2" data-toast="Practice tests coming soon">
               <span class="db-quick-circle">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <rect x="4" y="4" width="16" height="16" rx="4" />
                   <path d="M8.5 12.5l2.3 2.3 4.7-5" />
                 </svg>
@@ -236,10 +253,9 @@
               <span class="db-quick-lbl">Practice</span>
             </a>
 
-            <a href="planner.html" class="db-quick-btn" data-toast="Study Planner coming soon (planner.html)">
+            <a href="planner.html" class="db-quick-btn" data-qa="3">
               <span class="db-quick-circle">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <rect x="3" y="4" width="18" height="18" rx="3" />
                   <path d="M16 2v4M8 2v4M3 10h18" />
                 </svg>
@@ -247,10 +263,9 @@
               <span class="db-quick-lbl">Study Plan</span>
             </a>
 
-            <a href="#" class="db-quick-btn" data-toast="Question Generator coming soon">
+            <a href="#" class="db-quick-btn" data-qa="4" data-toast="Question Generator coming soon">
               <span class="db-quick-circle">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <circle cx="12" cy="12" r="9" />
                   <path d="M9.5 9.5a2.5 2.5 0 0 1 4.9.8c0 1.7-2.4 2-2.4 3.7" />
                   <circle cx="12" cy="17" r="0.6" fill="currentColor" />
@@ -261,59 +276,176 @@
           </div>
         </section>
 
-        <!-- 5. This Week + 6. Subjects (stacked mobile, 2 cols tablet/desktop) -->
+        <!-- 4. Calendar Week Strip + Two Cards: Plan for the day (left) & To-do (right) -->
+        <section class="db-cal-section reveal-blur" aria-label="Study schedule and to-do">
+          <div class="db-cal-bar">
+            <button type="button" id="cal-prev-btn" class="icon-btn db-cal-arrow" aria-label="Scroll previous days">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 18l-6-6 6-6" />
+              </svg>
+            </button>
+
+            <div id="cal-strip" class="db-cal-strip" role="listbox" aria-label="Two-week study calendar"></div>
+
+            <button type="button" id="cal-next-btn" class="icon-btn db-cal-arrow" aria-label="Scroll next days">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 18l6-6-6-6" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="db-cards-two">
+            <!-- Plan for the day (Glass, olive-green glow) -->
+            <div class="db-glass-card db-plan-card db-tilt">
+              <div class="db-card-head">
+                <h2 id="plan-card-heading" class="db-card-title">Fri, 25 Dec</h2>
+                <button type="button" id="plan-add-btn" class="icon-btn db-card-plus" aria-label="Add topic to this day">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                </button>
+              </div>
+              <div id="day-plan-list" class="db-day-plan-list"></div>
+            </div>
+
+            <!-- To-do Card (Glass, pale-lime glow) -->
+            <div class="db-glass-card db-todo-card db-tilt">
+              <div class="db-card-head">
+                <div class="db-todo-title-wrap">
+                  <h2 class="db-card-title">To-do</h2>
+                  <span id="todo-counter" class="db-todo-count">0/0</span>
+                </div>
+                <button type="button" id="todo-add-btn" class="icon-btn db-card-plus" aria-label="Add to-do item" aria-expanded="false" aria-controls="todo-input-form">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                </button>
+              </div>
+
+              <form id="todo-input-form" class="db-todo-form" aria-hidden="true">
+                <label for="todo-input" class="sr-only">New to-do</label>
+                <input id="todo-input" type="text" class="db-todo-input" placeholder="Add a quick task..." autocomplete="off" />
+                <button type="submit" class="db-todo-send" aria-label="Save to-do">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </button>
+              </form>
+
+              <div id="todo-list" class="db-todo-list"></div>
+              <p id="todo-all-done" class="db-todo-done is-hidden">All done</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Two Columns, NO Boxes: This week (left) & Subjects (right) -->
         <div class="db-two-col reveal-blur">
           <section class="db-section" aria-labelledby="week-heading">
             <div class="db-section-head">
               <h2 id="week-heading" class="db-section-title">This week</h2>
-              <span id="week-total" class="db-section-meta">0 h</span>
+              <span class="db-week-delta">+12% vs last wk</span>
             </div>
-            <div id="week-chart" class="db-chart" role="img" aria-label="Weekly study hours chart"></div>
+            <div class="db-week-total-row">
+              <span id="week-total" class="db-week-total">0 h</span>
+              <span class="db-week-unit">studied</span>
+            </div>
+            <div id="week-graph-wrap" class="db-graph-wrap">
+              <svg id="week-graph-svg" class="db-graph-svg" viewBox="0 0 420 180" role="img" aria-label="Weekly study hours area chart"></svg>
+              <div id="week-tooltip" class="db-graph-tip" role="status"></div>
+            </div>
           </section>
 
           <section class="db-section" aria-labelledby="subjects-heading">
             <div class="db-section-head">
               <h2 id="subjects-heading" class="db-section-title">Subjects</h2>
-              <a href="#" class="db-section-meta" data-toast="Progress page coming soon">See all</a>
+              <span id="subjects-count" class="db-section-meta">0 total</span>
             </div>
-            <div id="subjects-list" class="db-subjects-list"></div>
+            <div id="subjects-scroll" class="db-subjects-scroll">
+              <div id="subjects-list" class="db-subjects-list"></div>
+            </div>
           </section>
         </div>
 
-        <!-- 7. Today's Plan + 8. AI Insight -->
-        <div class="db-two-col reveal-blur">
-          <section class="db-section" aria-labelledby="plan-heading">
-            <div class="db-section-head">
-              <h2 id="plan-heading" class="db-section-title">Today's plan</h2>
+        <!-- 6. Daily Boost (Wide glass panel, forest-green & lime glow, original night-desk SVG) -->
+        <section class="reveal-blur" aria-label="Daily boost">
+          <div class="db-glass-card db-boost-card db-tilt">
+            <div class="db-boost-copy">
+              <span id="boost-time-lbl" class="db-boost-tag">Afternoon boost</span>
+              <p id="boost-quote" class="db-boost-quote">Quiet consistency turns hard chapters into habit.</p>
+              <div class="db-boost-next">
+                <div class="db-boost-next-meta">
+                  <span class="db-boost-next-lbl">Recommended next</span>
+                  <span id="boost-next-title" class="db-boost-next-title">Revise Laplace ROC · 25 min</span>
+                </div>
+                <button type="button" id="boost-go-btn" class="icon-btn db-boost-arrow" aria-label="Start recommended topic">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </button>
+              </div>
             </div>
-            <div id="plan-list" class="db-plan-list"></div>
-          </section>
 
-          <section class="db-section" aria-labelledby="insight-heading">
-            <div class="db-section-head">
-              <h2 id="insight-heading" class="db-section-title">Daily insight</h2>
-            </div>
-            <p class="db-insight-line">
-              <svg class="db-insight-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"
-                aria-hidden="true">
-                <path d="M12 2.5l1.9 5.3L19 9.7l-5.1 1.9L12 16.9l-1.9-5.3L5 9.7l5.1-1.9L12 2.5z" />
+            <div class="db-boost-art" aria-hidden="true">
+              <!-- Original soft anime-inspired night desk illustration (inline SVG + CSS) -->
+              <svg class="db-boost-svg" viewBox="0 0 420 262" fill="none">
+                <defs>
+                  <linearGradient id="skyNight" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#07110b" />
+                    <stop offset="65%" stop-color="#0c1c11" />
+                    <stop offset="100%" stop-color="#09120c" />
+                  </linearGradient>
+                  <radialGradient id="lampGlow" cx="50%" cy="18%" r="72%">
+                    <stop offset="0%" stop-color="#b5fc30" stop-opacity="0.46" />
+                    <stop offset="50%" stop-color="#b5fc30" stop-opacity="0.14" />
+                    <stop offset="100%" stop-color="#b5fc30" stop-opacity="0" />
+                  </radialGradient>
+                </defs>
+                <rect width="420" height="262" fill="url(#skyNight)" />
+
+                <!-- Twinkling stars -->
+                <circle class="db-star st1" cx="54" cy="42" r="1.6" fill="#e8ffd0" />
+                <circle class="db-star st2" cx="118" cy="28" r="1.2" fill="#e8ffd0" />
+                <circle class="db-star st3" cx="182" cy="56" r="1.4" fill="#e8ffd0" />
+                <circle class="db-star st4" cx="242" cy="34" r="1.1" fill="#e8ffd0" />
+                <circle class="db-star st5" cx="378" cy="46" r="1.5" fill="#e8ffd0" />
+                <circle class="db-star st2" cx="312" cy="76" r="1.2" fill="#b5fc30" />
+
+                <!-- Crescent moon -->
+                <g class="db-moon">
+                  <circle cx="328" cy="54" r="22" fill="#dfffa2" opacity="0.9" />
+                  <circle cx="337" cy="48" r="20" fill="#09150d" />
+                </g>
+
+                <!-- Distant window horizon hills -->
+                <path d="M0 176 Q110 144 210 168 T420 156 V262 H0 Z" fill="#07100a" />
+
+                <!-- Warm desk lamp glow cone -->
+                <ellipse cx="268" cy="186" rx="112" ry="62" fill="url(#lampGlow)" />
+                <polygon points="274,116 196,216 340,216" fill="url(#lampGlow)" opacity="0.72" />
+
+                <!-- Drifting lime dust particles -->
+                <circle class="db-particle p1" cx="222" cy="184" r="2" fill="#b5fc30" />
+                <circle class="db-particle p2" cx="268" cy="166" r="1.6" fill="#dfffa2" />
+                <circle class="db-particle p3" cx="304" cy="176" r="2.2" fill="#b5fc30" />
+                <circle class="db-particle p4" cx="244" cy="148" r="1.4" fill="#b5fc30" />
+
+                <!-- Minimal desk lamp -->
+                <path d="M312 208 V138 L286 116" stroke="#c8d0c8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M262 118 L288 106 L296 120 Z" fill="#1b2a1d" stroke="#b5fc30" stroke-width="1.4" stroke-linejoin="round" />
+                <rect x="296" y="206" width="32" height="5" rx="2.5" fill="#c8d0c8" opacity="0.82" />
+
+                <!-- Soft student silhouette at desk (back/side profile) -->
+                <path d="M126 212 C126 176 142 156 164 152 L176 154 C194 162 202 184 202 212 Z" fill="#121e15" stroke="rgba(255,255,255,0.18)" stroke-width="1.5" />
+                <circle cx="164" cy="132" r="18" fill="#162319" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" />
+                <path d="M149 124 C150 108 176 108 182 124 C174 118 160 118 149 124 Z" fill="#0d1710" />
+
+                <!-- Open notebook & warm edge highlight -->
+                <path d="M210 206 L262 206 L274 214 L198 214 Z" fill="#1e2d21" stroke="rgba(181,252,48,0.42)" stroke-width="1.2" />
+
+                <!-- Desk surface -->
+                <rect x="0" y="212" width="420" height="50" fill="#060c08" />
+                <line x1="0" y1="212" x2="420" y2="212" stroke="rgba(181,252,48,0.2)" stroke-width="1.5" />
               </svg>
-              <span id="insight-text">You focus best between 6 and 9 PM.</span>
-            </p>
-            <div id="weak-topic-row" class="db-weak-row">
-              <span id="weak-topic-text">Weak topic: Laplace ROC</span>
-              <a href="#" class="db-text-link" data-toast="Targeted practice coming soon">Practice</a>
-            </div>
-          </section>
-        </div>
-
-        <!-- 9. Motivation Visual (Container #1 — original inline SVG, time-aware, subtle parallax) -->
-        <section class="reveal-blur" aria-label="Daily motivation">
-          <div class="db-motive-card">
-            <div id="motive-art" class="db-motive-art"></div>
-            <div class="db-motive-scrim">
-              <p id="motive-quote" class="db-motive-quote">Quiet mornings shape sharp minds.</p>
-              <span id="motive-tag" class="db-motive-tag">Morning</span>
             </div>
           </div>
         </section>
@@ -329,7 +461,7 @@
       <button type="button" id="mark-read-btn" class="db-pop-action">Mark read</button>
     </div>
     <div class="db-pop-item"><strong>Study reminder:</strong> Revise Laplace ROC at 6:00 PM.</div>
-    <div class="db-pop-item"><strong>Goal update:</strong> 30 minutes left for today’s ring.</div>
+    <div class="db-pop-item"><strong>Goal update:</strong> 40 minutes left for today’s goal.</div>
   </div>
 
   <!-- Settings Popover -->
@@ -351,15 +483,33 @@
     </div>
   </div>
 
+  <!-- Goal Edit Modal -->
+  <div id="goal-modal" class="db-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="goal-modal-title">
+    <div class="db-modal">
+      <div class="db-modal-head">
+        <h2 id="goal-modal-title" class="db-modal-title">Daily goal</h2>
+        <button type="button" id="goal-close-btn" class="icon-btn" aria-label="Close goal editor">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <p class="db-modal-sub">Choose target study hours per day.</p>
+      <div id="goal-presets" class="db-goal-presets">
+        <button type="button" class="chip db-goal-preset" data-goal="1">1 h</button>
+        <button type="button" class="chip db-goal-preset" data-goal="2">2 h</button>
+        <button type="button" class="chip db-goal-preset" data-goal="3">3 h</button>
+        <button type="button" class="chip db-goal-preset" data-goal="4">4 h</button>
+        <button type="button" class="chip db-goal-preset" data-goal="5">5 h</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Pomodoro Timer Modal -->
   <div id="pomo-modal" class="db-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pomo-modal-title">
     <div class="db-modal">
       <div class="db-modal-head">
         <h2 id="pomo-modal-title" class="db-modal-title">Focus timer</h2>
         <button type="button" id="pomo-close-btn" class="icon-btn" aria-label="Close timer">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round">
-            <path d="M18 6L6 18M6 6l12 12" />
-          </svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12" /></svg>
         </button>
       </div>
       <div class="db-pomo-body">
@@ -385,62 +535,59 @@
     </div>
   </div>
 
-  <!-- Choose Topic Modal -->
-  <div id="topic-modal" class="db-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="topic-modal-title">
+  <!-- Add Day Plan Topic Modal -->
+  <div id="plan-add-modal" class="db-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="plan-add-title">
     <div class="db-modal">
       <div class="db-modal-head">
-        <h2 id="topic-modal-title" class="db-modal-title">Choose topic</h2>
-        <button type="button" id="topic-close-btn" class="icon-btn" aria-label="Close topic picker">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round">
-            <path d="M18 6L6 18M6 6l12 12" />
-          </svg>
+        <h2 id="plan-add-title" class="db-modal-title">Add to plan</h2>
+        <button type="button" id="plan-add-close" class="icon-btn" aria-label="Close add plan dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12" /></svg>
         </button>
       </div>
-      <div id="topic-picker-list" class="db-topic-list"></div>
+      <form id="plan-add-form" class="db-plan-form">
+        <input id="plan-topic-input" type="text" class="db-todo-input db-plan-input" placeholder="Topic name" required />
+        <input id="plan-subject-input" type="text" class="db-todo-input db-plan-input" placeholder="Subject" required />
+        <div class="db-plan-form-row">
+          <input id="plan-time-input" type="text" class="db-todo-input db-plan-input" placeholder="6:00 PM" value="6:00 PM" />
+          <input id="plan-mins-input" type="number" class="db-todo-input db-plan-input" min="5" max="180" value="30" />
+        </div>
+        <button type="submit" class="btn-primary">Add topic</button>
+      </form>
     </div>
   </div>
 
-  <!-- Mobile Radial AI Menu Backdrop -->
+  <!-- Mobile & Tablet Radial AI Menu Backdrop (< 1024px) -->
   <div id="radial-backdrop" class="db-radial-backdrop" aria-hidden="true"></div>
 
-  <!-- 10. Mobile Concave-Notch Floating Bottom Navigation (< 768px only) -->
+  <!-- Mobile & Tablet Concave-Notch Floating Bottom Navigation (< 1024px ONLY) -->
   <nav id="mobile-dock-nav" class="db-dock-shell" aria-label="Bottom navigation">
-    <!-- Normalized clipPath so backdrop-filter blurs strictly inside the concave notch -->
     <svg class="db-clip-defs" aria-hidden="true">
       <defs>
         <clipPath id="dock-notch-clip" clipPathUnits="objectBoundingBox">
-          <path
-            d="M0.0889 0 H0.3389 C0.3944 0 0.4167 0.5938 0.5 0.5938 C0.5833 0.5938 0.6056 0 0.6611 0 H0.9111 A0.0889 0.5 0 0 1 1 0.5 A0.0889 0.5 0 0 1 0.9111 1 H0.0889 A0.0889 0.5 0 0 1 0 0.5 A0.0889 0.5 0 0 1 0.0889 0 Z" />
+          <path d="M0.0889 0 H0.3389 C0.3944 0 0.4167 0.5938 0.5 0.5938 C0.5833 0.5938 0.6056 0 0.6611 0 H0.9111 A0.0889 0.5 0 0 1 1 0.5 A0.0889 0.5 0 0 1 0.9111 1 H0.0889 A0.0889 0.5 0 0 1 0 0.5 A0.0889 0.5 0 0 1 0.0889 0 Z" />
         </clipPath>
       </defs>
     </svg>
 
     <div class="db-dock-blur" aria-hidden="true"></div>
 
-    <!-- Smooth concave SVG pill surface (#111 at 85% fill + 1px 8% white stroke) -->
     <svg class="db-dock-svg" viewBox="0 0 360 64" preserveAspectRatio="none" aria-hidden="true">
-      <path class="db-dock-path"
-        d="M32 0.75 H122 C142 0.75 150 38 180 38 C210 38 218 0.75 238 0.75 H328 A31.25 31.25 0 0 1 359.25 32 A31.25 31.25 0 0 1 328 63.25 H32 A31.25 31.25 0 0 1 0.75 32 A31.25 31.25 0 0 1 32 0.75 Z" />
+      <path class="db-dock-path" d="M32 0.75 H122 C142 0.75 150 38 180 38 C210 38 218 0.75 238 0.75 H328 A31.25 31.25 0 0 1 359.25 32 A31.25 31.25 0 0 1 328 63.25 H32 A31.25 31.25 0 0 1 0.75 32 A31.25 31.25 0 0 1 32 0.75 Z" />
     </svg>
 
-    <!-- Radial 3 Buttons around center AI trigger: Left Doubt · Center Planner · Right Mental Board -->
     <div id="radial-menu" class="db-radial-menu" aria-hidden="true">
-      <a href="doubt.html" class="db-radial-item db-radial-doubt" aria-label="Doubt clear"
-        data-toast="Doubt page ready (doubt.html)">
+      <a href="doubt.html" class="db-radial-item db-radial-doubt" aria-label="Doubt clear">
         <span class="db-radial-circle">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
-            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
           </svg>
         </span>
         <span class="db-radial-lbl">Doubt</span>
       </a>
 
-      <a href="planner.html" class="db-radial-item db-radial-planner" aria-label="Study Planner"
-        data-toast="Planner page ready (planner.html)">
+      <a href="planner.html" class="db-radial-item db-radial-planner" aria-label="Study Planner">
         <span class="db-radial-circle">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
-            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="3" y="4" width="18" height="18" rx="3" />
             <path d="M16 2v4M8 2v4M3 10h18" />
           </svg>
@@ -448,44 +595,37 @@
         <span class="db-radial-lbl">Planner</span>
       </a>
 
-      <a href="mental-board.html" class="db-radial-item db-radial-mental" aria-label="Mental Board"
-        data-toast="Mental Board ready (mental-board.html)">
+      <a href="mental-board.html" class="db-radial-item db-radial-mental" aria-label="Mental Board">
         <span class="db-radial-circle">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
-            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path
-              d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z" />
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z" />
           </svg>
         </span>
         <span class="db-radial-lbl">Mental</span>
       </a>
     </div>
 
-    <!-- Sliding 44px active highlight circle (accent at 16%) -->
     <span id="dock-indicator" class="db-dock-indicator" aria-hidden="true"></span>
 
     <ul id="dock-list" class="db-dock-list">
       <li class="db-dock-li">
         <a href="dashboard.html" class="db-dock-link" aria-current="page" aria-label="Home">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-            aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />
           </svg>
         </a>
       </li>
 
       <li class="db-dock-li">
-        <a href="#week-heading" class="db-dock-link" aria-label="Progress" data-toast="Progress page coming soon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-            aria-hidden="true">
+        <a href="#week-heading" class="db-dock-link" aria-label="Progress">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M6 20v-5M12 20V8M18 20v-8" />
           </svg>
         </a>
       </li>
 
       <li class="db-dock-li">
-        <button type="button" id="dock-ai-btn" class="db-dock-ai" aria-expanded="false" aria-controls="radial-menu"
-          aria-label="AI quick menu">
+        <button type="button" id="dock-ai-btn" class="db-dock-ai" aria-expanded="false" aria-controls="radial-menu" aria-label="AI quick menu">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 2.5l2.1 5.9L20 10.5l-5.9 2.1L12 18.5l-2.1-5.9L4 10.5l5.9-2.1L12 2.5z" />
           </svg>
@@ -493,9 +633,8 @@
       </li>
 
       <li class="db-dock-li">
-        <a href="#plan-heading" class="db-dock-link" aria-label="Practice" data-toast="Practice tests coming soon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-            aria-hidden="true">
+        <a href="#plan-card-heading" class="db-dock-link" aria-label="Practice">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="4" y="4" width="16" height="16" rx="4" />
             <path d="M8.5 12.5l2.3 2.3 4.7-5" />
           </svg>
@@ -503,9 +642,8 @@
       </li>
 
       <li class="db-dock-li">
-        <a href="#settings-popover" class="db-dock-link" aria-label="Profile" data-toast="Profile page coming soon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-            aria-hidden="true">
+        <a href="#settings-popover" class="db-dock-link" aria-label="Profile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="8" r="4" />
             <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
           </svg>
@@ -517,7 +655,7 @@
   <div id="db-toast" class="db-toast" role="status" aria-live="polite"></div>
 
   <script src="assets/intro.js?v=20261225e" defer></script>
-  <script src="assets/dashboard.js?v=20261225e" defer></script>
+  <script src="assets/dashboard.js?v=20261225f" defer></script>
 </body>
 
 </html>
