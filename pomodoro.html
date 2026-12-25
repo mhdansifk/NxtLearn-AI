@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Pomodoro Focus — NxtLearn AI</title>
+  <link rel="stylesheet" href="assets/nxtlearn.css" />
+  <style>
+    html, body {
+      height: 100%;
+      overflow-x: clip;
+    }
+    .page-wrap {
+      position: relative;
+      min-height: 100svh;
+      background: #000000;
+      overflow-x: clip;
+    }
+    .phone-shell {
+      position: relative;
+      z-index: 2;
+      min-height: 100svh;
+      background: transparent;
+      color: #FFFFFF;
+    }
+
+    /* Full-bleed Aurora + Rocky Soil Background */
+    .aurora-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: #000000;
+    }
+    .aurora-photo {
+      position: absolute;
+      inset: -4%;
+      background-image: url('assets/focus-aurora-bg.jpg');
+      background-size: cover;
+      background-position: center bottom;
+      background-repeat: no-repeat;
+      transform: scale(1.03);
+      transition: filter 0.8s ease, transform 1.2s ease;
+    }
+    body.is-focusing .aurora-photo {
+      filter: brightness(1.16) saturate(1.22);
+      animation: photoBreathe 6.5s ease-in-out infinite;
+    }
+    body.is-paused .aurora-photo {
+      filter: brightness(0.68) saturate(0.85);
+    }
+    .aurora-scrim {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.08) 38%, rgba(0, 0, 0, 0.14) 66%, rgba(0, 0, 0, 0.72) 100%);
+    }
+
+    /* Animated rising lime air curtains when focusing */
+    .aurora-rise-layer {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      mix-blend-mode: screen;
+      transition: opacity 0.65s ease;
+      overflow: hidden;
+    }
+    body.is-focusing .aurora-rise-layer {
+      opacity: 1;
+    }
+    .rise-wave {
+      position: absolute;
+      bottom: -26%;
+      border-radius: 48%;
+      filter: blur(26px);
+      will-change: transform, opacity;
+      animation: waveUp linear infinite paused;
+    }
+    .rise-wave.w1 {
+      left: -14%;
+      width: 58%;
+      height: 76%;
+      background: linear-gradient(to top, rgba(181, 252, 48, 0.85), rgba(96, 158, 0, 0.44) 48%, transparent 90%);
+      animation-duration: 4.2s;
+      animation-delay: -0.8s;
+    }
+    .rise-wave.w2 {
+      left: 20%;
+      width: 56%;
+      height: 82%;
+      background: linear-gradient(to top, rgba(181, 252, 48, 0.78), rgba(86, 143, 0, 0.42) 45%, transparent 92%);
+      animation-duration: 5.1s;
+      animation-delay: -2.4s;
+    }
+    .rise-wave.w3 {
+      left: 48%;
+      width: 62%;
+      height: 74%;
+      background: linear-gradient(to top, rgba(181, 252, 48, 0.74), rgba(96, 158, 0, 0.38) 48%, transparent 90%);
+      animation-duration: 4.6s;
+      animation-delay: -1.6s;
+    }
+    .rise-wave.w4 {
+      left: 4%;
+      width: 92%;
+      height: 36%;
+      background: linear-gradient(to top, rgba(181, 252, 48, 0.5), rgba(96, 158, 0, 0.22) 55%, transparent 100%);
+      filter: blur(22px);
+      animation-duration: 3.8s;
+      animation-delay: -1.2s;
+    }
+    .snow-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    body.is-focusing .rise-wave {
+      animation-play-state: running;
+    }
+
+    @keyframes photoBreathe {
+      0%, 100% { transform: scale(1.03) translateY(0); }
+      50% { transform: scale(1.09) translateY(-2.2%); }
+    }
+    @keyframes waveUp {
+      0% { transform: translate3d(-4%, 26%, 0) scaleX(0.9) skewX(-12deg); opacity: 0; }
+      18% { opacity: 0.95; }
+      58% { transform: translate3d(8%, -42%, 0) scaleX(1.16) skewX(10deg); opacity: 0.85; }
+      100% { transform: translate3d(-6%, -108%, 0) scaleX(0.88) skewX(-8deg); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .aurora-photo, .rise-wave { animation: none !important; }
+    }
+
+    /* Transparent top header */
+    .hdr {
+      background: transparent;
+      border-bottom: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      color: #FFFFFF;
+      padding: 14px max(18px, calc((100% - 1120px) / 2)) 8px;
+    }
+    .hdr .brand { color: #FFFFFF; }
+    .hdr .wm-ai { color: #B5FC30; }
+    .hdr .hdr-back {
+      color: rgba(255, 255, 255, 0.8);
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(18, 18, 20, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .hdr .hdr-back:hover { color: #FFFFFF; }
+
+    /* Page layout */
+    .pomo-content {
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 6px 20px 84px;
+    }
+    .view-panel {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      width: 100%;
+    }
+    .view-panel.active {
+      display: flex;
+    }
+
+    /* ========================================
+       1. OPEN FULL-SCREEN TIMER (exact reference style)
+       ======================================== */
+    .timer-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .top-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(12, 18, 12, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.92);
+      font-variant-numeric: tabular-nums;
+      max-width: 100%;
+    }
+    .top-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #B5FC30;
+      flex-shrink: 0;
+    }
+    .top-dot.is-paused { background: #A1A5A8; }
+    .top-dot.is-break { background: #FFFFFF; }
+
+    /* Segmented Focus / Break Pill Switch (matches reference) */
+    .phase-seg {
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(12, 18, 12, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      margin-top: 10px;
+    }
+    .phase-seg-btn {
+      height: 32px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.72);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .phase-seg-btn.active {
+      background: #FFFFFF;
+      color: #0A0A0A;
+      font-weight: 700;
+    }
+
+    .circle-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: auto 0;
+      width: 100%;
+    }
+    .timer-disc {
+      position: relative;
+      width: clamp(238px, 68vw, 276px);
+      height: clamp(238px, 68vw, 276px);
+      border-radius: 999px;
+      background: rgba(10, 18, 10, 0.54);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.68);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.35s ease, transform 0.18s ease;
+    }
+    .timer-disc:active { transform: scale(0.982); }
+    body.is-paused .timer-disc {
+      background: rgba(32, 32, 35, 0.78);
+    }
+    .ring-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+      pointer-events: none;
+    }
+    .disc-inner {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 0 22px;
+    }
+    .disc-tag-btn {
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.9);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      max-width: 180px;
+    }
+    .disc-tag-txt {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .disc-sub {
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.68);
+      margin-bottom: 4px;
+    }
+    .disc-digits {
+      font-size: clamp(46px, 13.2vw, 56px);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.02;
+      color: #FFFFFF;
+      font-variant-numeric: tabular-nums;
+    }
+    .disc-pill {
+      margin-top: 16px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.14);
+      color: rgba(255, 255, 255, 0.94);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .disc-pill:hover { background: rgba(255, 255, 255, 0.22); }
+
+    .round-dots {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      margin-top: 18px;
+    }
+    .r-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.26);
+    }
+    .r-dot.done { background: #B5FC30; }
+    .r-dot.active {
+      background: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(181, 252, 48, 0.28);
+    }
+
+    .pause-msg {
+      margin-top: 16px;
+      max-width: 290px;
+      padding: 11px 16px;
+      border-radius: 16px;
+      background: rgba(12, 16, 12, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      font-size: 12px;
+      line-height: 1.48;
+      color: rgba(255, 255, 255, 0.9);
+      text-align: center;
+    }
+
+    .bottom-area {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 8px;
+    }
+    .action-row {
+      width: 100%;
+      display: flex;
+      gap: 10px;
+    }
+    .act-btn {
+      flex: 1;
+      height: 50px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.16s ease;
+    }
+    .act-btn:active { transform: scale(0.97); }
+    .act-lime { border: none; background: #B5FC30; color: #0A0A0A; }
+    .act-white { border: none; background: #FFFFFF; color: #0A0A0A; }
+    .act-glass {
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(12, 16, 12, 0.56);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: #FFFFFF;
+    }
+
+    /* ========================================
+       2. EDIT SESSION & 3. STATISTICS (glass over night sky)
+       ======================================== */
+    .glass-panel {
+      background: rgba(14, 16, 14, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-radius: 26px;
+      padding: 20px 18px 22px;
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .panel-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: #FFFFFF;
+    }
+    .panel-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(181, 252, 48, 0.16);
+      color: #B5FC30;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .chip-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #B5FC30;
+    }
+
+    .form-field { margin-bottom: 14px; }
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .glass-panel .lbl { color: rgba(255, 255, 255, 0.56); }
+    .pomo-input,
+    .pomo-select {
+      width: 100%;
+      height: 44px;
+      padding: 0 13px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.06);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      outline: none;
+      color-scheme: dark;
+    }
+    .pomo-select option { background: #121214; color: #FFFFFF; }
+    .pomo-input:focus, .pomo-select:focus { border-color: #B5FC30; }
+    .pomo-input::placeholder { color: rgba(255, 255, 255, 0.4); }
+
+    .slider-field { margin-bottom: 16px; }
+    .slider-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .slider-head .lbl { margin-bottom: 0; }
+    .slider-badge {
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: #B5FC30;
+      color: #0A0A0A;
+      font-size: 11px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .slider-wrap { display: flex; align-items: center; gap: 10px; }
+    .slider-edge { font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, 0.5); min-width: 14px; text-align: center; }
+    .pomo-range {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      outline: none;
+      cursor: pointer;
+    }
+    .pomo-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #121214;
+      border: 3px solid #B5FC30;
+      cursor: pointer;
+    }
+    .pomo-range::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #121214;
+      border: 3px solid #B5FC30;
+      cursor: pointer;
+    }
+    .btn-save {
+      width: 100%;
+      height: 48px;
+      margin-top: 6px;
+      border-radius: 999px;
+      border: none;
+      background: #B5FC30;
+      color: #0A0A0A;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Statistics */
+    .stats-select {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.08);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+    .stats-select option { background: #121214; color: #FFFFFF; }
+    .chart-box { position: relative; width: 100%; padding-top: 8px; }
+    .chart-svg { width: 100%; height: 160px; display: block; overflow: visible; }
+    .chart-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      margin-top: 6px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.48);
+      text-align: center;
+    }
+    .chart-days span.is-active { color: #FFFFFF; }
+    .chart-hit { cursor: pointer; }
+
+    .stats-kpi {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .kpi-tile {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+    }
+    .kpi-val { font-size: 16px; font-weight: 800; color: #FFFFFF; font-variant-numeric: tabular-nums; }
+    .kpi-lbl { font-size: 10.5px; color: rgba(255, 255, 255, 0.55); font-weight: 600; margin-top: 2px; }
+
+    .recent-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 18px 0 10px;
+    }
+    .recent-head h2 { font-size: 15px; font-weight: 700; color: #FFFFFF; }
+    .see-all-btn {
+      background: none;
+      border: none;
+      color: #B5FC30;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .recent-list { display: flex; flex-direction: column; gap: 10px; }
+    .recent-item {
+      background: rgba(14, 16, 14, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .recent-ico {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: rgba(181, 252, 48, 0.16);
+      color: #B5FC30;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .recent-main { flex: 1; min-width: 0; }
+    .recent-title { font-size: 13.5px; font-weight: 700; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .recent-sub { font-size: 11.5px; color: rgba(255, 255, 255, 0.58); margin-top: 2px; }
+    .recent-right { text-align: right; flex-shrink: 0; }
+    .recent-dur { font-size: 12.5px; font-weight: 700; color: #FFFFFF; }
+    .recent-time { font-size: 10.5px; color: rgba(255, 255, 255, 0.48); margin-top: 2px; }
+    .empty-msg {
+      padding: 18px;
+      border-radius: 16px;
+      background: rgba(14, 16, 14, 0.68);
+      border: 1px dashed rgba(255, 255, 255, 0.2);
+      text-align: center;
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    /* Translucent 3-Tab Bottom Navigation */
+    .bottom-nav-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 7px 16px max(10px, env(safe-area-inset-bottom, 0px));
+      background: rgba(0, 0, 0, 0.48);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      z-index: 25;
+      display: flex;
+      justify-content: center;
+    }
+    .bottom-nav {
+      width: 100%;
+      max-width: 428px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .bnav-btn {
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.56);
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 4px;
+      border-radius: 14px;
+      cursor: pointer;
+    }
+    .bnav-btn.active {
+      color: #B5FC30;
+      background: rgba(181, 252, 48, 0.14);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body data-auth="in">
+  <div class="page-wrap">
+    <!-- Realistic NxtLearn AI Lime Aurora + Rocky Soil Wallpaper + Rising Animation -->
+    <div class="aurora-bg" aria-hidden="true">
+      <div class="aurora-photo"></div>
+      <div class="aurora-rise-layer">
+        <div class="rise-wave w1"></div>
+        <div class="rise-wave w2"></div>
+        <div class="rise-wave w3"></div>
+        <div class="rise-wave w4"></div>
+      </div>
+      <canvas id="snow-canvas" class="snow-canvas"></canvas>
+      <div class="aurora-scrim"></div>
+    </div>
+
+    <main class="phone-shell">
+      <header class="hdr">
+        <a href="index.html" class="brand">
+          <svg width="22" height="18" viewBox="0 0 64 52" fill="none" aria-hidden="true">
+            <circle cx="14.5" cy="16.5" r="7.2" fill="#B5FC30"/>
+            <path d="M5 42.5V36C5 32.134 8.134 29 12 29H17.5C20.538 29 23 26.538 23 23.5V22C23 18.134 26.134 15 30 15H35.5C38.538 15 41 12.538 41 9.5V8.5C41 4.91 43.91 2 47.5 2H52.5C56.09 2 59 4.91 59 8.5V42.5C59 46.642 55.642 50 51.5 50H12.5C8.358 50 5 46.642 5 42.5Z" fill="currentColor"/>
+          </svg>
+          <span class="wm"><b>Nxt</b>Learn <span class="wm-ai">AI</span></span>
+        </a>
+        <a href="focus-method.html" class="hdr-back">← Back</a>
+      </header>
+
+      <div class="pomo-content">
+        <!-- VIEW 1: OPEN FULL-SCREEN POMODORO TIMER -->
+        <section id="view-timer" class="view-panel active" aria-label="Pomodoro Timer">
+          <div class="timer-stage">
+            <div class="top-pill">
+              <span id="top-dot" class="top-dot"></span>
+              <span id="top-status">Pomodoro · 1 of 4 sessions</span>
+            </div>
+
+            <div class="phase-seg" role="tablist" aria-label="Timer mode">
+              <button type="button" id="seg-focus" class="phase-seg-btn active" role="tab" aria-selected="true">25 min Focus</button>
+              <button type="button" id="seg-break" class="phase-seg-btn" role="tab" aria-selected="false">5 min Break</button>
+            </div>
+
+            <div class="circle-area">
+              <div id="timer-disc" class="timer-disc" role="button" tabindex="0" aria-label="Tap to start or pause timer">
+                <svg class="ring-svg" viewBox="0 0 220 220" aria-hidden="true">
+                  <circle cx="110" cy="110" r="106" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="2.5"/>
+                  <circle id="timer-ring" cx="110" cy="110" r="106" fill="none" stroke="#B5FC30" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="666.02" stroke-dashoffset="0" style="transition: stroke-dashoffset 0.55s linear, stroke 0.3s ease;"/>
+                </svg>
+                <div class="disc-inner">
+                  <button type="button" id="disc-tag-btn" class="disc-tag-btn" title="Edit session">
+                    <span id="active-title" class="disc-tag-txt">Study</span>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                  </button>
+                  <span id="disc-sub" class="disc-sub">Timer</span>
+                  <div id="timer-digits" class="disc-digits">25:00</div>
+                  <button type="button" id="disc-pill" class="disc-pill">Take a break</button>
+                </div>
+              </div>
+
+              <div id="round-dots" class="round-dots" aria-label="Session progress"></div>
+
+              <div id="pause-msg" class="pause-msg hidden" role="status">
+                You have paused the timer. Tap on the timer anytime to resume.
+              </div>
+              <div id="done-msg" class="pause-msg hidden" role="status"></div>
+            </div>
+
+            <div class="bottom-area">
+              <div id="row-idle" class="action-row">
+                <button type="button" id="start-btn" class="act-btn act-lime">Start Focus</button>
+              </div>
+              <div id="row-running" class="action-row hidden">
+                <button type="button" id="pause-btn" class="act-btn act-glass">Pause</button>
+              </div>
+              <div id="row-paused" class="action-row hidden">
+                <button type="button" id="stop-btn" class="act-btn act-glass">Stop Focus</button>
+                <button type="button" id="resume-btn" class="act-btn act-white">Resume</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: EDIT SESSION -->
+        <section id="view-edit" class="view-panel" aria-label="Edit Session">
+          <div class="glass-panel">
+            <div class="panel-head">
+              <h1 class="panel-title">Edit Session</h1>
+              <span class="panel-chip"><span class="chip-dot"></span>Pomodoro</span>
+            </div>
+
+            <form id="session-form">
+              <div class="form-field">
+                <label class="lbl" for="sess-title">Title</label>
+                <input id="sess-title" class="pomo-input" type="text" placeholder="Revise Laplace ROC" maxlength="60" required />
+              </div>
+
+              <div class="form-row-2">
+                <div>
+                  <label class="lbl" for="sess-date">Date</label>
+                  <input id="sess-date" class="pomo-input" type="date" />
+                </div>
+                <div>
+                  <label class="lbl" for="sess-time">Time</label>
+                  <input id="sess-time" class="pomo-input" type="time" />
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label class="lbl" for="sess-cat">Select Category</label>
+                <select id="sess-cat" class="pomo-select">
+                  <option value="Study">Study</option>
+                  <option value="Exam Prep">Exam Prep</option>
+                  <option value="Revision">Revision</option>
+                  <option value="Coding">Coding</option>
+                  <option value="Reading">Reading</option>
+                  <option value="Assignment">Assignment</option>
+                </select>
+              </div>
+
+              <div class="slider-field">
+                <div class="slider-head">
+                  <label class="lbl" for="sess-rounds">Working Sessions</label>
+                  <span id="rounds-badge" class="slider-badge">4</span>
+                </div>
+                <div class="slider-wrap">
+                  <span class="slider-edge">1</span>
+                  <input id="sess-rounds" class="pomo-range" type="range" min="1" max="10" value="4" />
+                  <span class="slider-edge">10</span>
+                </div>
+              </div>
+
+              <div class="slider-field">
+                <div class="slider-head">
+                  <label class="lbl" for="sess-focus">Focus Duration (min)</label>
+                  <span id="focus-badge" class="slider-badge">25m</span>
+                </div>
+                <div class="slider-wrap">
+                  <span class="slider-edge">10</span>
+                  <input id="sess-focus" class="pomo-range" type="range" min="10" max="60" step="5" value="25" />
+                  <span class="slider-edge">60</span>
+                </div>
+              </div>
+
+              <div class="slider-field">
+                <div class="slider-head">
+                  <label class="lbl" for="sess-break">Break (min)</label>
+                  <span id="break-badge" class="slider-badge">5m</span>
+                </div>
+                <div class="slider-wrap">
+                  <span class="slider-edge">1</span>
+                  <input id="sess-break" class="pomo-range" type="range" min="1" max="15" value="5" />
+                  <span class="slider-edge">15</span>
+                </div>
+              </div>
+
+              <button type="submit" class="btn-save">Create New Session</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- VIEW 3: STATISTICS -->
+        <section id="view-stats" class="view-panel" aria-label="Statistics">
+          <div class="glass-panel">
+            <div class="panel-head" style="margin-bottom:8px;">
+              <h1 class="panel-title">Statistics Graph</h1>
+              <select id="stats-range" class="stats-select" aria-label="Statistics period">
+                <option value="week">This week</option>
+                <option value="prev">Last week</option>
+              </select>
+            </div>
+
+            <div class="chart-box">
+              <svg id="stats-chart" class="chart-svg" viewBox="0 0 360 160" aria-label="Daily focus minutes graph"></svg>
+              <div id="chart-days" class="chart-days"></div>
+            </div>
+
+            <div class="stats-kpi">
+              <div class="kpi-tile">
+                <div id="kpi-mins" class="kpi-val">0m</div>
+                <div class="kpi-lbl">Total Focus</div>
+              </div>
+              <div class="kpi-tile">
+                <div id="kpi-sess" class="kpi-val">0</div>
+                <div class="kpi-lbl">Sessions</div>
+              </div>
+              <div class="kpi-tile">
+                <div id="kpi-avg" class="kpi-val">0m</div>
+                <div class="kpi-lbl">Daily Avg</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="recent-head">
+            <h2>Recent Sessions</h2>
+            <button type="button" id="see-all-btn" class="see-all-btn hidden">See All</button>
+          </div>
+          <div id="recent-list" class="recent-list"></div>
+        </section>
+      </div>
+
+      <!-- Fixed 3-Tab Bottom Navigation -->
+      <nav class="bottom-nav-wrap" aria-label="Pomodoro navigation">
+        <div class="bottom-nav">
+          <button type="button" class="bnav-btn active" data-view="timer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>
+            <span>Timer</span>
+          </button>
+          <button type="button" class="bnav-btn" data-view="edit">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            <span>Edit Session</span>
+          </button>
+          <button type="button" class="bnav-btn" data-view="stats">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="7" width="4" height="13" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/></svg>
+            <span>Statistics</span>
+          </button>
+        </div>
+      </nav>
+    </main>
+  </div>
+
+  <script src="assets/nxtlearn.js"></script>
+  <script src="assets/focus-audio.js"></script>
+  <script>
+    (function () {
+      const SESSION_KEY = 'nxtlearn_pomo_session';
+      const LOGS_KEY = 'nxtlearn_pomo_logs';
+      const LONG_BREAK_MIN = 15;
+      const CIRC = 2 * Math.PI * 106;
+      const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+      function todayISO() {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+      function nowTimeHHMM() {
+        const d = new Date();
+        return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      }
+      function fmtClock(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      }
+      function fmtTimeRange(endDate, durMin) {
+        const start = new Date(endDate.getTime() - durMin * 60000);
+        const f = (dt) => String(dt.getHours()).padStart(2, '0') + ':' + String(dt.getMinutes()).padStart(2, '0');
+        return f(start) + ' - ' + f(endDate);
+      }
+      function isoOffsetDays(daysAgo) {
+        const d = new Date();
+        d.setDate(d.getDate() - daysAgo);
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function loadSession() {
+        const fallback = {
+          title: 'Study',
+          category: 'Study',
+          date: todayISO(),
+          time: nowTimeHHMM(),
+          rounds: 4,
+          focusMin: 25,
+          breakMin: 5,
+        };
+        try {
+          const raw = localStorage.getItem(SESSION_KEY);
+          if (!raw) return fallback;
+          return Object.assign({}, fallback, JSON.parse(raw));
+        } catch (_) { return fallback; }
+      }
+
+      function seedLogs() {
+        return [
+          { id: 's1', title: 'Signals & Systems', category: 'Exam Prep', minutes: 50, date: isoOffsetDays(0), timeRange: '09:00 - 09:50' },
+          { id: 's2', title: 'Microcontrollers Notes', category: 'Revision', minutes: 25, date: isoOffsetDays(1), timeRange: '18:30 - 18:55' },
+          { id: 's3', title: 'Data Structures Quiz', category: 'Coding', minutes: 75, date: isoOffsetDays(2), timeRange: '16:00 - 17:15' },
+          { id: 's4', title: 'Linear IC Lab Prep', category: 'Study', minutes: 40, date: isoOffsetDays(3), timeRange: '10:15 - 10:55' },
+          { id: 's5', title: 'Engineering Math', category: 'Revision', minutes: 60, date: isoOffsetDays(4), timeRange: '19:00 - 20:00' },
+          { id: 's6', title: 'Previous Year Papers', category: 'Exam Prep', minutes: 45, date: isoOffsetDays(6), timeRange: '15:00 - 15:45' },
+          { id: 's7', title: 'Module 2 Summary', category: 'Reading', minutes: 35, date: isoOffsetDays(9), timeRange: '11:00 - 11:35' },
+          { id: 's8', title: 'Transform Practice', category: 'Study', minutes: 55, date: isoOffsetDays(11), timeRange: '17:00 - 17:55' },
+        ];
+      }
+
+      function loadLogs() {
+        try {
+          const raw = localStorage.getItem(LOGS_KEY);
+          if (!raw) {
+            const seeded = seedLogs();
+            localStorage.setItem(LOGS_KEY, JSON.stringify(seeded));
+            return seeded;
+          }
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_) { return seedLogs(); }
+      }
+
+      let session = loadSession();
+      let logs = loadLogs();
+
+      let phase = 'focus'; // 'focus' | 'break' | 'long'
+      let currentRound = 1;
+      let completedRounds = 0;
+      let phaseTotalSec = session.focusMin * 60;
+      let leftSec = phaseTotalSec;
+      let intervalId = null;
+      let hasStarted = false;
+      let elapsedFocusSec = 0;
+      let showAllRecent = false;
+      let selectedDayIdx = 6;
+
+      const bnavBtns = document.querySelectorAll('.bnav-btn');
+      const views = {
+        timer: document.getElementById('view-timer'),
+        edit: document.getElementById('view-edit'),
+        stats: document.getElementById('view-stats'),
+      };
+
+      const topDot = document.getElementById('top-dot');
+      const topStatus = document.getElementById('top-status');
+      const segFocus = document.getElementById('seg-focus');
+      const segBreak = document.getElementById('seg-break');
+      const timerDisc = document.getElementById('timer-disc');
+      const discTagBtn = document.getElementById('disc-tag-btn');
+      const activeTitle = document.getElementById('active-title');
+      const discSub = document.getElementById('disc-sub');
+      const ring = document.getElementById('timer-ring');
+      const digits = document.getElementById('timer-digits');
+      const discPill = document.getElementById('disc-pill');
+      const dotsWrap = document.getElementById('round-dots');
+      const pauseMsg = document.getElementById('pause-msg');
+      const doneMsg = document.getElementById('done-msg');
+      const rowIdle = document.getElementById('row-idle');
+      const rowRunning = document.getElementById('row-running');
+      const rowPaused = document.getElementById('row-paused');
+      const startBtn = document.getElementById('start-btn');
+      const pauseBtn = document.getElementById('pause-btn');
+      const stopBtn = document.getElementById('stop-btn');
+      const resumeBtn = document.getElementById('resume-btn');
+
+      const form = document.getElementById('session-form');
+      const fTitle = document.getElementById('sess-title');
+      const fDate = document.getElementById('sess-date');
+      const fTime = document.getElementById('sess-time');
+      const fCat = document.getElementById('sess-cat');
+      const fRounds = document.getElementById('sess-rounds');
+      const fFocus = document.getElementById('sess-focus');
+      const fBreak = document.getElementById('sess-break');
+      const roundsBadge = document.getElementById('rounds-badge');
+      const focusBadge = document.getElementById('focus-badge');
+      const breakBadge = document.getElementById('break-badge');
+
+      const statsRange = document.getElementById('stats-range');
+      const chartSvg = document.getElementById('stats-chart');
+      const chartDays = document.getElementById('chart-days');
+      const kpiMins = document.getElementById('kpi-mins');
+      const kpiSess = document.getElementById('kpi-sess');
+      const kpiAvg = document.getElementById('kpi-avg');
+      const recentList = document.getElementById('recent-list');
+      const seeAllBtn = document.getElementById('see-all-btn');
+
+      function switchView(name) {
+        Object.keys(views).forEach((k) => views[k].classList.toggle('active', k === name));
+        bnavBtns.forEach((b) => b.classList.toggle('active', b.dataset.view === name));
+        if (name === 'edit') populateForm();
+        if (name === 'stats') renderStats();
+      }
+      bnavBtns.forEach((btn) => btn.addEventListener('click', () => switchView(btn.dataset.view)));
+      discTagBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        switchView('edit');
+      });
+
+      function showNotice(msg) {
+        doneMsg.textContent = msg;
+        doneMsg.classList.remove('hidden');
+      }
+      function hideNotice() {
+        doneMsg.classList.add('hidden');
+      }
+
+      function playChime() {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = phase === 'focus' ? 659.25 : 523.25;
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.55);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.56);
+        } catch (_) {}
+      }
+
+      function logCompletedMinutes(mins) {
+        if (mins < 1) return;
+        const now = new Date();
+        logs.unshift({
+          id: 'l' + Date.now(),
+          title: session.title || 'Pomodoro Session',
+          category: session.category || 'Study',
+          minutes: mins,
+          date: todayISO(),
+          timeRange: fmtTimeRange(now, mins),
+        });
+        try { localStorage.setItem(LOGS_KEY, JSON.stringify(logs)); } catch (_) {}
+      }
+
+      function stopInterval() {
+        if (intervalId) {
+          clearInterval(intervalId);
+          intervalId = null;
+        }
+      }
+
+      function renderDots() {
+        dotsWrap.innerHTML = '';
+        for (let i = 1; i <= session.rounds; i++) {
+          const d = document.createElement('span');
+          d.className = 'r-dot';
+          if (i <= completedRounds) d.classList.add('done');
+          else if (i === currentRound && phase === 'focus') d.classList.add('active');
+          dotsWrap.appendChild(d);
+        }
+      }
+
+      function renderTimer() {
+        const running = Boolean(intervalId);
+        const paused = hasStarted && !running;
+
+        activeTitle.textContent = session.title || session.category;
+        digits.textContent = fmtClock(leftSec);
+
+        topDot.classList.toggle('is-paused', paused);
+        topDot.classList.toggle('is-break', phase !== 'focus');
+        segFocus.textContent = session.focusMin + ' min Focus';
+        segBreak.textContent = session.breakMin + ' min Break';
+        segFocus.classList.toggle('active', phase === 'focus');
+        segFocus.setAttribute('aria-selected', String(phase === 'focus'));
+        segBreak.classList.toggle('active', phase !== 'focus');
+        segBreak.setAttribute('aria-selected', String(phase !== 'focus'));
+
+        if (phase === 'focus') {
+          topStatus.textContent = 'Pomodoro · ' + currentRound + ' of ' + session.rounds + ' sessions';
+          discSub.textContent = 'Timer';
+          ring.style.stroke = '#B5FC30';
+          discPill.textContent = 'Take a break';
+        } else if (phase === 'break') {
+          topStatus.textContent = 'Short break · ' + completedRounds + ' of ' + session.rounds + ' done';
+          discSub.textContent = 'Break';
+          ring.style.stroke = '#FFFFFF';
+          discPill.textContent = 'Back to focus';
+        } else {
+          topStatus.textContent = 'Long break · ' + session.rounds + ' of ' + session.rounds + ' done';
+          discSub.textContent = 'Long Break';
+          ring.style.stroke = '#FFFFFF';
+          discPill.textContent = 'Start new cycle';
+        }
+
+        const progress = phaseTotalSec > 0 ? 1 - leftSec / phaseTotalSec : 1;
+        ring.style.strokeDashoffset = String(CIRC * progress);
+
+        document.body.classList.toggle('is-focusing', running && phase === 'focus');
+        document.body.classList.toggle('is-paused', paused);
+
+        rowIdle.classList.toggle('hidden', hasStarted);
+        startBtn.textContent = phase === 'focus' ? 'Start Focus' : 'Start Break';
+        rowRunning.classList.toggle('hidden', !running);
+        rowPaused.classList.toggle('hidden', !paused);
+        pauseMsg.classList.toggle('hidden', !paused);
+
+        document.title = (running ? fmtClock(leftSec) + ' · ' : '') + 'Pomodoro Focus — NxtLearn AI';
+        renderDots();
+      }
+
+      function advancePhase() {
+        if (phase === 'focus') {
+          completedRounds = Math.min(session.rounds, completedRounds + 1);
+          logCompletedMinutes(Math.max(1, Math.round(session.focusMin)));
+          elapsedFocusSec = 0;
+
+          if (completedRounds >= session.rounds) {
+            phase = 'long';
+            phaseTotalSec = LONG_BREAK_MIN * 60;
+            leftSec = phaseTotalSec;
+            showNotice('All ' + session.rounds + ' sessions saved to Statistics!');
+          } else {
+            phase = 'break';
+            phaseTotalSec = session.breakMin * 60;
+            leftSec = phaseTotalSec;
+            showNotice('Round ' + completedRounds + ' saved! Enjoy a ' + session.breakMin + 'm break.');
+          }
+          playChime();
+        } else if (phase === 'break') {
+          currentRound = completedRounds + 1;
+          phase = 'focus';
+          phaseTotalSec = session.focusMin * 60;
+          leftSec = phaseTotalSec;
+          hideNotice();
+          playChime();
+        } else {
+          stopInterval();
+          hasStarted = false;
+          completedRounds = 0;
+          currentRound = 1;
+          phase = 'focus';
+          phaseTotalSec = session.focusMin * 60;
+          leftSec = phaseTotalSec;
+          hideNotice();
+          playChime();
+        }
+        renderTimer();
+      }
+
+      function startOrResume() {
+        if (intervalId) return;
+        hasStarted = true;
+        hideNotice();
+        intervalId = setInterval(() => {
+          if (leftSec > 0) {
+            leftSec -= 1;
+            if (phase === 'focus') elapsedFocusSec += 1;
+            renderTimer();
+          } else {
+            advancePhase();
+          }
+        }, 1000);
+        renderTimer();
+      }
+
+      function pauseTimer() {
+        stopInterval();
+        renderTimer();
+      }
+
+      function stopAndSave() {
+        stopInterval();
+        const minsLogged = Math.floor(elapsedFocusSec / 60);
+        if (minsLogged >= 1) {
+          logCompletedMinutes(minsLogged);
+          showNotice('Stopped & saved ' + minsLogged + ' min to Statistics.');
+        } else {
+          hideNotice();
+        }
+        hasStarted = false;
+        elapsedFocusSec = 0;
+        completedRounds = 0;
+        currentRound = 1;
+        phase = 'focus';
+        phaseTotalSec = session.focusMin * 60;
+        leftSec = phaseTotalSec;
+        renderTimer();
+      }
+
+      startBtn.addEventListener('click', startOrResume);
+      resumeBtn.addEventListener('click', startOrResume);
+      pauseBtn.addEventListener('click', pauseTimer);
+      stopBtn.addEventListener('click', stopAndSave);
+
+      segFocus.addEventListener('click', () => {
+        stopInterval();
+        hasStarted = false;
+        phase = 'focus';
+        phaseTotalSec = session.focusMin * 60;
+        leftSec = phaseTotalSec;
+        hideNotice();
+        renderTimer();
+      });
+      segBreak.addEventListener('click', () => {
+        stopInterval();
+        hasStarted = false;
+        phase = 'break';
+        phaseTotalSec = session.breakMin * 60;
+        leftSec = phaseTotalSec;
+        hideNotice();
+        renderTimer();
+      });
+
+      timerDisc.addEventListener('click', (e) => {
+        if (e.target.closest('#disc-pill') || e.target.closest('#disc-tag-btn')) return;
+        if (intervalId) pauseTimer();
+        else startOrResume();
+      });
+      timerDisc.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          if (intervalId) pauseTimer();
+          else startOrResume();
+        }
+      });
+
+      discPill.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (phase === 'focus') {
+          phase = completedRounds + 1 >= session.rounds ? 'long' : 'break';
+          phaseTotalSec = (phase === 'long' ? LONG_BREAK_MIN : session.breakMin) * 60;
+          leftSec = phaseTotalSec;
+        } else if (phase === 'break') {
+          currentRound = Math.min(session.rounds, completedRounds + 1);
+          phase = 'focus';
+          phaseTotalSec = session.focusMin * 60;
+          leftSec = phaseTotalSec;
+        } else {
+          completedRounds = 0;
+          currentRound = 1;
+          phase = 'focus';
+          phaseTotalSec = session.focusMin * 60;
+          leftSec = phaseTotalSec;
+        }
+        hideNotice();
+        renderTimer();
+      });
+
+      /* Edit Session */
+      function populateForm() {
+        fTitle.value = session.title;
+        fDate.value = session.date || todayISO();
+        fTime.value = session.time || nowTimeHHMM();
+        fCat.value = session.category || 'Study';
+        fRounds.value = session.rounds;
+        fFocus.value = session.focusMin;
+        fBreak.value = session.breakMin;
+        updateSliderBadges();
+      }
+      function updateSliderBadges() {
+        roundsBadge.textContent = fRounds.value;
+        focusBadge.textContent = fFocus.value + 'm';
+        breakBadge.textContent = fBreak.value + 'm';
+      }
+      [fRounds, fFocus, fBreak].forEach((el) => el.addEventListener('input', updateSliderBadges));
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        session = {
+          title: fTitle.value.trim() || 'Study',
+          date: fDate.value || todayISO(),
+          time: fTime.value || nowTimeHHMM(),
+          category: fCat.value || 'Study',
+          rounds: Number(fRounds.value) || 4,
+          focusMin: Number(fFocus.value) || 25,
+          breakMin: Number(fBreak.value) || 5,
+        };
+        try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (_) {}
+
+        stopInterval();
+        hasStarted = false;
+        elapsedFocusSec = 0;
+        completedRounds = 0;
+        currentRound = 1;
+        phase = 'focus';
+        phaseTotalSec = session.focusMin * 60;
+        leftSec = phaseTotalSec;
+        showNotice('Session saved! Tap the circle or Start Focus.');
+        renderTimer();
+        switchView('timer');
+      });
+
+      /* Statistics */
+      function buildWeekData(isPrev) {
+        const startOffset = isPrev ? 13 : 6;
+        const pts = [];
+        for (let i = 0; i < 7; i++) {
+          const daysAgo = startOffset - i;
+          const iso = isoOffsetDays(daysAgo);
+          const d = new Date();
+          d.setDate(d.getDate() - daysAgo);
+          const label = DAYS[d.getDay()];
+          const mins = logs.filter((l) => l.date === iso).reduce((sum, l) => sum + (Number(l.minutes) || 0), 0);
+          pts.push({ iso, label, mins });
+        }
+        return pts;
+      }
+
+      function renderStats() {
+        const isPrev = statsRange.value === 'prev';
+        const data = buildWeekData(isPrev);
+        const totalM = data.reduce((s, p) => s + p.mins, 0);
+        const dateSet = new Set(data.map((p) => p.iso));
+        const sessCount = logs.filter((l) => dateSet.has(l.date)).length;
+        const avgM = Math.round(totalM / 7);
+
+        kpiMins.textContent = totalM >= 60 ? (totalM / 60).toFixed(1) + 'h' : totalM + 'm';
+        kpiSess.textContent = String(sessCount);
+        kpiAvg.textContent = avgM + 'm';
+
+        const W = 360, H = 160, padX = 20, padTop = 30, padBot = 14;
+        const maxVal = Math.max(60, ...data.map((p) => p.mins));
+        const stepX = (W - padX * 2) / 6;
+        const coords = data.map((p, i) => ({
+          x: padX + i * stepX,
+          y: padTop + (1 - p.mins / maxVal) * (H - padTop - padBot),
+          mins: p.mins,
+          label: p.label,
+        }));
+
+        let lineD = 'M ' + coords[0].x + ' ' + coords[0].y;
+        for (let i = 0; i < coords.length - 1; i++) {
+          const p0 = coords[i], p1 = coords[i + 1];
+          const cx = (p0.x + p1.x) / 2;
+          lineD += ' C ' + cx + ' ' + p0.y + ', ' + cx + ' ' + p1.y + ', ' + p1.x + ' ' + p1.y;
+        }
+        const areaD = lineD + ' L ' + coords[coords.length - 1].x + ' ' + (H - padBot) + ' L ' + coords[0].x + ' ' + (H - padBot) + ' Z';
+
+        const active = coords[Math.max(0, Math.min(6, selectedDayIdx))];
+        const pillText = active.mins + ' min';
+        const pillW = Math.max(52, pillText.length * 7 + 14);
+        const pillX = Math.max(4, Math.min(W - pillW - 4, active.x - pillW / 2));
+        const pillY = Math.max(2, active.y - 30);
+
+        chartSvg.innerHTML =
+          '<defs>' +
+            '<linearGradient id="nxtLimeGrad" x1="0" y1="0" x2="0" y2="1">' +
+              '<stop offset="0%" stop-color="#B5FC30" stop-opacity="0.32"/>' +
+              '<stop offset="100%" stop-color="#B5FC30" stop-opacity="0"/>' +
+            '</linearGradient>' +
+          '</defs>' +
+          '<path d="' + areaD + '" fill="url(#nxtLimeGrad)"/>' +
+          '<path d="' + lineD + '" fill="none" stroke="#B5FC30" stroke-width="2.5" stroke-linecap="round"/>' +
+          '<line x1="' + active.x + '" y1="' + active.y + '" x2="' + active.x + '" y2="' + (H - padBot) + '" stroke="#B5FC30" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.85"/>' +
+          '<circle cx="' + active.x + '" cy="' + active.y + '" r="5" fill="#121214" stroke="#B5FC30" stroke-width="2.5"/>' +
+          '<rect x="' + pillX + '" y="' + pillY + '" width="' + pillW + '" height="20" rx="6" fill="#B5FC30"/>' +
+          '<text x="' + (pillX + pillW / 2) + '" y="' + (pillY + 13.5) + '" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0A0A0A">' + pillText + '</text>' +
+          coords.map((c, i) => '<rect class="chart-hit" data-idx="' + i + '" x="' + (c.x - stepX / 2) + '" y="0" width="' + stepX + '" height="' + H + '" fill="transparent"/>').join('');
+
+        chartSvg.querySelectorAll('.chart-hit').forEach((hit) => {
+          hit.addEventListener('click', () => {
+            selectedDayIdx = Number(hit.dataset.idx);
+            renderStats();
+          });
+        });
+
+        chartDays.innerHTML = data.map((p, i) => '<span class="' + (i === selectedDayIdx ? 'is-active' : '') + '">' + p.label + '</span>').join('');
+
+        const visible = showAllRecent ? logs : logs.slice(0, 3);
+        seeAllBtn.classList.toggle('hidden', logs.length <= 3);
+        seeAllBtn.textContent = showAllRecent ? 'Show Less' : 'See All';
+
+        if (!visible.length) {
+          recentList.innerHTML = '<div class="empty-msg">No sessions recorded yet. Start a Pomodoro session to see your progress!</div>';
+          return;
+        }
+
+        recentList.innerHTML = visible.map((item) => (
+          '<div class="recent-item">' +
+            '<span class="recent-ico" aria-hidden="true">' +
+              '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>' +
+            '</span>' +
+            '<div class="recent-main">' +
+              '<div class="recent-title">' + escapeHtml(item.title) + '</div>' +
+              '<div class="recent-sub">' + escapeHtml(item.category) + ' Category</div>' +
+            '</div>' +
+            '<div class="recent-right">' +
+              '<div class="recent-dur">' + item.minutes + ' mins</div>' +
+              '<div class="recent-time">' + escapeHtml(item.timeRange || item.date) + '</div>' +
+            '</div>' +
+          '</div>'
+        )).join('');
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (ch) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[ch]));
+      }
+
+      statsRange.addEventListener('change', () => {
+        selectedDayIdx = 6;
+        renderStats();
+      });
+      seeAllBtn.addEventListener('click', () => {
+        showAllRecent = !showAllRecent;
+        renderStats();
+      });
+
+      populateForm();
+      renderTimer();
+      renderStats();
+    })();
+
+    /* Gentle drifting snow & aurora-lit particles */
+    (function () {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const canvas = document.getElementById('snow-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let W = 0, H = 0, flakes = [];
+
+      function resize() {
+        W = canvas.width = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+      }
+      function makeFlake(randomY) {
+        const isLime = Math.random() < 0.34;
+        return {
+          x: Math.random() * W,
+          y: randomY ? Math.random() * H : -10,
+          r: 0.9 + Math.random() * 2.2,
+          vy: 0.65 + Math.random() * 1.45,
+          vx: -0.35 + Math.random() * 0.7,
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.28 + Math.random() * 0.56,
+          lime: isLime,
+        };
+      }
+      resize();
+      const count = Math.min(72, Math.max(42, Math.floor(W / 18)));
+      for (let i = 0; i < count; i++) flakes.push(makeFlake(true));
+      window.addEventListener('resize', resize);
+
+      function tick() {
+        const focusing = document.body.classList.contains('is-focusing');
+        const speed = focusing ? 1.45 : 0.7;
+        ctx.clearRect(0, 0, W, H);
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          f.phase += 0.018 * speed;
+          f.y += f.vy * speed;
+          f.x += (f.vx + Math.sin(f.phase) * 0.45) * speed;
+          if (f.y > H + 10 || f.x < -12 || f.x > W + 12) {
+            flakes[i] = makeFlake(false);
+          }
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = f.lime
+            ? 'rgba(181, 252, 48, ' + (focusing ? f.alpha : f.alpha * 0.6) + ')'
+            : 'rgba(255, 255, 255, ' + (focusing ? f.alpha : f.alpha * 0.7) + ')';
+          ctx.fill();
+        }
+        requestAnimationFrame(tick);
+      }
+      tick();
+    })();
+  </script>
+</body>
+</html>
