@@ -1,10 +1,12 @@
 /* ==========================================================================
-   NxtLearn AI — Doubt Chatbot Controller
+   NxtLearn AI — Doubt Chat Controller (Gemini-Inspired UX)
+   - Dynamic background states: idle / is-typing / is-thinking
    - First-time-only "How can I help you?" intro (persisted in localStorage)
-   - Recent chats history (persisted, searchable, grouped, deletable)
-   - File attachments: PDF / Docs, Photos, Camera, Google Drive picker
-   - Live Voice Input (Web Speech API with graceful fallback)
-   - Smart formatted local demo replies using student's onboarding subjects
+   - Open-canvas AI replies + frosted glass user bubbles
+   - Complete action row: Like, Dislike, Regenerate, Copy, Share
+   - Share modal: Copy text, WhatsApp share, Native Web Share API
+   - Attachments: PDF / Docs, Photos, Camera, Google Drive picker
+   - Zero-dropdown Voice Input (backend STT auto-detect hook ready!)
    ========================================================================== */
 
 (function () {
@@ -15,7 +17,7 @@
   const THEME_KEY = 'nxtlearn_theme';
 
   /* ------------------------------------------------------------------------
-     Read Student Profile from Onboarding / Dashboard
+     Read Student Profile
      ------------------------------------------------------------------------ */
   function readProfile() {
     let name = 'Student';
@@ -52,12 +54,12 @@
   const scrim = document.getElementById('sidebar-scrim');
   const recentListEl = document.getElementById('recent-chats-list');
   const searchInput = document.getElementById('chat-search');
-  const topTitleEl = document.getElementById('topbar-chat-title');
-  const composerBox = document.getElementById('composer-box');
+  const topShareBtn = document.getElementById('tb-share-chat');
   const chatScroll = document.getElementById('chat-scroll');
   const welcomeEl = document.getElementById('welcome-state');
   const welcomeHeading = document.getElementById('welcome-heading');
   const messagesEl = document.getElementById('messages-list');
+  const composerBox = document.getElementById('composer-box');
   const chatInput = document.getElementById('chat-input');
   const sendBtn = document.getElementById('send-btn');
   const attachBtn = document.getElementById('attach-btn');
@@ -66,6 +68,9 @@
   const micBtn = document.getElementById('mic-btn');
   const voiceBanner = document.getElementById('voice-banner');
   const voiceStatus = document.getElementById('voice-status');
+  const shareModal = document.getElementById('share-modal');
+  const sharePreview = document.getElementById('share-preview');
+  const shareNativeBtn = document.getElementById('share-native-btn');
   const driveModal = document.getElementById('drive-modal');
   const driveListEl = document.getElementById('drive-files-list');
   const toastEl = document.getElementById('dt-toast');
@@ -78,13 +83,13 @@
   document.getElementById('sb-user-name').textContent = profile.name;
   document.getElementById('sb-user-avatar').textContent = (profile.name[0] || 'S').toUpperCase();
   document.getElementById('sb-user-sub').textContent = profile.ctxLabel;
-  welcomeHeading.innerHTML = `Hello, <span class="dt-accent-grad">${escapeHtml(profile.name)}</span>`;
+  welcomeHeading.textContent = 'Ready when you are';
   if (profile.hardest) {
-    document.getElementById('pc-explain-title').textContent = `Explain ${profile.hardest}`;
+    document.getElementById('pc-explain-title').textContent = `Explain ${profile.hardest} simply`;
   }
 
   /* ------------------------------------------------------------------------
-     Toast Helper
+     Helpers
      ------------------------------------------------------------------------ */
   let toastTimer = null;
   function showToast(msg) {
@@ -100,24 +105,30 @@
     }[c]));
   }
 
-  /* ------------------------------------------------------------------------
-     Theme Toggle (Synced across all pages)
-     ------------------------------------------------------------------------ */
-  function applyTheme(t) {
-    root.setAttribute('data-theme', t);
-    const dark = t === 'dark';
-    document.querySelectorAll('.i-moon').forEach((el) => el.classList.toggle('hidden', dark));
-    document.querySelectorAll('.i-sun').forEach((el) => el.classList.toggle('hidden', !dark));
-    try { localStorage.setItem(THEME_KEY, t); } catch (_) {}
+  function copyText(text, okMsg = 'Copied to clipboard') {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast(okMsg)).catch(() => fallbackCopy(text, okMsg));
+    } else {
+      fallbackCopy(text, okMsg);
+    }
   }
-  applyTheme(root.getAttribute('data-theme') || 'dark');
-  const flipTheme = () => applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-  document.getElementById('tb-theme-btn')?.addEventListener('click', flipTheme);
-  document.getElementById('sb-theme-btn')?.addEventListener('click', flipTheme);
+  function fallbackCopy(text, okMsg) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast(okMsg); } catch (_) { showToast('Copy unavailable'); }
+    ta.remove();
+  }
+
+  /* Sync theme saved from Settings */
+  const savedTheme = (() => { try { return localStorage.getItem(THEME_KEY) || 'dark'; } catch (_) { return 'dark'; } })();
+  root.setAttribute('data-theme', savedTheme === 'light' ? 'light' : 'dark');
 
   /* ------------------------------------------------------------------------
      First-Time-Only Intro ("How can I help you?")
-     Persisted permanently in localStorage so it only ever plays once!
      ------------------------------------------------------------------------ */
   (function runFirstVisitIntro() {
     if (!introEl || !root.classList.contains('doubt-intro-pending')) return;
@@ -157,24 +168,16 @@
   })();
 
   /* ------------------------------------------------------------------------
-     Sidebar Open / Close (Desktop collapse + Mobile drawer)
+     Sidebar Open / Close
      ------------------------------------------------------------------------ */
   const isDesktop = () => window.innerWidth >= 1024;
   function openSidebar() {
-    if (isDesktop()) {
-      sidebar.classList.remove('collapsed');
-    } else {
-      sidebar.classList.add('open');
-      scrim.classList.add('open');
-    }
+    if (isDesktop()) sidebar.classList.remove('collapsed');
+    else { sidebar.classList.add('open'); scrim.classList.add('open'); }
   }
   function closeSidebar() {
-    if (isDesktop()) {
-      sidebar.classList.add('collapsed');
-    } else {
-      sidebar.classList.remove('open');
-      scrim.classList.remove('open');
-    }
+    if (isDesktop()) sidebar.classList.add('collapsed');
+    else { sidebar.classList.remove('open'); scrim.classList.remove('open'); }
   }
   document.getElementById('sb-open-btn').addEventListener('click', () => {
     if (isDesktop()) sidebar.classList.toggle('collapsed');
@@ -183,8 +186,17 @@
   document.getElementById('sb-close-btn').addEventListener('click', closeSidebar);
   scrim.addEventListener('click', closeSidebar);
 
+  /* More ideas toggle */
+  const moreBtn = document.getElementById('more-ideas-btn');
+  const moreLbl = document.getElementById('more-ideas-lbl');
+  moreBtn.addEventListener('click', () => {
+    const isOpen = moreBtn.classList.toggle('open');
+    document.querySelectorAll('.dt-extra-prompt').forEach((el) => el.classList.toggle('hidden', !isOpen));
+    moreLbl.textContent = isOpen ? 'Fewer ideas' : 'More ideas';
+  });
+
   /* ------------------------------------------------------------------------
-     Chat Storage & Seeded Sample History
+     Chat Storage & Recent Chats
      ------------------------------------------------------------------------ */
   function loadChats() {
     try {
@@ -195,7 +207,7 @@
       }
     } catch (_) {}
     const now = Date.now();
-    const subj = profile.hardest || profile.subjects[0] || 'Signals & Systems';
+    const subj = profile.hardest || profile.subjects[0] || 'Physics';
     return [
       {
         id: 'seed-1',
@@ -211,13 +223,13 @@
       },
       {
         id: 'seed-2',
-        title: 'Time management before exams',
-        updatedAt: now - 86400 * 1000 * 1,
+        title: 'Evening 2-hour study plan',
+        updatedAt: now - 86400 * 1000,
         messages: [
           { role: 'user', text: 'How do I split a 2-hour evening study slot?', files: [] },
           {
             role: 'ai',
-            text: `Try the **50 / 10 / 45 / 15** rhythm:\n\n1. **50 min:** Tackle your toughest topic first while focus is highest.\n2. **10 min:** Walk away from screens — hydrate & stretch.\n3. **45 min:** Solve 5 practice questions or summarize notes in your own words.\n4. **15 min:** Quick active recall without looking at the textbook.`
+            text: `Try the **50 / 10 / 45 / 15** rhythm:\n\n1. **50 min:** Tackle your toughest topic first while focus is highest.\n2. **10 min:** Step away from screens — hydrate & stretch.\n3. **45 min:** Solve 5 practice questions or summarize notes in your own words.\n4. **15 min:** Quick active recall without looking at the book.`
           }
         ]
       }
@@ -226,21 +238,19 @@
 
   let chats = loadChats();
   let activeChatId = null;
-  let pendingFiles = []; // { id, name, size, kind: 'image'|'pdf'|'doc'|'drive', dataUrl? }
+  let pendingFiles = [];
   let isGenerating = false;
   let genTimer = null;
+  let thinkStepTimer = null;
+  let currentShareText = '';
 
   function saveChats() {
     try { localStorage.setItem(CHATS_KEY, JSON.stringify(chats.slice(0, 40))); } catch (_) {}
   }
-
   function getActiveChat() {
     return chats.find((c) => c.id === activeChatId) || null;
   }
 
-  /* ------------------------------------------------------------------------
-     Render Recent Chats Sidebar (Grouped: Today / Yesterday / Earlier)
-     ------------------------------------------------------------------------ */
   function renderRecentChats() {
     const q = (searchInput.value || '').trim().toLowerCase();
     const filtered = chats
@@ -304,15 +314,15 @@
   searchInput.addEventListener('input', renderRecentChats);
 
   /* ------------------------------------------------------------------------
-     Open / Start New Chat
+     Open / New Chat & Top Share Button
      ------------------------------------------------------------------------ */
   function startNewChat() {
     stopGenerating();
     activeChatId = null;
-    if (topTitleEl) topTitleEl.textContent = 'Doubt AI';
     welcomeEl.classList.remove('hidden');
     messagesEl.classList.add('hidden');
     messagesEl.innerHTML = '';
+    topShareBtn.classList.add('hidden');
     renderRecentChats();
     if (!isDesktop()) closeSidebar();
     chatInput.focus();
@@ -323,11 +333,11 @@
     if (!chat) return;
     stopGenerating();
     activeChatId = chat.id;
-    if (topTitleEl) topTitleEl.textContent = chat.title || 'Doubt AI';
     welcomeEl.classList.add('hidden');
     messagesEl.classList.remove('hidden');
     messagesEl.innerHTML = '';
     chat.messages.forEach((m, idx) => appendMessageDOM(m, idx === chat.messages.length - 1));
+    topShareBtn.classList.toggle('hidden', !chat.messages.length);
     scrollToBottom();
     renderRecentChats();
   }
@@ -335,8 +345,42 @@
   document.getElementById('new-chat-btn').addEventListener('click', startNewChat);
   document.getElementById('tb-new-chat').addEventListener('click', startNewChat);
 
+  /* Share Modal */
+  function openShareModal(text, title = 'Share') {
+    currentShareText = text.trim();
+    if (!currentShareText) return;
+    document.getElementById('share-modal-title').textContent = title;
+    sharePreview.textContent = currentShareText.length > 420 ? currentShareText.slice(0, 420) + '…' : currentShareText;
+    shareNativeBtn.classList.toggle('hidden', !navigator.share);
+    shareModal.classList.add('open');
+  }
+
+  topShareBtn.addEventListener('click', () => {
+    const chat = getActiveChat();
+    if (!chat || !chat.messages.length) return;
+    const transcript = chat.messages
+      .map((m) => `${m.role === 'user' ? profile.name : 'NxtLearn AI'}: ${m.text || ''}`)
+      .join('\n\n');
+    openShareModal(`${chat.title}\n\n${transcript}`, 'Share chat');
+  });
+
+  document.getElementById('share-copy-btn').addEventListener('click', () => {
+    copyText(currentShareText, 'Copied to clipboard');
+    shareModal.classList.remove('open');
+  });
+  document.getElementById('share-wa-btn').addEventListener('click', () => {
+    window.open(`https://wa.me/?text=${encodeURIComponent(currentShareText)}`, '_blank', 'noopener');
+    shareModal.classList.remove('open');
+  });
+  shareNativeBtn.addEventListener('click', () => {
+    navigator.share?.({ title: 'NxtLearn AI', text: currentShareText }).catch(() => {});
+    shareModal.classList.remove('open');
+  });
+  document.getElementById('share-close-btn').addEventListener('click', () => shareModal.classList.remove('open'));
+  shareModal.addEventListener('click', (e) => { if (e.target === shareModal) shareModal.classList.remove('open'); });
+
   /* ------------------------------------------------------------------------
-     Markdown-Lite Formatter for AI Responses
+     Markdown-Lite Formatter
      ------------------------------------------------------------------------ */
   function formatRichText(raw) {
     const escaped = escapeHtml(raw);
@@ -373,16 +417,12 @@
     return html;
   }
 
+  /* ------------------------------------------------------------------------
+     Append Message DOM (with Gemini-style full action row!)
+     ------------------------------------------------------------------------ */
   function appendMessageDOM(msg, isLast) {
     const wrap = document.createElement('div');
     wrap.className = `dt-msg ${msg.role}`;
-
-    if (msg.role === 'ai') {
-      const av = document.createElement('div');
-      av.className = 'dt-msg-avatar';
-      av.innerHTML = `<svg width="20" height="17" viewBox="0 0 64 52" fill="none"><circle cx="14.5" cy="16.5" r="7.2" fill="#B5FC30"/><path d="M5 42.5V36C5 32.134 8.134 29 12 29H17.5C20.538 29 23 26.538 23 23.5V22C23 18.134 26.134 15 30 15H35.5C38.538 15 41 12.538 41 9.5V8.5C41 4.91 43.91 2 47.5 2H52.5C56.09 2 59 4.91 59 8.5V42.5C59 46.642 55.642 50 51.5 50H12.5C8.358 50 5 46.642 5 42.5Z" fill="currentColor"/></svg>`;
-      wrap.appendChild(av);
-    }
 
     const body = document.createElement('div');
     body.className = 'dt-msg-body';
@@ -417,21 +457,33 @@
     if (msg.role === 'ai' && msg.text) {
       const acts = document.createElement('div');
       acts.className = 'dt-msg-actions';
-      const copyBtn = document.createElement('button');
-      copyBtn.type = 'button';
-      copyBtn.className = 'dt-act-btn';
-      copyBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span>`;
-      copyBtn.addEventListener('click', () => {
-        navigator.clipboard?.writeText(msg.text).then(() => showToast('Copied answer')).catch(() => showToast('Copied'));
+
+      const makeAct = (title, svg, onClick) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'dt-act-btn';
+        b.title = title;
+        b.setAttribute('aria-label', title);
+        b.innerHTML = svg;
+        b.addEventListener('click', () => onClick(b));
+        return b;
+      };
+
+      const likeBtn = makeAct('Good response', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>', (b) => {
+        const on = b.classList.toggle('is-active');
+        if (on) dislikeBtn.classList.remove('is-active');
+        showToast(on ? 'Thanks for the feedback!' : 'Feedback removed');
       });
-      acts.appendChild(copyBtn);
+      const dislikeBtn = makeAct('Needs work', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg>', (b) => {
+        const on = b.classList.toggle('is-active');
+        if (on) likeBtn.classList.remove('is-active');
+        showToast(on ? 'Feedback noted' : 'Feedback removed');
+      });
+      acts.appendChild(likeBtn);
+      acts.appendChild(dislikeBtn);
 
       if (isLast) {
-        const regenBtn = document.createElement('button');
-        regenBtn.type = 'button';
-        regenBtn.className = 'dt-act-btn';
-        regenBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Regenerate</span>`;
-        regenBtn.addEventListener('click', () => {
+        acts.appendChild(makeAct('Regenerate', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>', () => {
           const chat = getActiveChat();
           if (!chat || isGenerating) return;
           const lastUser = [...chat.messages].reverse().find((m) => m.role === 'user');
@@ -439,10 +491,25 @@
           chat.messages.pop();
           wrap.remove();
           generateReply(chat, lastUser.text, lastUser.files || []);
-        });
-        acts.appendChild(regenBtn);
+        }));
       }
+
+      acts.appendChild(makeAct('Copy answer', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>', () => {
+        copyText(msg.text, 'Copied answer');
+      }));
+
+      acts.appendChild(makeAct('Share answer', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v14"/></svg>', () => {
+        openShareModal(msg.text, 'Share answer');
+      }));
+
       body.appendChild(acts);
+
+      if (isLast) {
+        const disc = document.createElement('p');
+        disc.className = 'dt-answer-note';
+        disc.textContent = 'NxtLearn AI can make mistakes — verify key exam formulas.';
+        body.appendChild(disc);
+      }
     }
 
     wrap.appendChild(body);
@@ -457,7 +524,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     Context-Aware Local Demo Response Builder (Ready for AI API backend!)
+     Context-Aware Demo Reply Builder
      ------------------------------------------------------------------------ */
   function buildReplyText(prompt, files) {
     const p = prompt.toLowerCase();
@@ -465,28 +532,30 @@
 
     if (files && files.length) {
       const names = files.map((f) => `**${f.name}**`).join(', ');
-      return `Got ${names}! I've indexed your attachment for this session.\n\n- **Quick approach:** Break the problem into **Given → Formula → Step-by-step substitution → Final unit check**.\n- **Exam tip:** Highlight the key equations and draw a neat block diagram if asked for 7+ marks.\n\nTell me which **question number or topic** inside the file you want me to solve first!`;
+      return `Got ${names}! I've reviewed your attachment.\n\n- **Quick approach:** Break it into **Given → Formula → Step-by-step substitution → Unit check**.\n- **Exam tip:** Highlight key equations and draw a neat diagram if it carries 7+ marks.\n\nTell me which **question number or topic** inside the file you want solved first!`;
     }
     if (p.includes('quiz') || p.includes('mcq')) {
-      return `Here are **3 quick practice MCQs** for **${subj}**:\n\n1. Which principle forms the foundation of solving typical ${subj} problems?\n   - A) First-principles decomposition  B) Random guessing  C) Skipping units\n2. During revision, what improves recall the fastest?\n   - A) Passive re-reading  B) Active recall & short self-tests  C) Highlighting every line\n3. Before submitting a numerical answer, always double-check:\n   - A) Sign & units  B) Page margin  C) Ink color\n\nReply with your answers (like \`1-A, 2-B, 3-A\`) and I'll score you!`;
+      return `Here are **3 quick MCQs** for **${subj}**:\n\n1. What is the best first step when solving a complex ${subj} problem?\n   - A) First-principles breakdown  B) Guessing  C) Skipping units\n2. Which habit boosts exam recall fastest?\n   - A) Passive re-reading  B) Active recall & short self-tests  C) Highlighting everything\n3. Before boxing your final answer, always verify:\n   - A) Sign & units  B) Margin width  C) Pen color\n\nReply like \`1-A, 2-B, 3-A\` and I'll score you!`;
     }
     if (p.includes('deriv')) {
-      return `Here's a clean **step-by-step derivation template** you can use in exams for **${subj}**:\n\n1. **State Assumptions:** Write 2 crisp lines defining the system and boundary conditions.\n2. **Starting Law:** Begin with the fundamental equation and label every variable.\n3. **Algebraic Steps:** Show each transition clearly on a separate line (markers award step marks!).\n4. **Box the Final Result:** Verify dimensions and mention one special case.\n\nSend me the exact equation or theorem name and I'll write out the full derivation.`;
+      return `Clean **step-by-step derivation template** for **${subj}**:\n\n1. **Assumptions:** State the system and boundary conditions in 2 crisp lines.\n2. **Starting Law:** Write the governing equation and label every symbol.\n3. **Transitions:** Keep each algebraic step on its own line (earns partial marks!).\n4. **Final Result:** Box the answer, verify dimensions, and note one special case.`;
     }
-    if (p.includes('explain') || p.includes('what is') || p.includes('how')) {
-      return `Let's break down **"${prompt.slice(0, 72)}"** simply:\n\n- **Core Idea:** Focus on *why* it works before memorizing formulas.\n- **Visual Analogy:** Picture it as input → transformation → output so you can recall it under exam pressure.\n- **Common Trap:** Students often drop boundary conditions or signs — double check those first.\n\nWould you like a **worked numerical example**, **short 5-mark note**, or **3 MCQs** on this?`;
+    if (p.includes('plan') || p.includes('2-hour') || p.includes('study session')) {
+      return `Here's a focused **2-hour study plan** for **${subj}**:\n\n1. **0:00 – 0:50:** Deep concept study on the toughest chapter.\n2. **0:50 – 1:00:** Short screen-free break & water.\n3. **1:00 – 1:45:** Solve 5 exam-style questions without peeking.\n4. **1:45 – 2:00:** Active recall summary — list the 3 key formulas from memory.`;
     }
-    return `Great question, **${profile.name}**! Here's how I'd approach **"${prompt.slice(0, 80)}"**:\n\n1. Identify the core concept and write down the exact rule or formula.\n2. Connect it to a small worked example so the idea locks in.\n3. Practice 1–2 past exam questions to build speed and confidence.\n\nWant a **shorter exam-ready summary**, a **step-by-step solution**, or **practice MCQs**? *(Live AI API connects in the backend phase.)*`;
+    return `Hey **${profile.name}**! Here's a clear breakdown of **"${prompt.slice(0, 72)}"**:\n\n- **Core idea:** Understand *why* the rule works before memorizing formulas.\n- **Mental model:** Think in terms of **Input → Rule → Output** to recall quickly in exams.\n- **Next step:** Practice 1–2 past-paper questions right after reading this.\n\nWant a **worked example**, **5-mark exam note**, or **3 MCQs** on this?`;
   }
 
   function updateSendState() {
     if (isGenerating) {
       sendBtn.disabled = false;
+      sendBtn.classList.add('is-stopping');
       sendBtn.querySelector('.i-send').classList.add('hidden');
       sendBtn.querySelector('.i-stop').classList.remove('hidden');
       sendBtn.setAttribute('aria-label', 'Stop generating');
       return;
     }
+    sendBtn.classList.remove('is-stopping');
     sendBtn.querySelector('.i-send').classList.remove('hidden');
     sendBtn.querySelector('.i-stop').classList.add('hidden');
     sendBtn.setAttribute('aria-label', 'Send message');
@@ -497,38 +566,49 @@
     if (!isGenerating) return;
     isGenerating = false;
     clearTimeout(genTimer);
+    clearTimeout(thinkStepTimer);
+    document.body.classList.remove('is-thinking');
     document.getElementById('typing-node')?.remove();
     updateSendState();
   }
 
   function generateReply(chat, userText, files) {
     isGenerating = true;
+    document.body.classList.remove('is-typing');
+    document.body.classList.add('is-thinking');
     updateSendState();
 
     const typingWrap = document.createElement('div');
     typingWrap.id = 'typing-node';
     typingWrap.className = 'dt-msg ai';
     typingWrap.innerHTML = `
-      <div class="dt-msg-avatar">
-        <svg width="20" height="17" viewBox="0 0 64 52" fill="none"><circle cx="14.5" cy="16.5" r="7.2" fill="#B5FC30"/><path d="M5 42.5V36C5 32.134 8.134 29 12 29H17.5C20.538 29 23 26.538 23 23.5V22C23 18.134 26.134 15 30 15H35.5C38.538 15 41 12.538 41 9.5V8.5C41 4.91 43.91 2 47.5 2H52.5C56.09 2 59 4.91 59 8.5V42.5C59 46.642 55.642 50 51.5 50H12.5C8.358 50 5 46.642 5 42.5Z" fill="currentColor"/></svg>
+      <div class="dt-thinking-row">
+        <span class="dt-spark-loader" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span id="thinking-label" class="dt-thinking-txt">Understanding your doubt…</span>
       </div>
-      <div class="dt-msg-body"><div class="dt-bubble"><div class="dt-typing"><span></span><span></span><span></span></div></div></div>
     `;
     messagesEl.appendChild(typingWrap);
     scrollToBottom();
 
+    thinkStepTimer = setTimeout(() => {
+      const lbl = document.getElementById('thinking-label');
+      if (lbl) lbl.textContent = 'Structuring a clear answer…';
+    }, 950);
+
     genTimer = setTimeout(() => {
       typingWrap.remove();
+      document.body.classList.remove('is-thinking');
       const reply = { role: 'ai', text: buildReplyText(userText, files) };
       chat.messages.push(reply);
       chat.updatedAt = Date.now();
       saveChats();
       renderRecentChats();
       isGenerating = false;
+      topShareBtn.classList.remove('hidden');
       appendMessageDOM(reply, true);
       updateSendState();
       scrollToBottom();
-    }, 950);
+    }, 2050);
   }
 
   /* ------------------------------------------------------------------------
@@ -551,7 +631,6 @@
       };
       chats.unshift(chat);
       activeChatId = chat.id;
-      if (topTitleEl) topTitleEl.textContent = chat.title;
       welcomeEl.classList.add('hidden');
       messagesEl.classList.remove('hidden');
     }
@@ -564,8 +643,8 @@
 
     chatInput.value = '';
     chatInput.style.height = 'auto';
-    composerBox?.classList.remove('is-typing');
-    document.body.classList.remove('is-composer-active');
+    composerBox.classList.remove('is-typing');
+    document.body.classList.remove('is-typing');
     pendingFiles = [];
     renderAttachStrip();
     closeAttachMenu();
@@ -576,24 +655,21 @@
   }
 
   sendBtn.addEventListener('click', () => sendMessage());
-  let typingPulseTimer = null;
   chatInput.addEventListener('input', () => {
     chatInput.style.height = 'auto';
     chatInput.style.height = Math.min(chatInput.scrollHeight, 160) + 'px';
     const hasTxt = !!chatInput.value.trim();
-    composerBox?.classList.toggle('is-typing', hasTxt);
-    document.body.classList.toggle('is-composer-active', hasTxt || listening);
-    clearTimeout(typingPulseTimer);
-    if (!hasTxt && !listening) composerBox?.classList.remove('is-typing');
+    composerBox.classList.toggle('is-typing', hasTxt);
+    if (!isGenerating) document.body.classList.toggle('is-typing', hasTxt || listening);
     updateSendState();
   });
   chatInput.addEventListener('focus', () => {
-    document.body.classList.add('is-composer-active');
+    if (!isGenerating) document.body.classList.add('is-typing');
   });
   chatInput.addEventListener('blur', () => {
-    if (!chatInput.value.trim() && !listening) {
-      document.body.classList.remove('is-composer-active');
-      composerBox?.classList.remove('is-typing');
+    if (!chatInput.value.trim() && !listening && !isGenerating) {
+      document.body.classList.remove('is-typing');
+      composerBox.classList.remove('is-typing');
     }
   });
   chatInput.addEventListener('keydown', (e) => {
@@ -603,20 +679,21 @@
     }
   });
 
-  /* Quick Prompt Cards */
-  document.querySelectorAll('.dt-prompt-card').forEach((card) => {
-    card.addEventListener('click', () => {
-      const t = card.dataset.promptType;
-      const subj = profile.hardest || profile.subjects[0] || 'Signals & Systems';
+  /* Quick Prompt Rows */
+  document.querySelectorAll('.dt-prompt-row').forEach((row) => {
+    row.addEventListener('click', () => {
+      const t = row.dataset.promptType;
+      const subj = profile.hardest || profile.subjects[0] || 'Physics';
       if (t === 'explain') sendMessage(`Explain the key concepts of ${subj} simply with an example.`);
-      else if (t === 'attach') { toggleAttachMenu(true); }
+      else if (t === 'attach') toggleAttachMenu(true);
       else if (t === 'quiz') sendMessage(`Give me a 3-question practice MCQ quiz on ${subj}.`);
       else if (t === 'derive') sendMessage(`Show me a step-by-step derivation structure for ${subj}.`);
+      else if (t === 'plan') sendMessage(`Plan a 2-hour focused study session for ${subj}.`);
     });
   });
 
   /* ------------------------------------------------------------------------
-     Attachments Menu (+ PDF, Photos, Camera, Google Drive)
+     Attachments (+ PDF, Photos, Camera, Google Drive)
      ------------------------------------------------------------------------ */
   function toggleAttachMenu(forceOpen) {
     const willOpen = typeof forceOpen === 'boolean' ? forceOpen : !attachMenu.classList.contains('open');
@@ -624,7 +701,6 @@
     attachBtn.setAttribute('aria-expanded', String(willOpen));
   }
   function closeAttachMenu() { toggleAttachMenu(false); }
-
   attachBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleAttachMenu(); });
   attachMenu.addEventListener('click', (e) => e.stopPropagation());
   document.addEventListener('click', closeAttachMenu);
@@ -654,11 +730,8 @@
       const ext = (file.name.split('.').pop() || '').toUpperCase().slice(0, 4) || 'FILE';
       const item = {
         id: 'f-' + Math.random().toString(36).slice(2, 8),
-        name: file.name,
-        size: formatSize(file.size),
-        kind: isImg ? 'image' : 'doc',
-        ext,
-        dataUrl: null
+        name: file.name, size: formatSize(file.size),
+        kind: isImg ? 'image' : 'doc', ext, dataUrl: null
       };
       if (isImg) {
         const reader = new FileReader();
@@ -671,7 +744,6 @@
     updateSendState();
     chatInput.focus();
   }
-
   inputPdf.addEventListener('change', () => { handleSelectedFiles(inputPdf.files); inputPdf.value = ''; });
   inputPhoto.addEventListener('change', () => { handleSelectedFiles(inputPhoto.files); inputPhoto.value = ''; });
   inputCamera.addEventListener('change', () => { handleSelectedFiles(inputCamera.files); inputCamera.value = ''; });
@@ -697,7 +769,7 @@
     });
   }
 
-  /* Google Drive Quick Picker Modal */
+  /* Google Drive Picker */
   const SAMPLE_DRIVE_FILES = [
     { name: 'KTU_Module3_Summary.pdf', ext: 'PDF', size: '1.8 MB' },
     { name: 'Solved_Previous_Year_Paper.pdf', ext: 'PDF', size: '2.4 MB' },
@@ -711,13 +783,7 @@
       b.className = 'dt-drive-item';
       b.innerHTML = `<div><strong>${escapeHtml(df.name)}</strong><small>Google Drive · ${df.size}</small></div><span class="dt-att-badge">${df.ext}</span>`;
       b.addEventListener('click', () => {
-        pendingFiles.push({
-          id: 'd-' + Math.random().toString(36).slice(2, 8),
-          name: df.name,
-          size: df.size,
-          kind: 'drive',
-          ext: df.ext
-        });
+        pendingFiles.push({ id: 'd-' + Math.random().toString(36).slice(2, 8), name: df.name, size: df.size, kind: 'drive', ext: df.ext });
         renderAttachStrip();
         updateSendState();
         driveModal.classList.remove('open');
@@ -731,13 +797,7 @@
   driveModal.addEventListener('click', (e) => { if (e.target === driveModal) driveModal.classList.remove('open'); });
 
   /* ------------------------------------------------------------------------
-     Voice Input — Zero-Dropdown Architecture (Auto-Detect Ready!)
-     - Plug window.NXT_STT_ENDPOINT (e.g. Whisper / Gemini Audio backend API)
-       to record via MediaRecorder and auto-detect ANY language automatically
-       (Malayalam, English, Hindi, Arabic, Tamil, etc.) — just like ChatGPT!
-     - In local browser-only preview (no backend endpoint yet), uses the
-       browser's Web Speech API with the user's device/system locale (no manual
-       dropdown clutter).
+     Voice Input (Zero-dropdown; ready for Whisper/Gemini STT backend)
      ------------------------------------------------------------------------ */
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
   let recognition = null;
@@ -748,18 +808,16 @@
   function setListeningUI(on, labelText) {
     listening = on;
     micBtn.classList.toggle('is-listening', on);
-    composerBox?.classList.toggle('is-listening', on);
-    document.body.classList.toggle('is-composer-active', on || !!chatInput.value.trim());
+    composerBox.classList.toggle('is-listening', on);
+    if (!isGenerating) document.body.classList.toggle('is-typing', on || !!chatInput.value.trim());
     voiceBanner.classList.toggle('hidden', !on);
-    if (labelText && voiceStatus) voiceStatus.textContent = labelText;
+    if (labelText) voiceStatus.textContent = labelText;
   }
 
   function stopVoice() {
     setListeningUI(false);
     if (recognition) { try { recognition.stop(); } catch (_) {} recognition = null; }
-    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-      try { mediaRecorder.stop(); } catch (_) {}
-    }
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') { try { mediaRecorder.stop(); } catch (_) {} }
   }
 
   async function startAudioEndpointVoice() {
@@ -783,38 +841,24 @@
             chatInput.value = (chatInput.value ? chatInput.value.trimEnd() + ' ' : '') + data.text.trim();
             chatInput.dispatchEvent(new Event('input'));
           }
-        } catch (_) {
-          showToast('Transcription failed — check STT endpoint');
-        }
+        } catch (_) { showToast('Transcription failed'); }
       };
       mediaRecorder.start();
-    } catch (_) {
-      stopVoice();
-      showToast('Allow microphone permission');
-    }
+    } catch (_) { stopVoice(); showToast('Allow microphone permission'); }
   }
 
   function startVoice() {
     if (listening) { stopVoice(); return; }
-
-    /* True multi-language auto-detect when AI audio API endpoint is configured */
     if (window.NXT_STT_ENDPOINT && navigator.mediaDevices?.getUserMedia && window.MediaRecorder) {
       startAudioEndpointVoice();
       return;
     }
-
-    /* Browser local preview fallback: zero dropdown, uses OS/browser locale */
-    if (!SpeechRec) {
-      showToast('Voice input is not supported in this browser');
-      return;
-    }
+    if (!SpeechRec) { showToast('Voice input is not supported in this browser'); return; }
     try {
       recognition = new SpeechRec();
       recognition.interimResults = true;
       recognition.continuous = true;
-      // Leave lang unset so Chromium uses the user's primary system/browser locale
       const baseText = chatInput.value ? chatInput.value.trimEnd() + ' ' : '';
-
       recognition.onstart = () => setListeningUI(true, 'Listening…');
       recognition.onresult = (event) => {
         let interim = '';
@@ -827,7 +871,7 @@
         chatInput.value = (baseText + finalStr + interim).trimStart();
         chatInput.style.height = 'auto';
         chatInput.style.height = Math.min(chatInput.scrollHeight, 160) + 'px';
-        composerBox?.classList.toggle('is-typing', !!chatInput.value.trim());
+        composerBox.classList.toggle('is-typing', !!chatInput.value.trim());
         updateSendState();
       };
       recognition.onerror = (err) => {
@@ -837,10 +881,7 @@
       };
       recognition.onend = () => stopVoice();
       recognition.start();
-    } catch (_) {
-      stopVoice();
-      showToast('Microphone unavailable');
-    }
+    } catch (_) { stopVoice(); showToast('Microphone unavailable'); }
   }
 
   micBtn.addEventListener('click', startVoice);
