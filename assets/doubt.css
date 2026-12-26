@@ -996,6 +996,33 @@ html.doubt-intro-pending .dt-intro { display: flex; }
 }
 .dt-send-btn:not(:disabled):active { transform: scale(0.9); }
 
+.dt-composer-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-top: 7px;
+  min-height: 15px;
+}
+.dt-privacy-note {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--faint);
+  text-align: center;
+}
+.dt-char-count {
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+.dt-char-count.is-limit {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
 /* ==========================================================================
    MODALS (Share + Google Drive) & TOAST
    ========================================================================== */

@@ -15,32 +15,75 @@
   const INTRO_KEY = 'nxt_doubt_intro_seen';
   const CHATS_KEY = 'nxt_doubt_chats_v1';
   const THEME_KEY = 'nxtlearn_theme';
+  const API_ENDPOINT = '/api/chat';
+  const MAX_MESSAGE_LENGTH = 1000;
+  const CHAT_HISTORY_LIMIT = 6;
+  const CHAR_WARN_AT = 800;
 
   /* ------------------------------------------------------------------------
-     Read Student Profile
+     Read Student Profile (only non-PII study fields leave the browser)
      ------------------------------------------------------------------------ */
   function readProfile() {
     let name = 'Student';
     let subjects = [];
     let hardest = '';
+    let course = '';
+    let semester = '';
     let ctxLabel = 'Doubt AI · Ready';
     try {
       const ob = JSON.parse(localStorage.getItem('nxtlearn_onboarding') || 'null');
       if (ob && typeof ob === 'object') {
         if (ob.name && ob.name.trim()) name = ob.name.trim().split(/\s+/)[0];
-        if (Array.isArray(ob.subjects)) subjects = ob.subjects;
-        if (ob.hardest) hardest = ob.hardest;
-        if (ob.level === 'college' && ob.uni && ob.course) {
-          ctxLabel = `${ob.uni} · ${ob.course}${ob.sem ? ' ' + ob.sem : ''}`;
-        } else if (ob.board && ob.cls) {
-          ctxLabel = `${ob.board} · Class ${ob.cls}`;
+        if (Array.isArray(ob.subjects)) {
+          subjects = ob.subjects
+            .filter((s) => typeof s === 'string' && s.trim())
+            .map((s) => s.trim())
+            .slice(0, 15);
+        }
+        if (typeof ob.hardest === 'string' && ob.hardest.trim()) hardest = ob.hardest.trim();
+
+        if (ob.level === 'school') {
+          const cls = typeof ob.cls === 'string' ? ob.cls.trim() : '';
+          const stream = typeof ob.stream === 'string' ? ob.stream.trim() : '';
+          course = cls ? `Class ${cls}${stream ? ' (' + stream + ')' : ''}` : stream;
+          semester = '';
+          if (ob.board && cls) ctxLabel = `${ob.board} · Class ${cls}`;
+        } else {
+          course = typeof ob.course === 'string' ? ob.course.trim() : '';
+          semester = typeof ob.sem === 'string' ? ob.sem.trim() : '';
+          if (ob.uni && course) {
+            ctxLabel = `${ob.uni} · ${course}${semester ? ' ' + semester : ''}`;
+          }
         }
       } else {
         const d1 = JSON.parse(localStorage.getItem('nxtlearn_dashboard_v1') || 'null');
         if (d1 && d1.name && d1.name !== 'there') name = d1.name;
       }
     } catch (_) {}
-    return { name, subjects, hardest, ctxLabel };
+    return { name, subjects, hardest, course, semester, ctxLabel };
+  }
+
+  function buildStudentContext() {
+    // Strictly send only course, semester, and subjects — never email, phone, password, or name.
+    return {
+      course: profile.course || '',
+      semester: profile.semester || '',
+      subjects: Array.isArray(profile.subjects) ? profile.subjects.slice(0, 15) : []
+    };
+  }
+
+  function buildChatHistory(chat, beforeIndex) {
+    if (!chat || !Array.isArray(chat.messages)) return [];
+    const slice = typeof beforeIndex === 'number'
+      ? chat.messages.slice(0, beforeIndex)
+      : chat.messages;
+    return slice
+      .filter((m) => m && !m.isError && (m.role === 'user' || m.role === 'ai') && typeof m.text === 'string' && m.text.trim())
+      .slice(-CHAT_HISTORY_LIMIT)
+      .map((m) => ({
+        role: m.role === 'ai' ? 'ai' : 'user',
+        text: m.text.trim()
+      }));
   }
 
   const profile = readProfile();
@@ -62,6 +105,7 @@
   const composerBox = document.getElementById('composer-box');
   const chatInput = document.getElementById('chat-input');
   const sendBtn = document.getElementById('send-btn');
+  const charCountEl = document.getElementById('char-count');
   const attachBtn = document.getElementById('attach-btn');
   const attachMenu = document.getElementById('attach-menu');
   const attachStrip = document.getElementById('attach-strip');
@@ -240,7 +284,7 @@
   let activeChatId = null;
   let pendingFiles = [];
   let isGenerating = false;
-  let genTimer = null;
+  let activeAbortCtrl = null;
   let thinkStepTimer = null;
   let currentShareText = '';
 
@@ -469,46 +513,63 @@
         return b;
       };
 
-      const likeBtn = makeAct('Good response', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>', (b) => {
-        const on = b.classList.toggle('is-active');
-        if (on) dislikeBtn.classList.remove('is-active');
-        showToast(on ? 'Thanks for the feedback!' : 'Feedback removed');
-      });
-      const dislikeBtn = makeAct('Needs work', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg>', (b) => {
-        const on = b.classList.toggle('is-active');
-        if (on) likeBtn.classList.remove('is-active');
-        showToast(on ? 'Feedback noted' : 'Feedback removed');
-      });
-      acts.appendChild(likeBtn);
-      acts.appendChild(dislikeBtn);
-
-      if (isLast) {
-        acts.appendChild(makeAct('Regenerate', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>', () => {
-          const chat = getActiveChat();
-          if (!chat || isGenerating) return;
-          const lastUser = [...chat.messages].reverse().find((m) => m.role === 'user');
-          if (!lastUser) return;
+      const retryLast = () => {
+        const chat = getActiveChat();
+        if (!chat || isGenerating) return;
+        let lastUserIdx = -1;
+        for (let i = chat.messages.length - 1; i >= 0; i--) {
+          if (chat.messages[i].role === 'user') { lastUserIdx = i; break; }
+        }
+        if (lastUserIdx === -1) return;
+        const lastUser = chat.messages[lastUserIdx];
+        if (!msg.isError && chat.messages[chat.messages.length - 1] === msg) {
           chat.messages.pop();
-          wrap.remove();
-          generateReply(chat, lastUser.text, lastUser.files || []);
+          saveChats();
+        }
+        wrap.remove();
+        const history = buildChatHistory(chat, lastUserIdx);
+        generateReply(chat, lastUser.text, lastUser.files || [], history);
+      };
+
+      if (msg.isError) {
+        if (isLast) {
+          acts.appendChild(makeAct('Try again', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>', retryLast));
+        }
+        body.appendChild(acts);
+      } else {
+        const likeBtn = makeAct('Good response', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>', (b) => {
+          const on = b.classList.toggle('is-active');
+          if (on) dislikeBtn.classList.remove('is-active');
+          showToast(on ? 'Thanks for the feedback!' : 'Feedback removed');
+        });
+        const dislikeBtn = makeAct('Needs work', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg>', (b) => {
+          const on = b.classList.toggle('is-active');
+          if (on) likeBtn.classList.remove('is-active');
+          showToast(on ? 'Feedback noted' : 'Feedback removed');
+        });
+        acts.appendChild(likeBtn);
+        acts.appendChild(dislikeBtn);
+
+        if (isLast) {
+          acts.appendChild(makeAct('Regenerate', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>', retryLast));
+        }
+
+        acts.appendChild(makeAct('Copy answer', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>', () => {
+          copyText(msg.text, 'Copied answer');
         }));
-      }
 
-      acts.appendChild(makeAct('Copy answer', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>', () => {
-        copyText(msg.text, 'Copied answer');
-      }));
+        acts.appendChild(makeAct('Share answer', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v14"/></svg>', () => {
+          openShareModal(msg.text, 'Share answer');
+        }));
 
-      acts.appendChild(makeAct('Share answer', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v14"/></svg>', () => {
-        openShareModal(msg.text, 'Share answer');
-      }));
+        body.appendChild(acts);
 
-      body.appendChild(acts);
-
-      if (isLast) {
-        const disc = document.createElement('p');
-        disc.className = 'dt-answer-note';
-        disc.textContent = 'NxtLearn AI can make mistakes — verify key exam formulas.';
-        body.appendChild(disc);
+        if (isLast) {
+          const disc = document.createElement('p');
+          disc.className = 'dt-answer-note';
+          disc.textContent = 'NxtLearn AI can make mistakes — verify key exam formulas.';
+          body.appendChild(disc);
+        }
       }
     }
 
@@ -524,26 +585,19 @@
   }
 
   /* ------------------------------------------------------------------------
-     Context-Aware Demo Reply Builder
+     AI Reply via /api/chat (Gemini Serverless Function)
      ------------------------------------------------------------------------ */
-  function buildReplyText(prompt, files) {
-    const p = prompt.toLowerCase();
-    const subj = profile.hardest || profile.subjects[0] || 'your subject';
-
-    if (files && files.length) {
-      const names = files.map((f) => `**${f.name}**`).join(', ');
-      return `Got ${names}! I've reviewed your attachment.\n\n- **Quick approach:** Break it into **Given → Formula → Step-by-step substitution → Unit check**.\n- **Exam tip:** Highlight key equations and draw a neat diagram if it carries 7+ marks.\n\nTell me which **question number or topic** inside the file you want solved first!`;
+  function updateCharCount() {
+    if (!charCountEl) return;
+    const len = chatInput.value.length;
+    if (len < CHAR_WARN_AT) {
+      charCountEl.classList.add('hidden');
+      charCountEl.classList.remove('is-limit');
+      return;
     }
-    if (p.includes('quiz') || p.includes('mcq')) {
-      return `Here are **3 quick MCQs** for **${subj}**:\n\n1. What is the best first step when solving a complex ${subj} problem?\n   - A) First-principles breakdown  B) Guessing  C) Skipping units\n2. Which habit boosts exam recall fastest?\n   - A) Passive re-reading  B) Active recall & short self-tests  C) Highlighting everything\n3. Before boxing your final answer, always verify:\n   - A) Sign & units  B) Margin width  C) Pen color\n\nReply like \`1-A, 2-B, 3-A\` and I'll score you!`;
-    }
-    if (p.includes('deriv')) {
-      return `Clean **step-by-step derivation template** for **${subj}**:\n\n1. **Assumptions:** State the system and boundary conditions in 2 crisp lines.\n2. **Starting Law:** Write the governing equation and label every symbol.\n3. **Transitions:** Keep each algebraic step on its own line (earns partial marks!).\n4. **Final Result:** Box the answer, verify dimensions, and note one special case.`;
-    }
-    if (p.includes('plan') || p.includes('2-hour') || p.includes('study session')) {
-      return `Here's a focused **2-hour study plan** for **${subj}**:\n\n1. **0:00 – 0:50:** Deep concept study on the toughest chapter.\n2. **0:50 – 1:00:** Short screen-free break & water.\n3. **1:00 – 1:45:** Solve 5 exam-style questions without peeking.\n4. **1:45 – 2:00:** Active recall summary — list the 3 key formulas from memory.`;
-    }
-    return `Hey **${profile.name}**! Here's a clear breakdown of **"${prompt.slice(0, 72)}"**:\n\n- **Core idea:** Understand *why* the rule works before memorizing formulas.\n- **Mental model:** Think in terms of **Input → Rule → Output** to recall quickly in exams.\n- **Next step:** Practice 1–2 past-paper questions right after reading this.\n\nWant a **worked example**, **5-mark exam note**, or **3 MCQs** on this?`;
+    charCountEl.textContent = `${len} / ${MAX_MESSAGE_LENGTH}`;
+    charCountEl.classList.remove('hidden');
+    charCountEl.classList.toggle('is-limit', len >= MAX_MESSAGE_LENGTH);
   }
 
   function updateSendState() {
@@ -565,15 +619,34 @@
   function stopGenerating() {
     if (!isGenerating) return;
     isGenerating = false;
-    clearTimeout(genTimer);
     clearTimeout(thinkStepTimer);
+    if (activeAbortCtrl) {
+      const ctrl = activeAbortCtrl;
+      activeAbortCtrl = null;
+      ctrl.abort();
+    }
     document.body.classList.remove('is-thinking');
     document.getElementById('typing-node')?.remove();
     updateSendState();
   }
 
-  function generateReply(chat, userText, files) {
+  function showErrorReply(errorText) {
+    appendMessageDOM({ role: 'ai', text: errorText, isError: true }, true);
+    scrollToBottom();
+  }
+
+  async function generateReply(chat, userText, files, history) {
+    if (!userText && files && files.length) {
+      showErrorReply('File and image reading is not connected yet. Type or paste your question text here and I will help explain it.');
+      return;
+    }
+    if (files && files.length) {
+      showToast('Note: attachments are not read yet — answering your text.');
+    }
+
     isGenerating = true;
+    const ctrl = new AbortController();
+    activeAbortCtrl = ctrl;
     document.body.classList.remove('is-typing');
     document.body.classList.add('is-thinking');
     updateSendState();
@@ -592,23 +665,65 @@
 
     thinkStepTimer = setTimeout(() => {
       const lbl = document.getElementById('thinking-label');
-      if (lbl) lbl.textContent = 'Structuring a clear answer…';
-    }, 950);
+      if (lbl) lbl.textContent = 'Structuring a simple answer…';
+    }, 1100);
 
-    genTimer = setTimeout(() => {
-      typingWrap.remove();
-      document.body.classList.remove('is-thinking');
-      const reply = { role: 'ai', text: buildReplyText(userText, files) };
+    try {
+      const res = await fetch(API_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: userText,
+          history: Array.isArray(history) ? history.slice(-CHAT_HISTORY_LIMIT) : [],
+          student: buildStudentContext()
+        }),
+        signal: ctrl.signal
+      });
+
+      const data = await res.json().catch(() => null);
+      if (activeAbortCtrl !== ctrl) return;
+
+      if (!res.ok) {
+        let errMsg = (data && typeof data.error === 'string' && data.error.trim())
+          ? data.error.trim()
+          : 'Sorry, something went wrong. Please try again.';
+        if (res.status === 429 || (data && data.code === 'RATE_LIMIT')) {
+          errMsg = 'The free AI limit has been reached right now. Please wait a minute and try again.';
+          showToast('Free limit reached — try again soon');
+        }
+        showErrorReply(errMsg);
+        return;
+      }
+
+      const replyText = data && typeof data.reply === 'string' ? data.reply.trim() : '';
+      if (!replyText) {
+        showErrorReply('Sorry, I received an empty reply. Please try asking again.');
+        return;
+      }
+
+      const reply = { role: 'ai', text: replyText };
       chat.messages.push(reply);
       chat.updatedAt = Date.now();
       saveChats();
       renderRecentChats();
-      isGenerating = false;
       topShareBtn.classList.remove('hidden');
+      typingWrap.remove();
       appendMessageDOM(reply, true);
-      updateSendState();
       scrollToBottom();
-    }, 2050);
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+      if (activeAbortCtrl !== ctrl) return;
+      showErrorReply('Unable to reach the AI tutor right now. Please check your connection and try again.');
+    } finally {
+      clearTimeout(thinkStepTimer);
+      if (activeAbortCtrl === ctrl) {
+        activeAbortCtrl = null;
+        isGenerating = false;
+        typingWrap.remove();
+        document.body.classList.remove('is-thinking');
+        updateSendState();
+      }
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -619,6 +734,10 @@
     const text = (typeof presetText === 'string' ? presetText : chatInput.value).trim();
     const files = pendingFiles.map((f) => ({ ...f }));
     if (!text && !files.length) return;
+    if (text.length > MAX_MESSAGE_LENGTH) {
+      showToast(`Please keep messages under ${MAX_MESSAGE_LENGTH} characters.`);
+      return;
+    }
 
     let chat = getActiveChat();
     if (!chat) {
@@ -635,6 +754,7 @@
       messagesEl.classList.remove('hidden');
     }
 
+    const history = buildChatHistory(chat);
     const userMsg = { role: 'user', text, files };
     chat.messages.push(userMsg);
     chat.updatedAt = Date.now();
@@ -643,6 +763,7 @@
 
     chatInput.value = '';
     chatInput.style.height = 'auto';
+    updateCharCount();
     composerBox.classList.remove('is-typing');
     document.body.classList.remove('is-typing');
     pendingFiles = [];
@@ -651,7 +772,7 @@
     appendMessageDOM(userMsg, false);
     scrollToBottom();
 
-    generateReply(chat, text, files);
+    generateReply(chat, text, files, history);
   }
 
   sendBtn.addEventListener('click', () => sendMessage());
@@ -661,6 +782,7 @@
     const hasTxt = !!chatInput.value.trim();
     composerBox.classList.toggle('is-typing', hasTxt);
     if (!isGenerating) document.body.classList.toggle('is-typing', hasTxt || listening);
+    updateCharCount();
     updateSendState();
   });
   chatInput.addEventListener('focus', () => {
@@ -868,10 +990,11 @@
           if (event.results[i].isFinal) finalStr += t + ' ';
           else interim += t;
         }
-        chatInput.value = (baseText + finalStr + interim).trimStart();
+        chatInput.value = (baseText + finalStr + interim).trimStart().slice(0, MAX_MESSAGE_LENGTH);
         chatInput.style.height = 'auto';
         chatInput.style.height = Math.min(chatInput.scrollHeight, 160) + 'px';
         composerBox.classList.toggle('is-typing', !!chatInput.value.trim());
+        updateCharCount();
         updateSendState();
       };
       recognition.onerror = (err) => {
@@ -891,5 +1014,6 @@
      Init
      ------------------------------------------------------------------------ */
   renderRecentChats();
+  updateCharCount();
   updateSendState();
 })();
