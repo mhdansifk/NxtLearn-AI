@@ -336,37 +336,12 @@
       const raw = localStorage.getItem(CHATS_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) return parsed;
+        if (Array.isArray(parsed)) {
+          return parsed.filter((c) => c && c.id !== 'seed-1' && c.id !== 'seed-2');
+        }
       }
     } catch (_) {}
-    const now = Date.now();
-    const subj = profile.hardest || profile.subjects[0] || 'Physics';
-    return [
-      {
-        id: 'seed-1',
-        title: `${subj} quick revision`,
-        updatedAt: now - 3600 * 1000 * 2,
-        messages: [
-          { role: 'user', text: `Give me a quick 3-point revision for ${subj}.`, files: [] },
-          {
-            role: 'ai',
-            text: `Here is a crisp exam revision snapshot for **${subj}**:\n\n- **Core Concept:** Start by writing down the key definitions and governing equations.\n- **Most Asked Pattern:** Practice 2 previous-year numerical problems for every major theorem.\n- **Memory Anchor:** Draw one clean labeled diagram per module — diagrams earn easy partial marks.\n\nWant me to generate **3 quick MCQs** on ${subj}?`
-          }
-        ]
-      },
-      {
-        id: 'seed-2',
-        title: 'Evening 2-hour study plan',
-        updatedAt: now - 86400 * 1000,
-        messages: [
-          { role: 'user', text: 'How do I split a 2-hour evening study slot?', files: [] },
-          {
-            role: 'ai',
-            text: `Try the **50 / 10 / 45 / 15** rhythm:\n\n1. **50 min:** Tackle your toughest topic first while focus is highest.\n2. **10 min:** Step away from screens — hydrate & stretch.\n3. **45 min:** Solve 5 practice questions or summarize notes in your own words.\n4. **15 min:** Quick active recall without looking at the book.`
-          }
-        ]
-      }
-    ];
+    return [];
   }
 
   let chats = loadChats();
@@ -847,26 +822,44 @@
         signal: ctrl.signal
       });
 
-      const data = await res.json().catch(() => null);
+      const rawText = await res.text();
+      let data = null;
+      if (rawText) {
+        try { data = JSON.parse(rawText); } catch (_) { data = null; }
+      }
       if (activeAbortCtrl !== ctrl) return;
 
       if (!res.ok) {
-        let errMsg = (data && typeof data.error === 'string' && data.error.trim())
-          ? data.error.trim()
-          : 'Sorry, something went wrong. Please try again.';
+        const statusLabel = `HTTP ${res.status}${res.statusText ? ' ' + res.statusText : ''}`;
+        let errMsg;
+        if (data && typeof data.error === 'string' && data.error.trim()) {
+          errMsg = data.error.trim();
+          if (data.code) errMsg += ` (${statusLabel} · ${data.code})`;
+        } else if (res.status === 404) {
+          errMsg = (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+            ? `API endpoint /api/chat not found (${statusLabel}). Open http://localhost:3000/doubt.html (node dev-server.js) or run vercel.cmd dev.`
+            : `API endpoint /api/chat not found (${statusLabel}). Check that api/chat.js is deployed on Vercel.`;
+        } else {
+          const snippet = rawText ? rawText.replace(/\s+/g, ' ').trim().slice(0, 160) : '';
+          errMsg = snippet
+            ? `Request failed (${statusLabel}): ${snippet}`
+            : `Request failed (${statusLabel}).`;
+        }
         if (res.status === 429 || (data && data.code === 'RATE_LIMIT')) {
-          errMsg = 'The free AI limit has been reached right now. Please wait a minute and try again.';
           showToast('Free limit reached — try again soon');
-        } else if (res.status === 404 && !data && (location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-          errMsg = 'The /api/chat server is not running here. Open http://localhost:3000/doubt.html (node dev-server.js) or run vercel.cmd dev.';
         }
         showErrorReply(errMsg);
         return;
       }
 
-      const replyText = data && typeof data.reply === 'string' ? data.reply.trim() : '';
+      if (!data) {
+        showErrorReply('Invalid (non-JSON) response received from /api/chat.');
+        return;
+      }
+
+      const replyText = typeof data.reply === 'string' ? data.reply.trim() : '';
       if (!replyText) {
-        showErrorReply('Sorry, I received an empty reply. Please try asking again.');
+        showErrorReply('Received an empty reply from /api/chat. Please try again.');
         return;
       }
 
@@ -882,7 +875,8 @@
     } catch (err) {
       if (err && err.name === 'AbortError') return;
       if (activeAbortCtrl !== ctrl) return;
-      showErrorReply('Unable to reach the AI tutor right now. Please check your connection and try again.');
+      const detail = err && err.message ? err.message : 'Network error';
+      showErrorReply(`Unable to reach /api/chat (${detail}). Please check your connection and try again.`);
     } finally {
       clearTimeout(thinkStepTimer);
       if (activeAbortCtrl === ctrl) {

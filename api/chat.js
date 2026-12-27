@@ -32,11 +32,33 @@ function cleanText(value, maxLen) {
   return value.trim().slice(0, maxLen);
 }
 
-function parseBody(req) {
-  if (req.body === undefined || req.body === null) return null;
-  if (typeof req.body === 'object' && !Buffer.isBuffer(req.body)) return req.body;
-  if (typeof req.body === 'string' || Buffer.isBuffer(req.body)) {
-    const raw = Buffer.isBuffer(req.body) ? req.body.toString('utf8') : req.body;
+function readStreamBody(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let total = 0;
+    req.on('data', (chunk) => {
+      total += chunk.length;
+      if (total > 64 * 1024) {
+        reject(new Error('PAYLOAD_TOO_LARGE'));
+        if (typeof req.destroy === 'function') req.destroy();
+        return;
+      }
+      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+    });
+    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+    req.on('error', reject);
+  });
+}
+
+async function parseBody(req) {
+  let rawBody = req.body;
+  if ((rawBody === undefined || rawBody === null) && typeof req.on === 'function' && !req.readableEnded) {
+    rawBody = await readStreamBody(req);
+  }
+  if (rawBody === undefined || rawBody === null) return null;
+  if (typeof rawBody === 'object' && !Buffer.isBuffer(rawBody)) return rawBody;
+  if (typeof rawBody === 'string' || Buffer.isBuffer(rawBody)) {
+    const raw = Buffer.isBuffer(rawBody) ? rawBody.toString('utf8') : rawBody;
     if (!raw.trim()) return null;
     try {
       const parsed = JSON.parse(raw);
@@ -226,7 +248,21 @@ module.exports = async function handler(req, res) {
     });
   }
 
-  const body = parseBody(req);
+  let body;
+  try {
+    body = await parseBody(req);
+  } catch (err) {
+    if (err && err.message === 'PAYLOAD_TOO_LARGE') {
+      return sendJson(res, 413, {
+        error: 'Request payload is too large.',
+        code: 'PAYLOAD_TOO_LARGE'
+      });
+    }
+    return sendJson(res, 400, {
+      error: 'Could not read request body.',
+      code: 'BODY_READ_ERROR'
+    });
+  }
   if (body === undefined) {
     return sendJson(res, 400, {
       error: 'Invalid JSON request body.',
@@ -330,9 +366,12 @@ module.exports = async function handler(req, res) {
         });
       }
 
-      console.error('[api/chat] Gemini API error:', geminiRes.status, data && data.error ? data.error.status : '');
+      const errStatus = data && data.error && typeof data.error.status === 'string'
+        ? data.error.status.toUpperCase()
+        : '';
+      console.error('[api/chat] Gemini API error:', geminiRes.status, errStatus);
       return sendJson(res, 502, {
-        error: 'Sorry, the AI tutor could not answer right now. Please try again in a moment.',
+        error: `Gemini API error (HTTP ${geminiRes.status}${errStatus ? ' · ' + errStatus : ''}). Please try again.`,
         code: 'UPSTREAM_ERROR'
       });
     }
