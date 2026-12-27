@@ -96,7 +96,15 @@
   const sidebar = document.getElementById('dt-sidebar');
   const scrim = document.getElementById('sidebar-scrim');
   const recentListEl = document.getElementById('recent-chats-list');
+  const searchWrap = document.getElementById('sb-search-wrap');
+  const searchToggleBtn = document.getElementById('sb-search-toggle');
   const searchInput = document.getElementById('chat-search');
+  const sortBtn = document.getElementById('sb-sort-btn');
+  const allLabelEl = document.getElementById('sb-all-label');
+  const settingsBtn = document.getElementById('sb-settings-btn');
+  const settingsModal = document.getElementById('settings-modal');
+  const settingsThemeBtn = document.getElementById('settings-theme-btn');
+  const settingsClearBtn = document.getElementById('settings-clear-btn');
   const topShareBtn = document.getElementById('tb-share-chat');
   const chatScroll = document.getElementById('chat-scroll');
   const welcomeEl = document.getElementById('welcome-state');
@@ -108,6 +116,8 @@
   const charCountEl = document.getElementById('char-count');
   const attachBtn = document.getElementById('attach-btn');
   const attachMenu = document.getElementById('attach-menu');
+  const attachScrim = document.getElementById('attach-scrim');
+  const attachHandle = document.getElementById('attach-sheet-handle');
   const attachStrip = document.getElementById('attach-strip');
   const micBtn = document.getElementById('mic-btn');
   const voiceBanner = document.getElementById('voice-banner');
@@ -170,6 +180,12 @@
   /* Sync theme saved from Settings */
   const savedTheme = (() => { try { return localStorage.getItem(THEME_KEY) || 'dark'; } catch (_) { return 'dark'; } })();
   root.setAttribute('data-theme', savedTheme === 'light' ? 'light' : 'dark');
+  function syncThemeLabel() {
+    if (!settingsThemeBtn) return;
+    const isLight = root.getAttribute('data-theme') === 'light';
+    settingsThemeBtn.textContent = isLight ? 'Light' : 'Dark';
+  }
+  syncThemeLabel();
 
   /* ------------------------------------------------------------------------
      First-Time-Only Intro ("How can I help you?")
@@ -229,6 +245,79 @@
   });
   document.getElementById('sb-close-btn').addEventListener('click', closeSidebar);
   scrim.addEventListener('click', closeSidebar);
+
+  /* Drawer Search Toggle & Sort */
+  let sortNewestFirst = true;
+  function setSearchOpen(open) {
+    if (!searchWrap || !searchToggleBtn) return;
+    searchWrap.classList.toggle('hidden', !open);
+    searchToggleBtn.setAttribute('aria-expanded', String(open));
+    if (open) {
+      setTimeout(() => searchInput.focus(), 40);
+    } else if (searchInput.value) {
+      searchInput.value = '';
+      renderRecentChats();
+    }
+  }
+  searchToggleBtn?.addEventListener('click', () => {
+    const isOpen = !searchWrap.classList.contains('hidden');
+    setSearchOpen(!isOpen);
+  });
+  searchInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') setSearchOpen(false);
+  });
+  sortBtn?.addEventListener('click', () => {
+    sortNewestFirst = !sortNewestFirst;
+    sortBtn.title = sortNewestFirst ? 'Newest first' : 'Oldest first';
+    if (allLabelEl) allLabelEl.textContent = sortNewestFirst ? 'All' : 'Oldest';
+    renderRecentChats();
+    showToast(sortNewestFirst ? 'Sorted: Newest first' : 'Sorted: Oldest first');
+  });
+
+  /* Drawer Settings Modal */
+  let clearArmed = false;
+  let clearArmTimer = null;
+  function resetClearConfirm() {
+    clearArmed = false;
+    clearTimeout(clearArmTimer);
+    if (settingsClearBtn) settingsClearBtn.textContent = 'Clear';
+  }
+  settingsBtn?.addEventListener('click', () => {
+    if (!isDesktop()) closeSidebar();
+    resetClearConfirm();
+    syncThemeLabel();
+    settingsModal?.classList.add('open');
+  });
+  document.getElementById('settings-close-btn')?.addEventListener('click', () => {
+    resetClearConfirm();
+    settingsModal?.classList.remove('open');
+  });
+  settingsModal?.addEventListener('click', (e) => {
+    if (e.target === settingsModal) {
+      resetClearConfirm();
+      settingsModal.classList.remove('open');
+    }
+  });
+  settingsThemeBtn?.addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
+    syncThemeLabel();
+  });
+  settingsClearBtn?.addEventListener('click', () => {
+    if (!clearArmed) {
+      clearArmed = true;
+      settingsClearBtn.textContent = 'Confirm?';
+      clearArmTimer = setTimeout(resetClearConfirm, 3500);
+      return;
+    }
+    chats = [];
+    saveChats();
+    startNewChat();
+    resetClearConfirm();
+    settingsModal?.classList.remove('open');
+    showToast('Chat history cleared');
+  });
 
   /* More ideas toggle */
   const moreBtn = document.getElementById('more-ideas-btn');
@@ -299,7 +388,9 @@
     const q = (searchInput.value || '').trim().toLowerCase();
     const filtered = chats
       .filter((c) => !q || (c.title || '').toLowerCase().includes(q))
-      .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      .sort((a, b) => sortNewestFirst
+        ? (b.updatedAt || 0) - (a.updatedAt || 0)
+        : (a.updatedAt || 0) - (b.updatedAt || 0));
 
     recentListEl.innerHTML = '';
     if (!filtered.length) {
@@ -312,30 +403,33 @@
     const msToday = startOfToday.getTime();
     const msYesterday = msToday - 86400000;
 
-    const groups = { Today: [], Yesterday: [], Earlier: [] };
+    const groups = sortNewestFirst
+      ? { Recent: [], Yesterday: [], Earlier: [] }
+      : { Earlier: [], Yesterday: [], Recent: [] };
     filtered.forEach((c) => {
       const t = c.updatedAt || 0;
-      if (t >= msToday) groups.Today.push(c);
+      if (t >= msToday) groups.Recent.push(c);
       else if (t >= msYesterday) groups.Yesterday.push(c);
       else groups.Earlier.push(c);
     });
 
     Object.entries(groups).forEach(([label, list]) => {
       if (!list.length) return;
-      const gLbl = document.createElement('div');
-      gLbl.className = 'dt-recent-group-lbl';
-      gLbl.textContent = label;
-      recentListEl.appendChild(gLbl);
+      if (label !== 'Recent') {
+        const gLbl = document.createElement('div');
+        gLbl.className = 'dt-recent-group-lbl';
+        gLbl.textContent = label;
+        recentListEl.appendChild(gLbl);
+      }
 
       list.forEach((chat) => {
         const row = document.createElement('div');
         row.className = `dt-recent-item ${chat.id === activeChatId ? 'active' : ''}`;
         row.setAttribute('role', 'listitem');
         row.innerHTML = `
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" style="flex-shrink:0;opacity:.6;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
           <span class="dt-recent-title">${escapeHtml(chat.title || 'New doubt')}</span>
           <button type="button" class="dt-recent-del" title="Delete chat" aria-label="Delete chat">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
           </button>
         `;
         row.addEventListener('click', (e) => {
@@ -424,41 +518,98 @@
   shareModal.addEventListener('click', (e) => { if (e.target === shareModal) shareModal.classList.remove('open'); });
 
   /* ------------------------------------------------------------------------
-     Markdown-Lite Formatter
+     Markdown-Lite Formatter (Safe: escapes HTML first, supports code blocks)
      ------------------------------------------------------------------------ */
   function formatRichText(raw) {
-    const escaped = escapeHtml(raw);
-    const lines = escaped.split('\n');
-    let html = '';
-    let inUl = false;
-    let inOl = false;
+    const codeBlocks = [];
+    const text = String(raw || '').replace(/\r\n/g, '\n');
+    const parts = [];
+    const fenceRe = /```([a-zA-Z0-9_+#.-]*)[ \t]*\n([\s\S]*?)```/g;
+    let lastIndex = 0;
+    let match;
 
-    const closeLists = () => {
-      if (inUl) { html += '</ul>'; inUl = false; }
-      if (inOl) { html += '</ol>'; inOl = false; }
-    };
-    const inlineFmt = (str) => str
-      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-      .replace(/`([^`]+)`/g, '<code>$1</code>');
-
-    lines.forEach((line) => {
-      const trim = line.trim();
-      if (!trim) { closeLists(); return; }
-      if (trim.startsWith('- ') || trim.startsWith('• ')) {
-        if (inOl) { html += '</ol>'; inOl = false; }
-        if (!inUl) { html += '<ul>'; inUl = true; }
-        html += `<li>${inlineFmt(trim.slice(2))}</li>`;
-      } else if (/^\d+\.\s+/.test(trim)) {
-        if (inUl) { html += '</ul>'; inUl = false; }
-        if (!inOl) { html += '<ol>'; inOl = true; }
-        html += `<li>${inlineFmt(trim.replace(/^\d+\.\s+/, ''))}</li>`;
-      } else {
-        closeLists();
-        html += `<p>${inlineFmt(trim)}</p>`;
+    while ((match = fenceRe.exec(text)) !== null) {
+      if (match.index > lastIndex) {
+        parts.push({ type: 'text', value: text.slice(lastIndex, match.index) });
       }
-    });
-    closeLists();
-    return html;
+      parts.push({
+        type: 'code',
+        lang: (match[1] || '').trim(),
+        code: match[2].replace(/\n$/, '')
+      });
+      lastIndex = fenceRe.lastIndex;
+    }
+    if (lastIndex < text.length) {
+      parts.push({ type: 'text', value: text.slice(lastIndex) });
+    }
+
+    const formatInline = (escapedLine) => {
+      const inlineCodes = [];
+      const cleaned = escapedLine.replace(/\x00/g, '');
+      const withTokens = cleaned.replace(/`([^`]+)`/g, (_, code) => {
+        const idx = inlineCodes.push(`<code>${code}</code>`) - 1;
+        return `\x00IC${idx}\x00`;
+      });
+      const withBold = withTokens.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      return withBold.replace(/\x00IC(\d+)\x00/g, (_, i) => inlineCodes[Number(i)] || '');
+    };
+
+    const formatTextBlock = (chunk) => {
+      const lines = escapeHtml(chunk).split('\n');
+      let html = '';
+      let inUl = false;
+      let inOl = false;
+      let paraLines = [];
+
+      const flushPara = () => {
+        if (paraLines.length) {
+          html += `<p>${paraLines.join('<br>')}</p>`;
+          paraLines = [];
+        }
+      };
+      const closeLists = () => {
+        if (inUl) { html += '</ul>'; inUl = false; }
+        if (inOl) { html += '</ol>'; inOl = false; }
+      };
+
+      lines.forEach((line) => {
+        const trim = line.trim();
+        if (!trim) {
+          flushPara();
+          closeLists();
+          return;
+        }
+        if (trim.startsWith('- ') || trim.startsWith('• ')) {
+          flushPara();
+          if (inOl) { html += '</ol>'; inOl = false; }
+          if (!inUl) { html += '<ul>'; inUl = true; }
+          html += `<li>${formatInline(trim.slice(2))}</li>`;
+        } else if (/^\d+\.\s+/.test(trim)) {
+          flushPara();
+          if (inUl) { html += '</ul>'; inUl = false; }
+          if (!inOl) { html += '<ol>'; inOl = true; }
+          html += `<li>${formatInline(trim.replace(/^\d+\.\s+/, ''))}</li>`;
+        } else {
+          closeLists();
+          paraLines.push(formatInline(trim));
+        }
+      });
+
+      flushPara();
+      closeLists();
+      return html;
+    };
+
+    const html = parts.map((part) => {
+      if (part.type === 'code') {
+        const idx = codeBlocks.push(part.code) - 1;
+        const langLabel = part.lang ? escapeHtml(part.lang) : 'code';
+        return `<div class="dt-code-block"><div class="dt-code-head"><span class="dt-code-lang">${langLabel}</span><button type="button" class="dt-code-copy" data-code-idx="${idx}" aria-label="Copy code">Copy</button></div><pre class="dt-code-pre"><code>${escapeHtml(part.code)}</code></pre></div>`;
+      }
+      return formatTextBlock(part.value);
+    }).join('');
+
+    return { html, codeBlocks };
   }
 
   /* ------------------------------------------------------------------------
@@ -494,7 +645,18 @@
     if (msg.text) {
       const bubble = document.createElement('div');
       bubble.className = 'dt-bubble';
-      bubble.innerHTML = msg.role === 'ai' ? formatRichText(msg.text) : `<p>${escapeHtml(msg.text).replace(/\n/g, '<br>')}</p>`;
+      if (msg.role === 'ai') {
+        const formatted = formatRichText(msg.text);
+        bubble.innerHTML = formatted.html;
+        bubble.querySelectorAll('.dt-code-copy').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const code = formatted.codeBlocks[Number(btn.dataset.codeIdx)] || '';
+            copyText(code, 'Copied code');
+          });
+        });
+      } else {
+        bubble.innerHTML = `<p>${escapeHtml(msg.text).replace(/\n/g, '<br>')}</p>`;
+      }
       body.appendChild(bubble);
     }
 
@@ -533,7 +695,13 @@
 
       if (msg.isError) {
         if (isLast) {
-          acts.appendChild(makeAct('Try again', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>', retryLast));
+          const retryBtn = document.createElement('button');
+          retryBtn.type = 'button';
+          retryBtn.className = 'dt-retry-btn';
+          retryBtn.setAttribute('aria-label', 'Retry message');
+          retryBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Retry</span>';
+          retryBtn.addEventListener('click', retryLast);
+          acts.appendChild(retryBtn);
         }
         body.appendChild(acts);
       } else {
@@ -601,17 +769,16 @@
   }
 
   function updateSendState() {
-    if (isGenerating) {
-      sendBtn.disabled = false;
-      sendBtn.classList.add('is-stopping');
-      sendBtn.querySelector('.i-send').classList.add('hidden');
-      sendBtn.querySelector('.i-stop').classList.remove('hidden');
-      sendBtn.setAttribute('aria-label', 'Stop generating');
-      return;
-    }
     sendBtn.classList.remove('is-stopping');
     sendBtn.querySelector('.i-send').classList.remove('hidden');
     sendBtn.querySelector('.i-stop').classList.add('hidden');
+    if (isGenerating) {
+      sendBtn.disabled = true;
+      sendBtn.setAttribute('aria-busy', 'true');
+      sendBtn.setAttribute('aria-label', 'Sending message…');
+      return;
+    }
+    sendBtn.removeAttribute('aria-busy');
     sendBtn.setAttribute('aria-label', 'Send message');
     sendBtn.disabled = !chatInput.value.trim() && pendingFiles.length === 0;
   }
@@ -690,6 +857,8 @@
         if (res.status === 429 || (data && data.code === 'RATE_LIMIT')) {
           errMsg = 'The free AI limit has been reached right now. Please wait a minute and try again.';
           showToast('Free limit reached — try again soon');
+        } else if (res.status === 404 && !data && (location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+          errMsg = 'The /api/chat server is not running here. Open http://localhost:3000/doubt.html (node dev-server.js) or run vercel.cmd dev.';
         }
         showErrorReply(errMsg);
         return;
@@ -730,7 +899,7 @@
      Send Message
      ------------------------------------------------------------------------ */
   function sendMessage(presetText) {
-    if (isGenerating) { stopGenerating(); return; }
+    if (isGenerating) return;
     const text = (typeof presetText === 'string' ? presetText : chatInput.value).trim();
     const files = pendingFiles.map((f) => ({ ...f }));
     if (!text && !files.length) return;
@@ -815,17 +984,30 @@
   });
 
   /* ------------------------------------------------------------------------
-     Attachments (+ PDF, Photos, Camera, Google Drive)
+     Attachments Bottom Sheet (+ Photos, Camera, Files, Drive)
      ------------------------------------------------------------------------ */
   function toggleAttachMenu(forceOpen) {
     const willOpen = typeof forceOpen === 'boolean' ? forceOpen : !attachMenu.classList.contains('open');
     attachMenu.classList.toggle('open', willOpen);
+    attachScrim?.classList.toggle('open', willOpen);
     attachBtn.setAttribute('aria-expanded', String(willOpen));
   }
   function closeAttachMenu() { toggleAttachMenu(false); }
   attachBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleAttachMenu(); });
+  attachScrim?.addEventListener('click', closeAttachMenu);
+  attachHandle?.addEventListener('click', closeAttachMenu);
   attachMenu.addEventListener('click', (e) => e.stopPropagation());
-  document.addEventListener('click', closeAttachMenu);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (attachMenu.classList.contains('open')) closeAttachMenu();
+      else if (settingsModal?.classList.contains('open')) {
+        resetClearConfirm();
+        settingsModal.classList.remove('open');
+      } else if (!isDesktop() && sidebar.classList.contains('open')) {
+        closeSidebar();
+      }
+    }
+  });
 
   document.querySelectorAll('[data-attach]').forEach((btn) => {
     btn.addEventListener('click', () => {

@@ -20,7 +20,7 @@
       } catch (_) {}
     })();
   </script>
-  <link rel="stylesheet" href="assets/doubt.css?v=20261226-gemini" />
+  <link rel="stylesheet" href="assets/doubt.css?v=20261227-ui2" />
 </head>
 <body class="dt-body">
   <!-- Gemini-Inspired Living Atmospheric Background (Tailored to NxtLearn Palette) -->
@@ -53,7 +53,7 @@
     <!-- Mobile Sidebar Backdrop (inside .dt-app so drawer renders crisply above blur) -->
     <div id="sidebar-scrim" class="dt-scrim" aria-hidden="true"></div>
 
-    <!-- Left Sidebar: Recent Chats (Collapsible on Desktop, Slide-over Drawer on Mobile) -->
+    <!-- Left Sidebar: Gemini-Inspired Pure Black Drawer -->
     <aside id="dt-sidebar" class="dt-sidebar" aria-label="Chat history">
       <div class="dt-sb-head">
         <a href="dashboard.html" class="dt-brand" title="Back to Home">
@@ -63,35 +63,52 @@
           </svg>
           <span class="dt-wm"><b>Nxt</b>Learn <span class="dt-wm-ai">AI</span></span>
         </a>
-        <button type="button" id="sb-close-btn" class="dt-icon-btn dt-icon-sm" aria-label="Close sidebar">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        <div class="dt-sb-head-actions">
+          <button type="button" id="sb-search-toggle" class="dt-flat-icon" aria-label="Search chats" aria-expanded="false" aria-controls="sb-search-wrap" title="Search">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+          </button>
+          <button type="button" id="sb-close-btn" class="dt-flat-icon" aria-label="Close sidebar" title="Close">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="sb-search-wrap" class="dt-sb-search-wrap hidden">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input id="chat-search" type="search" placeholder="Search chats…" autocomplete="off" />
+      </div>
+
+      <nav class="dt-sb-nav" aria-label="Quick navigation">
+        <a href="dashboard.html" class="dt-sb-nav-row">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1H10v-5.5a2 2 0 0 1 4 0V21h3.5a1 1 0 0 0 1-1V9.5"/></svg>
+          <span>Back to Home</span>
+        </a>
+      </nav>
+
+      <div class="dt-sb-divider" aria-hidden="true"></div>
+
+      <div class="dt-sb-all-row">
+        <span id="sb-all-label" class="dt-sb-all-lbl">All</span>
+        <button type="button" id="sb-sort-btn" class="dt-flat-icon dt-flat-sm" aria-label="Toggle chat sort order" title="Newest first">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>
         </button>
       </div>
 
-      <button type="button" id="new-chat-btn" class="dt-new-chat-btn">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-        <span>New Chat</span>
-      </button>
-
-      <div class="dt-sb-search-wrap">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-        <input id="chat-search" type="search" placeholder="Search recent chats…" autocomplete="off" />
+      <div class="dt-recent-viewport">
+        <div id="recent-chats-list" class="dt-recent-list" role="list"></div>
+        <div class="dt-recent-fade" aria-hidden="true"></div>
       </div>
 
-      <div id="recent-chats-list" class="dt-recent-list" role="list"></div>
-
       <div class="dt-sb-foot">
-        <a href="dashboard.html" class="dt-sb-foot-link">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
-          <span>Back to Home</span>
-        </a>
-        <div class="dt-user-row">
-          <div id="sb-user-avatar" class="dt-avatar">N</div>
-          <div class="dt-user-meta">
-            <div id="sb-user-name" class="dt-user-name">Student</div>
-            <div id="sb-user-sub" class="dt-user-sub">Doubt AI · Ready</div>
-          </div>
-        </div>
+        <button type="button" id="sb-settings-btn" class="dt-sb-settings-btn" aria-label="Settings">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings</span>
+        </button>
+
+        <button type="button" id="new-chat-btn" class="dt-sb-chat-fab">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <span>Chat</span>
+        </button>
       </div>
     </aside>
 
@@ -100,8 +117,8 @@
       <!-- Minimal Floating Top Header (Matches Gemini video!) -->
       <header class="dt-topbar">
         <div class="dt-tb-left">
-          <button type="button" id="sb-open-btn" class="dt-icon-btn dt-glass-pill" aria-label="Open recent chats" aria-controls="dt-sidebar">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 16h11"/></svg>
+          <button type="button" id="sb-open-btn" class="dt-flat-icon" aria-label="Open recent chats" aria-controls="dt-sidebar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h12"/></svg>
           </button>
           <a href="dashboard.html" class="dt-brand dt-tb-brand" aria-label="NxtLearn AI Home">
             <svg width="22" height="18" viewBox="0 0 64 52" fill="none" aria-hidden="true">
@@ -113,14 +130,12 @@
         </div>
 
         <div class="dt-tb-right">
-          <div class="dt-tb-cluster">
-            <button type="button" id="tb-share-chat" class="dt-cluster-btn hidden" aria-label="Share chat" title="Share chat">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v14"/></svg>
-            </button>
-            <button type="button" id="tb-new-chat" class="dt-cluster-btn" aria-label="Start new chat" title="New chat">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-            </button>
-          </div>
+          <button type="button" id="tb-share-chat" class="dt-flat-icon hidden" aria-label="Share chat" title="Share chat">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v14"/></svg>
+          </button>
+          <button type="button" id="tb-new-chat" class="dt-flat-icon" aria-label="Start new chat" title="New chat">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          </button>
         </div>
       </header>
 
@@ -191,34 +206,6 @@
       <!-- Floating Glass-Pill Composer -->
       <footer class="dt-composer-dock">
         <div class="dt-composer-wrap">
-          <!-- Attach Popover Menu -->
-          <div id="attach-menu" class="dt-attach-menu" role="menu" aria-label="Attach files">
-            <button type="button" class="dt-attach-opt" data-attach="pdf" role="menuitem">
-              <span class="dt-ao-ico">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15h6"/></svg>
-              </span>
-              <span><strong>Upload PDF / Docs</strong><small>Notes, syllabus, question papers</small></span>
-            </button>
-            <button type="button" class="dt-attach-opt" data-attach="photo" role="menuitem">
-              <span class="dt-ao-ico">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
-              </span>
-              <span><strong>Photos &amp; Images</strong><small>Handwritten doubts or screenshots</small></span>
-            </button>
-            <button type="button" class="dt-attach-opt" data-attach="camera" role="menuitem">
-              <span class="dt-ao-ico">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-              </span>
-              <span><strong>Take Photo</strong><small>Snap a question directly</small></span>
-            </button>
-            <button type="button" class="dt-attach-opt" data-attach="drive" role="menuitem">
-              <span class="dt-ao-ico">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 19h6l10-17z"/><path d="M12 2l10 17h-6L9 7"/><path d="M2 19h20"/></svg>
-              </span>
-              <span><strong>Google Drive</strong><small>Pick saved study PDFs</small></span>
-            </button>
-          </div>
-
           <!-- Hidden Real File Inputs -->
           <input id="input-pdf" type="file" multiple accept=".pdf,.doc,.docx,.txt,.md,.ppt,.pptx" class="hidden" />
           <input id="input-photo" type="file" multiple accept="image/*" class="hidden" />
@@ -255,11 +242,87 @@
           </div>
 
           <div class="dt-composer-meta">
-            <p class="dt-privacy-note">Messages are processed by Google AI.</p>
+            <p class="dt-privacy-note">Messages are processed by Google AI. Don't share private information.</p>
             <span id="char-count" class="dt-char-count hidden" aria-live="polite"></span>
           </div>
         </div>
       </footer>
+    </div>
+  </div>
+
+  <!-- Gemini-Inspired Attach Bottom Sheet (Photos, Camera, Files, Drive) -->
+  <div id="attach-scrim" class="dt-sheet-scrim" aria-hidden="true"></div>
+  <div id="attach-menu" class="dt-attach-sheet" role="dialog" aria-modal="true" aria-label="Attach files">
+    <button type="button" id="attach-sheet-handle" class="dt-sheet-handle-btn" aria-label="Close attachment options">
+      <span class="dt-sheet-handle" aria-hidden="true"></span>
+    </button>
+    <div class="dt-attach-tiles">
+      <button type="button" class="dt-attach-tile" data-attach="photo">
+        <span class="dt-tile-ico" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3.5"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        </span>
+        <span class="dt-tile-lbl">Photos</span>
+      </button>
+
+      <button type="button" class="dt-attach-tile" data-attach="camera">
+        <span class="dt-tile-ico" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </span>
+        <span class="dt-tile-lbl">Camera</span>
+      </button>
+
+      <button type="button" class="dt-attach-tile" data-attach="pdf">
+        <span class="dt-tile-ico" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+        </span>
+        <span class="dt-tile-lbl">Files</span>
+      </button>
+
+      <button type="button" class="dt-attach-tile" data-attach="drive">
+        <span class="dt-tile-ico" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 19h6l10-17z"/><path d="M12 2l10 17h-6L9 7"/><path d="M2 19h20"/></svg>
+        </span>
+        <span class="dt-tile-lbl">Drive</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Settings Modal (Opened from Drawer Footer) -->
+  <div id="settings-modal" class="dt-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="dt-modal">
+      <div class="dt-modal-head">
+        <h3 id="settings-modal-title">Settings</h3>
+        <button type="button" id="settings-close-btn" class="dt-flat-icon dt-flat-sm" aria-label="Close settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="dt-user-row">
+        <div id="sb-user-avatar" class="dt-avatar">N</div>
+        <div class="dt-user-meta">
+          <div id="sb-user-name" class="dt-user-name">Student</div>
+          <div id="sb-user-sub" class="dt-user-sub">Doubt AI · Ready</div>
+        </div>
+      </div>
+
+      <div class="dt-set-list">
+        <div class="dt-set-row">
+          <div>
+            <strong>Appearance</strong>
+            <small>Switch between dark and light mode</small>
+          </div>
+          <button type="button" id="settings-theme-btn" class="dt-set-pill">Dark</button>
+        </div>
+        <div class="dt-set-row">
+          <div>
+            <strong>Clear chat history</strong>
+            <small>Remove saved local doubt chats</small>
+          </div>
+          <button type="button" id="settings-clear-btn" class="dt-set-pill is-danger">Clear</button>
+        </div>
+      </div>
+
+      <p class="dt-modal-note" style="margin-top:14px;margin-bottom:0;">Messages are processed by Google AI. Don't share private information.</p>
     </div>
   </div>
 
@@ -268,7 +331,7 @@
     <div class="dt-modal">
       <div class="dt-modal-head">
         <h3 id="share-modal-title">Share</h3>
-        <button type="button" id="share-close-btn" class="dt-icon-btn dt-icon-sm" aria-label="Close share dialog">
+        <button type="button" id="share-close-btn" class="dt-flat-icon dt-flat-sm" aria-label="Close share dialog">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
         </button>
       </div>
@@ -300,7 +363,7 @@
           </span>
           <h3 id="drive-modal-title">Google Drive</h3>
         </div>
-        <button type="button" id="drive-close-btn" class="dt-icon-btn dt-icon-sm" aria-label="Close Google Drive picker">
+        <button type="button" id="drive-close-btn" class="dt-flat-icon dt-flat-sm" aria-label="Close Google Drive picker">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
         </button>
       </div>
@@ -311,6 +374,6 @@
 
   <div id="dt-toast" class="dt-toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/doubt.js?v=20261226-gemini" defer></script>
+  <script src="assets/doubt.js?v=20261227-ui" defer></script>
 </body>
 </html>

@@ -118,13 +118,13 @@ function buildSystemPrompt(student) {
     profileSection.trim(),
     '',
     'How to answer:',
+    '- Always reply in the same language the student uses (for example, English, Malayalam, or Manglish). Keep technical terms clear and easy to follow.',
     '- Tailor your explanations, depth, examples, and exam tips to the student\'s course, semester, and subjects when provided.',
-    '- Use simple, clear, everyday language. Explain jargon the first time you use it.',
-    '- Break complex concepts or derivations into short, easy-to-follow steps.',
-    '- Keep responses concise and well-structured using short paragraphs, **bold** key terms, bullet lists (- ), numbered lists (1. ), and `inline code` where helpful. Avoid markdown tables or heading hashes (#).',
+    '- Give simple, easy-to-understand explanations and include short real-world or worked examples whenever helpful.',
+    '- For any multi-line code, always use fenced markdown code blocks with the language tag (e.g. ```python ... ```). Use `inline code` only for short identifiers or commands.',
+    '- Use short paragraphs, **bold** key terms, bullet lists (- ), and numbered lists (1. ). Avoid markdown tables or heading hashes (#).',
     '- If the student asks for MCQs or practice questions, keep them relevant to their syllabus and level.',
-    '- When helpful, end with one short follow-up suggestion (like offering a worked example, exam note, or quick quiz).',
-    '- If a question is ambiguous or outside what you can verify, say so honestly instead of guessing.'
+    '- If you are unsure about something or the question is ambiguous or missing details, say so honestly instead of guessing.'
   ].join('\n');
 }
 
@@ -162,6 +162,42 @@ function isRateLimitError(status, errData) {
   );
 }
 
+function isInvalidKeyError(status, errData) {
+  const errStatus = errData && errData.error && typeof errData.error.status === 'string'
+    ? errData.error.status.toUpperCase()
+    : '';
+  const errMsg = errData && errData.error && typeof errData.error.message === 'string'
+    ? errData.error.message.toLowerCase()
+    : '';
+  return (
+    status === 401 ||
+    status === 403 ||
+    errStatus === 'UNAUTHENTICATED' ||
+    errStatus === 'PERMISSION_DENIED' ||
+    errMsg.includes('api key') ||
+    errMsg.includes('api_key')
+  );
+}
+
+function isInvalidModelError(status, errData) {
+  const errStatus = errData && errData.error && typeof errData.error.status === 'string'
+    ? errData.error.status.toUpperCase()
+    : '';
+  const errMsg = errData && errData.error && typeof errData.error.message === 'string'
+    ? errData.error.message.toLowerCase()
+    : '';
+  return (
+    status === 404 ||
+    errStatus === 'NOT_FOUND' ||
+    (errMsg.includes('model') && (
+      errMsg.includes('not found') ||
+      errMsg.includes('not supported') ||
+      errMsg.includes('invalid') ||
+      errMsg.includes('unknown')
+    ))
+  );
+}
+
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
     return sendJson(
@@ -185,8 +221,8 @@ module.exports = async function handler(req, res) {
   if (!/^[a-zA-Z0-9._-]+$/.test(model)) {
     console.error('[api/chat] Invalid GEMINI_MODEL value configured.');
     return sendJson(res, 500, {
-      error: 'The AI tutor is not configured properly. Please try again later.',
-      code: 'CONFIG_ERROR'
+      error: 'The configured AI model name is invalid. Please check GEMINI_MODEL.',
+      code: 'INVALID_MODEL'
     });
   }
 
@@ -276,6 +312,22 @@ module.exports = async function handler(req, res) {
           },
           retryAfter ? { 'Retry-After': retryAfter } : undefined
         );
+      }
+
+      if (isInvalidKeyError(geminiRes.status, data)) {
+        console.error('[api/chat] Gemini API key rejected:', geminiRes.status, data && data.error ? data.error.status : '');
+        return sendJson(res, 500, {
+          error: 'The AI service key is invalid or unauthorized. Please check GEMINI_API_KEY.',
+          code: 'INVALID_API_KEY'
+        });
+      }
+
+      if (isInvalidModelError(geminiRes.status, data)) {
+        console.error('[api/chat] Gemini model error:', geminiRes.status, data && data.error ? data.error.status : '');
+        return sendJson(res, 500, {
+          error: 'The configured AI model is invalid or unavailable. Please check GEMINI_MODEL.',
+          code: 'INVALID_MODEL'
+        });
       }
 
       console.error('[api/chat] Gemini API error:', geminiRes.status, data && data.error ? data.error.status : '');
